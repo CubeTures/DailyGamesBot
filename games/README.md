@@ -372,7 +372,8 @@ See `bracketcity/announcement.j2` for a game with every part.
   launcher only knows the shortcodes in the `SHORTCODES` map in
   `src/launcher/templates/discord-markdown.js`; any other shows as typed, so add it there
   when a template needs it.
-- Stick to the markdown the launcher renders too: `[text](https://url)`,
+- Stick to the markdown the launcher renders too: `[text](https://url)`
+  (`[text](<https://url>)` keeps Discord from posting a preview of the page),
   `**bold**`, `*italic*`,
   `__underline__`, `~~strike~~`, `` `code` ``, `||spoiler||` and `\`
   escapes.

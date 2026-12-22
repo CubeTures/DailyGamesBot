@@ -1,0 +1,30 @@
+#:schema ../schema.json
+
+name = "mineracer"
+title = "Mineracer"
+description = "Clear the day's shared Minesweeper board as fast as you can, in one attempt."
+icon = "icon.png"
+origin = "https://mineracer.com"
+landing_path = "/daily"
+
+# A new board comes out at midnight Pacific.
+[reset]
+timezone = "America/Los_Angeles"
+
+# The official run being saved, as it ends. Only this one has the click stats
+# and, for a loss, the cell count.
+[[triggers]]
+name = "daily-submit"
+type = "network"
+url = "/daily/submit$"
+method = "POST"
+when = "finished"
+
+# Today's result as the game reloads it after a run and on every visit, in
+# case the submit's response never arrived.
+[[triggers]]
+name = "daily-summary"
+type = "network"
+url = "/daily/summary(\\?|$)"
+method = "GET"
+when = "finished"
