@@ -20,7 +20,7 @@ var discordMarkdown = (function () {
     earth_americas: "🌎", date: "📅",
     steam_locomotive: "🚂", house: "🏠", classical_building: "🏛️",
     police_officer: "👮", medal: "🏅", briefcase: "💼", crown: "👑",
-    crystal_ball: "🔮", zap: "⚡",
+    crystal_ball: "🔮", zap: "⚡", mouse_three_button: "🖱️", movie_camera: "🎥",
     tulip: "🌷", cherry_blossom: "🌸", rose: "🌹", hibiscus: "🌺", sunflower: "🌻",
     blossom: "🌼", rosette: "🏵️", white_flower: "💮", bouquet: "💐",
     straight_ruler: "📏",
@@ -49,10 +49,10 @@ var discordMarkdown = (function () {
       return "\uE000" + (escaped.length - 1) + "\uE001";
     });
     // Links too, so their URLs aren't read as markdown or shortcodes; their
-    // text still is.
+    // text still is. <> around a URL keeps Discord from previewing it.
     var links = [];
-    text = text.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, label, url) {
-      links.push(url);
+    text = text.replace(/\[([^\]\n]+)\]\((?:<(https?:\/\/[^\s<>]+)>|(https?:\/\/[^\s)]+))\)/g, function (_, label, bracketed, url) {
+      links.push(bracketed || url);
       return "\uE002" + (links.length - 1) + "\uE003" + label + "\uE004";
     });
     return escapeHtml(text)

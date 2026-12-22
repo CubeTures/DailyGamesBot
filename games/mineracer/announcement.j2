@@ -1,0 +1,28 @@
+:sun_with_face: {{ player }} played **{{ game }}** #{{ puzzle_number }}{{ " :fire: %d" % streak if streak > 1 }}
+{% if won %}
+{{ clear_time }} clear time
+{% else %}
+Hit a mine{{ " after %s" % (time_secs | duration) if time_secs is not none }}
+{% endif %}
+{% if not won and cells is not none and safe_cells %}
+:white_check_mark: {{ cells }}/{{ safe_cells }} cells cleared
+{% endif %}
+{% if clicks %}
+{% set parts = [
+  opens | plural("open") if opens,
+  chords | plural("chord") if chords,
+  flags | plural("flag") if flags,
+  "%s%% efficiency" % efficiency if efficiency is not none,
+] | select | list %}
+:mouse_three_button: {{ clicks | plural("click") }}{{ " (%s)" % (parts | join(", ")) if parts }}
+{% endif %}
+{% if won and rank and players_total %}
+:medal: Placed {{ rank }} out of {{ players_total }}
+{% endif %}
+{% if top_percent %}
+:trophy: Top {{ top_percent }}%
+{% endif %}
+{# <> stops Discord's link preview, a picture of the solved board. #}
+{% if replay_url %}
+:movie_camera: [Watch replay](<{{ replay_url }}>)
+{% endif %}
