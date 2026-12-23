@@ -13,6 +13,8 @@ scores.
     - Get a personal link to register with a server
 - `/primary`
     - Set the current server as your primary
+- `/announcement` (admin channel only)
+    - Post a message as the bot in every server's results channel
 
 ## Features
 
@@ -59,3 +61,4 @@ Cloudflare Tunnel, see [SETUP.md](SETUP.md).
 
 - Run `uv run python3 -m src.store reset-token <discord id>` to reset someone's token
 - Use `DISCORD_ADMIN_CHANNEL_ID` and the `ghcr.io/<repo>-with-tests` image to test and get a report for degradation of any games
+- Run `/announcement` in that channel to tell every server about downtime or new features. Anyone who can use commands there can run it, so keep the channel private

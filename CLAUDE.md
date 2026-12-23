@@ -23,7 +23,8 @@ uv run pytest -m live -k wordle --headed   # one game, watching the browser
 `.env` (from `.env.example`) holds `DISCORD_BOT_TOKEN` and, optionally,
 `DISCORD_RESULTS_CHANNEL_IDS` (comma-separated channels results are announced
 in, at most one per server; the old `DISCORD_RESULTS_CHANNEL_ID` is its
-fallback), `DISCORD_ADMIN_CHANNEL_ID` (daily test reports; see below) and
+fallback), `DISCORD_ADMIN_CHANNEL_ID` (daily test reports and
+`/announcement`; see below) and
 `DGB_PUBLIC_URL` / `DGB_PROXY_PORT` / `DGB_GAME_HOST` (where it's served; see
 below).
 
@@ -82,7 +83,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
   anything both pages use there
 - `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
-  posts (`announcer.py`), username lookups (`player_names.py`), game roles
+  posts (`announcer.py`), `/announcement`
+  (`admin_announcement.py`), username lookups (`player_names.py`), game roles
   (`roles.py`), results channel lookups (`channels.py`), the daily test run
   (`daily_tests.py`)
 - `src/announce.py`: renders a result's `announcement.j2`
@@ -242,6 +244,12 @@ needs full type annotations. Its config is `[tool.pyright]` in
   (published as `ghcr.io/<repo>-with-tests` by `.github/workflows/build.yml`
   beside the plain one), which also installs `libnss-myhostname` so
   `*.localhost` resolves outside Chrome.
+- **Admin announcements.** `/announcement`, run in the
+  `DISCORD_ADMIN_CHANNEL_ID` channel, opens a form for a message and posts it
+  as the bot in every results channel, without pinging anyone, then replies
+  with the servers it reached and any it couldn't. It's registered only with
+  that channel's server and refuses other channels; access to the channel is
+  the only permission check.
 - **Modes.** A game with several modes scored differently has one game
   per mode (see `games/README.md`): the extra ones name the main one with
   `mode_of`, and each has a `mode` name (`check_modes()` in `loader.py`).

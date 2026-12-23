@@ -4,7 +4,8 @@ on, and finished games are announced in the results channel (from
 DISCORD_RESULTS_CHANNEL_IDS) of each server the player is registered with,
 pinging the game's role there (see roles.py). With DISCORD_ADMIN_CHANNEL_ID
 set, the tests run daily and degraded ones are reported there (see
-daily_tests.py).
+daily_tests.py), and /announcement there posts a message in every results
+channel (see admin_announcement.py).
 
 A link carries a token standing in for the player's Discord ID (see
 store/players.py). It stays the same until an admin resets it.
@@ -22,6 +23,7 @@ from discord import app_commands
 from discord.ext import tasks
 
 from src.discord_bot import daily_tests
+from src.discord_bot.admin_announcement import add_announcement_command
 from src.discord_bot.announcer import announce_pending_results
 from src.discord_bot.channels import ResultsChannels, fetch_channel, results_channels
 from src.discord_bot.player_names import refresh_player_name, refresh_stale_names
@@ -85,6 +87,15 @@ def create_client(
             _ensure_running(poll_subscriptions)
         if admin_channel_id is not None:
             _ensure_running(run_daily_tests)
+            admin_channel = await fetch_channel(client, admin_channel_id)
+            if isinstance(admin_channel, discord.abc.GuildChannel | discord.Thread):
+                await add_announcement_command(tree, admin_channel, channels)
+            else:
+                log.error(
+                    "No /announcement: admin channel %s isn't a server channel the"
+                    " bot can see",
+                    admin_channel_id,
+                )
         log.info("Logged in as %s", client.user)
 
     @client.event

@@ -75,8 +75,8 @@ def results_channel_ids() -> list[int]:
 
 
 def admin_channel_id() -> int | None:
-    """The channel the daily test run reports degraded tests in. None to not
-    run the tests."""
+    """The channel the daily test run reports degraded tests in, and where
+    /announcement works. None for neither."""
     raw = os.environ.get("DISCORD_ADMIN_CHANNEL_ID", "").strip()
     if not raw:
         return None
