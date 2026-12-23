@@ -242,6 +242,12 @@
       "title": "Higher Score Wins",
       "type": "boolean"
     },
+    "own_time": {
+      "default": false,
+      "description": "`time_secs` is the game's own solve timer, not wall clock since the page loaded. The stats pages only compare times of such games.",
+      "title": "Own Time",
+      "type": "boolean"
+    },
     "coop": {
       "default": false,
       "description": "Players solve together, as many puzzles a day as they like. Each player's result is one finished shared game (its puzzle_id); the results of one are announced together, ranked by the `players` field, and the scoreboard sums each player's day. See games/README.md.",

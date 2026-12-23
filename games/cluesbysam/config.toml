@@ -6,6 +6,7 @@ description = "A daily logic puzzle: use the clues to deduce who is innocent and
 icon = "icon.png"
 origin = "https://cluesbysam.com"
 landing_path = "/"
+own_time = true
 # The daily puzzle changes at New York midnight (the game's "Next puzzle in"
 # countdown).
 [reset]

@@ -6,6 +6,7 @@ description = "Clear the day's shared Minesweeper board as fast as you can, in o
 icon = "icon.png"
 origin = "https://mineracer.com"
 landing_path = "/daily"
+own_time = true
 
 # A new board comes out at midnight Pacific.
 [reset]

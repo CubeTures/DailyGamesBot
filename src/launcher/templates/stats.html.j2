@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dgb-token" content="{{ token_placeholder }}">
+<title>Daily Games stats</title>
+<link rel="icon" type="image/png" href="{{ favicon }}">
+<style>
+{% include "style.css" %}
+{% include "stats.css" %}
+</style>
+</head>
+<body>
+<main>
+  <a class="home-link" href="/">‹ Daily Games</a>
+  <div class="topbar">
+    <nav id="nav" aria-label="Pages"></nav>
+    <div class="picker" id="picker" hidden></div>
+  </div>
+  <div id="view"><p class="empty loading">Loading…</p></div>
+</main>
+<div id="tip" role="status" hidden></div>
+<script id="games" type="application/json">{{ games | tojson }}</script>
+<script>
+{% include "format.js" %}
+{% include "icon-color.js" %}
+{% include "stats.js" %}
+</script>
+</body>
+</html>

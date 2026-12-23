@@ -202,6 +202,13 @@ class GameConfig(_StrictModel):
             " lowest score (fewest guesses, mistakes) ranks first."
         ),
     )
+    own_time: bool = Field(
+        default=False,
+        description=(
+            "`time_secs` is the game's own solve timer, not wall clock since"
+            " the page loaded. The stats pages only compare times of such games."
+        ),
+    )
     coop: bool = Field(
         default=False,
         description=(

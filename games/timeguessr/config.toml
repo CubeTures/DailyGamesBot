@@ -7,6 +7,7 @@ icon = "icon.png"
 origin = "https://timeguessr.com"
 landing_path = "/play?mode=daily"
 higher_score_wins = true
+own_time = true
 
 # The final screen's countdown ran out at 07:00 UTC in October (PDT).
 [reset]

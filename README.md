@@ -21,6 +21,8 @@ scores.
 - Opt-in to getting notified when others complete a game
 - See everyone's scores ranked
 - History of scores for immortal bragging rights
+- Stats pages for your group, each player and each game, comparing whoever you
+  pick
 - Join on multiple servers
 - Co-op games (Cross with Friends): a link to join is posted when someone
   starts one, in the servers they pick before playing, and everyone in it

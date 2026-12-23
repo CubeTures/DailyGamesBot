@@ -42,6 +42,19 @@ class StoredResult:
 
 
 @dataclass(frozen=True)
+class PlayerResult:
+    """A result as the stats pages read it: many players' whole histories at
+    once, so without StoredResult's name and streak."""
+
+    game: str
+    discord_id: str
+    puzzle_id: str
+    game_day: date
+    data: dict[str, Any]
+    captured_at: datetime
+
+
+@dataclass(frozen=True)
 class Streak:
     days: int  # game days in a row with a result
     last_day: date  # the latest of them
@@ -105,6 +118,30 @@ def on_day(day: date, viewer_id: str, guild_id: str | None) -> list[StoredResult
 def of_puzzle(game: str, puzzle_id: str) -> list[StoredResult]:
     """Every player's result for one puzzle, e.g. a co-op game's shared game."""
     return _select("r.game = ? AND r.puzzle_id = ?", (game, puzzle_id))
+
+
+def of_players(discord_ids: Sequence[str]) -> list[PlayerResult]:
+    """Every result of the given players, oldest first."""
+    if not discord_ids:
+        return []
+    marks = ", ".join("?" * len(discord_ids))
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT game, discord_id, puzzle_id, game_day, data, captured_at"
+            f" FROM results WHERE discord_id IN ({marks}) ORDER BY captured_at, id",
+            list(discord_ids),
+        ).fetchall()
+    return [
+        PlayerResult(
+            game=game,
+            discord_id=discord_id,
+            puzzle_id=puzzle_id,
+            game_day=date.fromisoformat(game_day),
+            data=json.loads(data),
+            captured_at=datetime.fromisoformat(captured_at),
+        )
+        for game, discord_id, puzzle_id, game_day, data, captured_at in rows
+    ]
 
 
 def unannounced() -> list[StoredResult]:

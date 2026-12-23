@@ -13,6 +13,7 @@
 <body>
   <main>
     <header>
+      <a class="stats-link" href="/stats">Stats ›</a>
       <h1>Daily Games</h1>
       <p class="tagline">Play today's puzzles. We'll tell the group how you did.</p>
     </header>
@@ -140,6 +141,7 @@
 <script id="modes" type="application/json">{{ modes | tojson }}</script>
 <script>
 {{ game_day_js | safe }}
+{% include "format.js" %}
 {% include "discord-markdown.js" %}
 {% include "icon-color.js" %}
 {% include "mode-stack.js" %}

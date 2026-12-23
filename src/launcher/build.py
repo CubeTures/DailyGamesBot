@@ -1,5 +1,6 @@
-"""Renders launcher/index.html from templates/ and the game configs, and the
-pages shown instead of it to visitors without a working /play link."""
+"""Renders launcher/index.html and stats.html from templates/ and the game
+configs, and the page shown instead of them to visitors without a working
+/play link."""
 
 import base64
 from pathlib import Path
@@ -14,11 +15,13 @@ from src.games.models import ICON_MIME_TYPES, Game
 from src.games.registry import GAMES_BY_NAME
 from src.proxy.capture import ENTER_PATH
 from src.settings import LAUNCHER_DIR, results_channel_ids
+from src.stats.load import compared
 
 TEMPLATES_DIR = Path(__file__).with_name("templates")
 GAME_DAY_JS = Path(__file__).parents[1] / "games" / "game_day.js"
 FAVICON_PATH = TEMPLATES_DIR / "favicon.png"
 OUTPUT_PATH = LAUNCHER_DIR / "index.html"
+STATS_NAME = "stats.html"
 # Where the launcher's server puts the viewer's token as it sends the page.
 TOKEN_PLACEHOLDER = "__DGB_TOKEN__"
 
@@ -27,14 +30,22 @@ _write_lock = Lock()
 
 
 def write_launcher() -> str:
-    """Write the page, swapping it in whole so it's never read half-written,
-    and return it."""
-    page = render_launcher()
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = OUTPUT_PATH.with_suffix(".tmp")
+    """Write the launcher and return it."""
+    return _write(OUTPUT_PATH, render_launcher())
+
+
+def write_stats() -> str:
+    """Write the stats page, beside the launcher, and return it."""
+    return _write(OUTPUT_PATH.with_name(STATS_NAME), render_stats())
+
+
+def _write(path: Path, page: str) -> str:
+    """Swap the page in whole, so it's never read half-written."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_suffix(".tmp")
     with _write_lock:
         temp_path.write_text(page)
-        temp_path.replace(OUTPUT_PATH)
+        temp_path.replace(path)
     return page
 
 
@@ -62,6 +73,29 @@ def render_launcher() -> str:
             # Game roles live in the results channel's server.
             roles_enabled=bool(results_channel_ids()),
             game_day_js=GAME_DAY_JS.read_text(),
+            favicon=_favicon_data_uri(),
+        )
+    )
+
+
+def render_stats() -> str:
+    games = {
+        game.name: {
+            "title": full_title(game),
+            "description": game.description or "",
+            "icon": _icon_data_uri(game),
+            "higherWins": game.higher_score_wins,
+            "ownTime": game.own_time,
+            "url": _play_url(game),
+        }
+        for game in compared(GAMES_BY_NAME).values()
+    }
+    return (
+        _environment()
+        .get_template("stats.html.j2")
+        .render(
+            token_placeholder=TOKEN_PLACEHOLDER,
+            games=games,
             favicon=_favicon_data_uri(),
         )
     )
@@ -101,11 +135,15 @@ def _card(game: Game) -> dict[str, Any]:
         "mode": game.mode,
         "description": game.description,
         "icon": _icon_data_uri(game),
-        # Through /__dgb/enter, which app.js tags with the player's ID.
-        "url": f"{game.local_origin}{ENTER_PATH}?to={quote(game.landing_path)}",
+        "url": _play_url(game),
         "reset_timezone": game.reset.zone_name,
         "coop": game.coop,
     }
+
+
+def _play_url(game: Game) -> str:
+    """Through /__dgb/enter, which the page tags with the player's token."""
+    return f"{game.local_origin}{ENTER_PATH}?to={quote(game.landing_path)}"
 
 
 def _icon_data_uri(game: Game) -> str | None:
@@ -126,4 +164,5 @@ def _data_uri(path: Path, mime_type: str) -> str:
 
 if __name__ == "__main__":
     write_launcher()
-    print(f"wrote {OUTPUT_PATH}")
+    write_stats()
+    print(f"wrote {OUTPUT_PATH} and {STATS_NAME} beside it")

@@ -46,6 +46,7 @@ icon = "icon.png"                    # image in this directory; png/svg/webp/jpg
 origin = "https://www.nytimes.com"   # real site; proxied 1:1
 landing_path = "/games/wordle/index.html"   # default "/"
 # higher_score_wins = true           # scoreboard ranks highest score first (default: lowest)
+# own_time = true                    # `time_secs` is the game's own timer; stats compare it
 
 # When the daily puzzle changes; the solve timer starts afresh each game day.
 [reset]

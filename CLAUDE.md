@@ -71,8 +71,13 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/proxy/hooks/<game>.py`: optional per-game `request(flow)` /
   `response(flow)` hooks (see `hooks/__init__.py`); `route_foreign_hosts()`
   builds them for games that fetch from other hosts
-- `src/launcher/`: page generation (`build.py`, `templates/`) and its HTTP
-  server with the JSON API (`server.py`, one function per route)
+- `src/launcher/`: page generation (`build.py`, `templates/`; the launcher
+  and the stats pages) and its HTTP server with the JSON API (`server.py`,
+  one function per route)
+- `src/stats/`: the stats pages' numbers: the maths over a plain list of
+  results, with no database access (`measure.py`), stored results as that
+  list (`load.py`), and one module per page (`group.py`, `player.py`,
+  `game.py`, on `view.py`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), username lookups (`player_names.py`), game roles
   (`roles.py`), results channel lookups (`channels.py`), the daily test run
@@ -144,6 +149,23 @@ needs full type annotations. Its config is `[tool.pyright]` in
   player's game role via `GET`/`POST /api/subscriptions`. Cards are divs
   whose title link stretches over the whole card, so the bell can be a
   button inside it.
+- **Stats pages.** `/stats` (linked from the launcher's header) is a second
+  page, `templates/stats.html.j2` with `stats.js` and `stats.css` on top of
+  `style.css`: `#group`, `#player-DISCORD_ID` and `#game-NAME`. The server
+  does the maths (`GET /api/stats/{people,group,player,game}`); the page only
+  draws. One picker, on every page, says who is compared: whole servers and
+  single people, saved per browser (`localStorage` `stats_pick`, server IDs
+  so later joiners are included), the primary server until then. The viewer,
+  and the player whose page it is, are always in. It changes what compares
+  people, never a player's own facts (played, usual, streaks, calendar).
+  Whatever is asked for, only players sharing a server with the viewer are
+  read, an unknown player is a 404 like a nonexistent one, and only your own
+  page has the hours you play. A "meeting" is two players with a result for
+  the same (game, puzzle); the main measure is the share of meetings won, a
+  tie (same score, whatever the time) counting half. Places rank like the
+  scoreboard, then by who finished first. Co-op games are left out; hidden
+  games aren't. Times are only compared for games with `own_time`.
+  `design/stats.md` records the decisions behind the pages.
 - **Discord bot.** `/play` replies ephemerally with a launcher link tagged
   `?token=...`, a UUID saved in `players.token` that stands in for the
   player's Discord ID. It's made on their first `/play` and kept after
@@ -250,8 +272,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
 
 ## Gotchas
 
-- `launcher/index.html` is generated from `src/launcher/templates/` on
-  every proxy start, with the CSS and JS (including `src/games/game_day.js`)
+- `launcher/index.html` and `launcher/stats.html` are generated from
+  `src/launcher/templates/` on every proxy start, with the CSS and JS (including `src/games/game_day.js`)
   inlined. Edit the templates, not
   the output. It is gitignored, so don't commit it.
 - Each game's subdomain maps to one origin. If a game's JS fetches an absolute URL on

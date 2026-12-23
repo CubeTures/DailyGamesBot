@@ -104,19 +104,11 @@
     return FULL_TITLES[game] || game;
   }
 
-  function playerName(id, name) {
-    return name || "Player …" + id.slice(-4);
-  }
-
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
-  }
-
-  function pad(n) {
-    return (n < 10 ? "0" : "") + n;
   }
 
   function getJson(url) {
@@ -169,13 +161,6 @@
 
   function hasTime(data) {
     return typeof data.time_secs === "number";
-  }
-
-  // Seconds as "1:05" or "1:02:03", like the announcements' `duration`.
-  function formatTime(secs) {
-    var total = Math.round(secs);
-    var hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
-    return (hours ? hours + ":" + pad(minutes) : String(minutes)) + ":" + pad(total % 60);
   }
 
   // Lower is better unless the game's config says `higher_score_wins`;

@@ -6,6 +6,7 @@ description = "A daily gauntlet of eleven quick puzzles against one timer."
 icon = "icon.png"
 origin = "https://gauntle.com"
 landing_path = "/"
+own_time = true
 
 # Puzzles are dated in UTC+3 (Etc/GMT-3; POSIX signs are inverted), so the
 # day rolls over at 21:00 UTC.

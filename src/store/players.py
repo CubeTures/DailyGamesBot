@@ -2,6 +2,7 @@
 stand in for their Discord IDs in /play links."""
 
 import uuid
+from collections.abc import Iterable
 
 from src.store.db import connect
 
@@ -52,6 +53,17 @@ def discord_id_for(token: str) -> str | None:
             "SELECT discord_id FROM players WHERE token = ?", (token,)
         ).fetchone()
     return row[0] if row else None
+
+
+def names(discord_ids: Iterable[str]) -> dict[str, str]:
+    """The known usernames of the given players."""
+    ids = list(discord_ids)
+    marks = ", ".join("?" * len(ids))
+    with connect() as conn:
+        rows = conn.execute(
+            f"SELECT discord_id, name FROM players WHERE discord_id IN ({marks})", ids
+        ).fetchall()
+    return {discord_id: name for discord_id, name in rows if name}
 
 
 def all_ids() -> list[str]:

@@ -1,24 +1,27 @@
-"""Serves the launcher page and its JSON API: the player's servers, the
-results its scoreboard reads, their streaks, the role subscriptions its bells toggle, the games each player has
-hidden, and the servers they invite others from to their co-op games.
+"""Serves the launcher and stats pages and their JSON API: the player's
+servers, the results its scoreboard reads, their streaks, the role
+subscriptions its bells toggle, the games each player has hidden, the servers
+they invite others from to their co-op games, and the stats pages' numbers.
 
 Players are identified by the token from their /play link, which the store
-maps to their Discord ID (see store/players.py). The page is only sent for a
+maps to their Discord ID (see store/players.py). A page is only sent for a
 working token, from the link's ?token= or the cookie set when it was opened;
 anyone else gets a page telling them to run /play. The API takes the token as
 a parameter.
 """
 
 import json
+from collections import Counter
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, tzinfo
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from typing import Any, cast
 from urllib.parse import parse_qs, quote, urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from src import announce
 from src.games.registry import GAMES_BY_NAME
@@ -26,9 +29,15 @@ from src.launcher.build import (
     TOKEN_PLACEHOLDER,
     render_locked,
     write_launcher,
+    write_stats,
 )
 from src.proxy.capture import ENTER_PATH, TOKEN_COOKIE, token_cookie
 from src.settings import LAUNCHER_PORT
+from src.stats import view as stats_view
+from src.stats.game import game_page
+from src.stats.group import Period, group_page
+from src.stats.load import compared
+from src.stats.player import player_page
 from src.store import (
     guilds,
     hidden_games,
@@ -108,6 +117,119 @@ def _get_invites(params: dict[str, str]) -> Reply:
     return 200, {"games": invites.picks(discord_id)}
 
 
+# ---- Stats ----
+#
+# Each takes `token`, `tz` (the viewer's time zone) and who to compare:
+# `guilds` and `people`, comma-separated IDs of whole servers and of single
+# players, defaulting to the viewer's primary server. Whatever is asked for,
+# only players sharing a server with the viewer are ever read.
+
+
+def _get_stats_people(params: dict[str, str]) -> Reply:
+    """GET /api/stats/people: {"me", "primary", "servers": [{"id", "name",
+    "members"}], "names"}, everyone the viewer can pick from, and {"games",
+    "favourite"}, the games by how much they're played."""
+    viewer = _player(params.get("token"))
+    known = _known_players(viewer)
+    games = compared(GAMES_BY_NAME)
+    stored = [r for r in results.of_players(sorted(known)) if r.game in games]
+    played = Counter(r.game for r in stored)
+    ordered = sorted(games, key=lambda g: (-played[g], games[g].title.casefold()))
+    own = Counter(r.game for r in stored if r.discord_id == viewer)
+    return 200, {
+        "games": ordered,
+        # Where the "Games" link goes: what the viewer plays most.
+        "favourite": max(ordered, key=lambda g: own[g], default=None),
+        "me": viewer,
+        "primary": guilds.primary(viewer),
+        "servers": [
+            {"id": g.id, "name": g.name, "members": sorted(guilds.members(g.id))}
+            for g in guilds.of_player(viewer)
+        ],
+        "names": players.names(known),
+    }
+
+
+def _get_stats_group(params: dict[str, str]) -> Reply:
+    """GET /api/stats/group?period=week|month|all&back=N&by=share|elo&matrix=GAME"""
+    view = _stats_view(params)
+    raw = params.get("period")
+    period: Period = raw if raw in ("week", "all") else "month"
+    try:
+        back = int(params.get("back", "0"))
+    except ValueError:
+        back = 0
+    matrix = params.get("matrix")
+    return 200, group_page(
+        view,
+        period,
+        back,
+        params.get("by") == "elo",
+        matrix if matrix in view.games else None,
+    )
+
+
+def _get_stats_player(params: dict[str, str]) -> Reply:
+    """GET /api/stats/player?id=DISCORD_ID"""
+    player = params.get("id", "")
+    return 200, player_page(_stats_view(params, player), player)
+
+
+def _get_stats_game(params: dict[str, str]) -> Reply:
+    """GET /api/stats/game?game=NAME&versus=DISCORD_ID"""
+    game = params.get("game", "")
+    view = _stats_view(params)
+    if game not in compared(GAMES_BY_NAME):
+        return _error(404, "no such game")
+    return 200, game_page(view, game, params.get("versus"))
+
+
+def _stats_view(params: dict[str, str], subject: str | None = None) -> stats_view.View:
+    """What a stats page is built from. `subject`, a player whose page it is,
+    is compared whether or not they're picked, and one the viewer may not see
+    is the same as one who doesn't exist."""
+    viewer = _player(params.get("token"))
+    known = _known_players(viewer)
+    if subject is not None and subject not in known:
+        raise _ApiError(404, "no such player")
+    picked = _picked(viewer, params) & known
+    picked.add(viewer)
+    if subject is not None:
+        picked.add(subject)
+    return stats_view.build(
+        results.of_players(sorted(known)),
+        GAMES_BY_NAME,
+        viewer,
+        picked,
+        players.names(known),
+        datetime.now(_zone(params.get("tz"))),
+    )
+
+
+def _picked(viewer: str, params: dict[str, str]) -> set[str]:
+    if "guilds" not in params and "people" not in params:
+        primary = guilds.primary(viewer)
+        return guilds.members(primary) if primary else set()
+    picked = set(params.get("people", "").split(","))
+    wanted = set(params.get("guilds", "").split(","))
+    for guild in guilds.of_player(viewer):
+        if guild.id in wanted:
+            picked |= guilds.members(guild.id)
+    return picked
+
+
+def _zone(name: str | None) -> tzinfo:
+    """The named IANA time zone, else the server's own."""
+    if name:
+        try:
+            return ZoneInfo(name)
+        except (ZoneInfoNotFoundError, ValueError, OSError):
+            pass
+    local = datetime.now().astimezone().tzinfo
+    assert local is not None
+    return local
+
+
 def _post_subscription(body: bytes) -> Reply:
     """POST /api/subscriptions {"token", "game", "subscribed"}."""
     discord_id, game, subscribed = _player_game_value(body, "subscribed")
@@ -148,6 +270,10 @@ _GET_ROUTES: dict[str, Callable[[dict[str, str]], Reply]] = {
     "/api/subscriptions": _get_subscriptions,
     "/api/hidden": _get_hidden,
     "/api/invites": _get_invites,
+    "/api/stats/people": _get_stats_people,
+    "/api/stats/group": _get_stats_group,
+    "/api/stats/player": _get_stats_player,
+    "/api/stats/game": _get_stats_game,
 }
 _POST_ROUTES: dict[str, Callable[[bytes], Reply]] = {
     "/api/subscriptions": _post_subscription,
@@ -156,15 +282,19 @@ _POST_ROUTES: dict[str, Callable[[bytes], Reply]] = {
 }
 
 
-_PAGE_PATHS = {"/", "/index.html"}
+_LAUNCHER_PATHS = {"/", "/index.html"}
+_STATS_PATHS = {"/stats", "/stats/"}
 # /join/<game>?to=PATH: a co-op game's "join them" link (see the bot's
 # announcer.join_url).
 _JOIN_PREFIX = "/join/"
 
 
 class _LauncherRequestHandler(BaseHTTPRequestHandler):
-    def __init__(self, *args: Any, page: str, **kwargs: Any) -> None:
-        self.page = page
+    def __init__(
+        self, *args: Any, launcher_page: str, stats_page: str, **kwargs: Any
+    ) -> None:
+        self.launcher_page = launcher_page
+        self.stats_page = stats_page
         super().__init__(*args, **kwargs)
 
     def do_GET(self) -> None:
@@ -173,8 +303,10 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
         route = _GET_ROUTES.get(url.path)
         if route is not None:
             self._send_json(*_answer(route, params))
-        elif url.path in _PAGE_PATHS:
-            self._send_page(params.get("token"))
+        elif url.path in _LAUNCHER_PATHS:
+            self._send_page(self.launcher_page, params.get("token"))
+        elif url.path in _STATS_PATHS:
+            self._send_page(self.stats_page, params.get("token"))
         elif url.path.startswith(_JOIN_PREFIX):
             self._join(url.path.removeprefix(_JOIN_PREFIX), params.get("to", ""))
         else:
@@ -188,15 +320,15 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         self._send_json(*_answer(route, self.rfile.read(length)))
 
-    def _send_page(self, link_token: str | None) -> None:
-        """The launcher for a working token from the link or cookie, else the
+    def _send_page(self, template: str, link_token: str | None) -> None:
+        """The page for a working token from the link or cookie, else the
         page telling the visitor to run /play."""
         cookie_token = self._cookie_token()
         token = link_token or cookie_token
         if token is not None and players.discord_id_for(token) is not None:
             # Opened from a /play link: remember it for visits without one.
             cookie = token_cookie(token) if token != cookie_token else None
-            page = self.page.replace(TOKEN_PLACEHOLDER, token)
+            page = template.replace(TOKEN_PLACEHOLDER, token)
             self._send(200, "text/html; charset=utf-8", page.encode(), cookie)
         else:
             # Drop a cookie whose token an admin has reset.
@@ -213,7 +345,7 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
         if game is None:
             self._send_json(*_error(404, "not found"))
         elif token is None or players.discord_id_for(token) is None:
-            self._send_page(None)
+            self._send_page(self.launcher_page, None)
         else:
             location = (
                 f"{game.local_origin}{ENTER_PATH}?token={quote(token)}"
@@ -255,9 +387,13 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
 
 @contextmanager
 def serve_launcher(port: int = LAUNCHER_PORT) -> Generator[None]:
-    """Regenerate the launcher page and serve it in a background thread, for
-    the proxy to pass requests on to."""
-    handler = partial(_LauncherRequestHandler, page=write_launcher())
+    """Regenerate the launcher and stats pages and serve them in a background
+    thread, for the proxy to pass requests on to."""
+    handler = partial(
+        _LauncherRequestHandler,
+        launcher_page=write_launcher(),
+        stats_page=write_stats(),
+    )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     Thread(target=server.serve_forever, daemon=True).start()
     try:
