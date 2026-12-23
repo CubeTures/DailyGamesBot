@@ -7,7 +7,11 @@ Discord aren't reflected back.
 
 from dataclasses import dataclass
 
-from src.store.db import connect
+from sqlalchemy import select, update
+
+from src.store import models
+from src.store.db import session
+from src.store.sqlite import upsert
 
 
 @dataclass(frozen=True)
@@ -18,38 +22,42 @@ class Subscription:
 
 
 def save(sub: Subscription) -> None:
-    with connect() as conn:
-        conn.execute(
-            "INSERT INTO subscriptions (discord_id, game, subscribed)"
-            " VALUES (?, ?, ?) ON CONFLICT (discord_id, game)"
-            " DO UPDATE SET subscribed = excluded.subscribed, synced = 0",
-            (sub.discord_id, sub.game, sub.subscribed),
+    with session() as s:
+        upsert(
+            s,
+            models.Subscription,
+            {"discord_id": sub.discord_id, "game": sub.game},
+            {"subscribed": sub.subscribed, "synced": False},
         )
 
 
 def subscribed_games(discord_id: str) -> list[str]:
-    with connect() as conn:
-        rows = conn.execute(
-            "SELECT game FROM subscriptions WHERE discord_id = ? AND subscribed = 1",
-            (discord_id,),
-        ).fetchall()
-    return [game for (game,) in rows]
+    with session() as s:
+        games = s.scalars(
+            select(models.Subscription.game).where(
+                models.Subscription.discord_id == discord_id,
+                models.Subscription.subscribed,
+            )
+        )
+        return list(games)
 
 
 def unsynced() -> list[Subscription]:
     """Choices the bot hasn't applied in Discord yet."""
-    with connect() as conn:
-        rows = conn.execute(
-            "SELECT discord_id, game, subscribed FROM subscriptions WHERE synced = 0"
-        ).fetchall()
-    return [Subscription(d, g, bool(s)) for d, g, s in rows]
+    with session() as s:
+        subs = s.scalars(select(models.Subscription).where(~models.Subscription.synced))
+        return [Subscription(sub.discord_id, sub.game, sub.subscribed) for sub in subs]
 
 
 def mark_synced(sub: Subscription) -> None:
     """Mark `sub` applied, unless the player has changed it again since."""
-    with connect() as conn:
-        conn.execute(
-            "UPDATE subscriptions SET synced = 1"
-            " WHERE discord_id = ? AND game = ? AND subscribed = ?",
-            (sub.discord_id, sub.game, sub.subscribed),
+    with session() as s:
+        s.execute(
+            update(models.Subscription)
+            .where(
+                models.Subscription.discord_id == sub.discord_id,
+                models.Subscription.game == sub.game,
+                models.Subscription.subscribed == sub.subscribed,
+            )
+            .values(synced=True)
         )

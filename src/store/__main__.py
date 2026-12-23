@@ -6,6 +6,7 @@ import argparse
 import sys
 
 from src.store import players
+from src.store.migrate import upgrade
 
 
 def main() -> None:
@@ -14,6 +15,7 @@ def main() -> None:
     reset = commands.add_parser("reset-token", help="invalidate a player's link")
     reset.add_argument("discord_id")
     args = parser.parse_args()
+    upgrade()
     if players.reset_token(args.discord_id):
         print(f"reset {args.discord_id}'s link; their next /play gets a new one")
     else:

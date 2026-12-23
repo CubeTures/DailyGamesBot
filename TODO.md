@@ -7,7 +7,6 @@
 
 ## P1
 
-- Migrate to sqlalchemy and alembic
 - Tailwind
 - Some frontend framework?
 - Don't reinvent the wheel, use outside libraries where it makes sense and reduces lines of code and maintenance complexity

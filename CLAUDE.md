@@ -14,6 +14,7 @@ uv run python3 -m src.proxy      # proxy + launcher only (no token needed)
 uv run python3 -m src.discord_bot      # Discord bot only
 uv run python3 -m src.games            # validate games/ and regenerate games/schema.json
 uv run python3 -m src.store reset-token ID  # invalidate a leaked /play link
+uv run alembic revision --autogenerate -m "..."  # migration for a changed model
 docker compose up --build        # everything, in Docker
 uv run pytest                    # offline unit tests + every game has a driver
 uv run pytest -m live            # play every game live and check its capture
@@ -57,12 +58,14 @@ needs full type annotations. Its config is `[tool.pyright]` in
   (`loader.py`), the loaded games (`registry.py`), schema generation
   (`schema.py`), and `game_day.js`, the JS `gameDay()` shared by the
   capture script and the launcher (its Python twin is `Reset.day_at`)
-- `src/store/`: the SQLite store (`data/results.db`, override with
-  `DGB_DB_PATH`), one module per table: `results.py`, `players.py`,
+- `src/store/`: the database (`data/results.db`, override with
+  `DGB_DB_PATH`), through SQLAlchemy. One module per subject: `results.py`, `players.py`,
   `subscriptions.py`, `hidden_games.py`, `starts.py` (co-op games
   started), `invites.py` (servers a co-op start is posted in), `guilds.py` (servers players
-  registered with, their primary one, server names); `db.py` connects, creates the
-  tables and migrates old databases; `__main__.py` is the admin CLI
+  registered with, their primary one, server names); `models.py` has the
+  tables, `db.py` the sessions, `sqlite.py` everything SQLite-specific,
+  `migrate.py` upgrades the database, `migrations/` holds the Alembic
+  migrations; `__main__.py` is the admin CLI
 - `src/proxy/`: mitmdump launcher (`mitmdump.py`), the addon it loads and
   that routes each subdomain to its game (`addon.py`), localhost rewrites
   (`rewrite.py`)
@@ -273,6 +276,26 @@ needs full type annotations. Its config is `[tool.pyright]` in
   in `localStorage` so hidden cards don't flash on load). It's only the
   player's view: the game is still proxied and its results are kept and
   announced.
+
+## Changing the database
+
+- No raw SQL, and nothing SQLite-specific (its dialect, PRAGMAs, `sqlite3`)
+  outside `src/store/sqlite.py`. The other store modules take and return
+  plain values and frozen dataclasses; models don't leave `src/store/`
+  (the live tests' harness aside).
+- To change a table, edit `models.py`, then run
+  `uv run alembic revision --autogenerate -m "what changed"` on an up-to-date
+  database (a scratch `DGB_DB_PATH`; `uv run alembic upgrade head` makes one)
+  and review the file it writes. `test_migrations_match_the_models` fails
+  while one is missing. Never edit a migration that has been released.
+- Every entry point calls `migrate.upgrade()` first, which copies the database
+  to `<name>.before-<revision>.db` and runs the pending migrations in one
+  transaction. The proxy inside mitmdump relies on its parent for this.
+- Changing a column's type needs its rows converted by hand (see `0002`):
+  SQLite's cast from text to a date keeps only the year.
+- Foreign keys are enforced: a player or server has to be in its table before
+  anything refers to it (`players.add`, `guilds.register`).
+- A store function that writes should start with a write (see `db.py`).
 
 ## Gotchas
 

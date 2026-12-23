@@ -7,6 +7,7 @@ from src.discord_bot.bot import run_bot
 from src.launcher.server import serve_launcher
 from src.proxy.mitmdump import run_mitmdump
 from src.settings import bot_token, configure_logging
+from src.store.migrate import upgrade
 
 
 async def _run_all(token: str) -> None:
@@ -18,7 +19,9 @@ async def _run_all(token: str) -> None:
 
 def main() -> None:
     configure_logging()
-    asyncio.run(_run_all(bot_token()))
+    token = bot_token()
+    upgrade()
+    asyncio.run(_run_all(token))
 
 
 if __name__ == "__main__":

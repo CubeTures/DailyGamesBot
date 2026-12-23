@@ -57,6 +57,15 @@ uv run python3 -m src
 Or with Docker: `docker compose up --build`. To deploy it behind a
 Cloudflare Tunnel, see [SETUP.md](SETUP.md).
 
+## Upgrading
+
+Stop the bot, get the new version and start it again. It upgrades its database
+by itself, after copying it to `results.before-<version>.db` in the same folder
+(`data/`). To go back to the old version, put that copy back as `results.db`.
+
+A database last used before November 2026 may be too old, in which case the
+bot says so and doesn't start.
+
 ## Admins
 
 - Run `uv run python3 -m src.store reset-token <discord id>` to reset someone's token

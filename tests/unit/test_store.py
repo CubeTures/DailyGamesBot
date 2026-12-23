@@ -1,6 +1,7 @@
-import sqlite3
 from datetime import date
-from pathlib import Path
+
+import pytest
+from sqlalchemy.exc import IntegrityError
 
 from src.store import guilds, hidden_games, players, results, subscriptions
 
@@ -71,6 +72,7 @@ def test_announcing_per_server() -> None:
     results.save(_result())
     [result] = results.unannounced()
     assert results.announced_in(result.id) == set()
+    guilds.save_name("g1", "Server one")
     results.mark_announced_in(result.id, "g1")
     results.mark_announced_in(result.id, "g1")
     assert results.announced_in(result.id) == {"g1"}
@@ -147,6 +149,7 @@ def test_tokens_last_until_reset() -> None:
 
 
 def test_subscriptions_sync_only_the_latest_choice() -> None:
+    players.add("1")
     on = subscriptions.Subscription("1", "wordle", True)
     subscriptions.save(on)
     assert subscriptions.subscribed_games("1") == ["wordle"]
@@ -160,6 +163,7 @@ def test_subscriptions_sync_only_the_latest_choice() -> None:
 
 
 def test_hidden_games_are_per_player() -> None:
+    players.add("1")
     hidden_games.set_level("1", "wordle", "card")
     hidden_games.set_level("1", "wordle", "all")
     hidden_games.set_level("1", "connections", "card")
@@ -169,36 +173,10 @@ def test_hidden_games_are_per_player() -> None:
     assert hidden_games.levels("1") == {"connections": "card"}
 
 
-def test_migrates_old_databases(scratch_db: Path) -> None:
-    conn = sqlite3.connect(scratch_db)
-    conn.executescript(
-        """
-        CREATE TABLE results (
-            id INTEGER PRIMARY KEY, game TEXT NOT NULL, discord_id TEXT NOT NULL,
-            puzzle_id TEXT NOT NULL, data TEXT NOT NULL, trigger TEXT NOT NULL,
-            url TEXT, captured_at TEXT NOT NULL,
-            UNIQUE (game, discord_id, puzzle_id)
-        );
-        CREATE TABLE players (
-            discord_id TEXT PRIMARY KEY, name TEXT,
-            name_stale INTEGER NOT NULL DEFAULT 0
-        );
-        INSERT INTO results (game, discord_id, puzzle_id, data, trigger, captured_at)
-        VALUES ('wordle', '1', '2026-01-02', '{}', 't', '2026-01-02T12:00:00+00:00'),
-               ('wordle', '1', '77', '{}', 't', '2026-01-03T12:00:00+00:00');
-        INSERT INTO players (discord_id) VALUES ('1');
-        """
-    )
-    conn.commit()
-    conn.close()
-
-    assert results.unannounced() == []  # old results count as announced
-    assert [r.puzzle_id for r in results.on_day(date(2026, 1, 2), "1", None)] == [
-        "2026-01-02"
-    ]
-    assert [r.puzzle_id for r in results.on_day(date(2026, 1, 3), "1", None)] == ["77"]
-    assert guilds.unregistered_players() == ["1"]
-    assert guilds.register("1", "g")
-    assert guilds.primary("1") == "g"
-    assert players.all_ids() == ["1"]
-    assert players.discord_id_for(players.token_for("1")) == "1"
+def test_rows_must_refer_to_ones_that_exist() -> None:
+    with pytest.raises(IntegrityError):
+        hidden_games.set_level("nobody", "wordle", "card")
+    results.save(_result())
+    [result] = results.unannounced()
+    with pytest.raises(IntegrityError):
+        results.mark_announced_in(result.id, "no such server")

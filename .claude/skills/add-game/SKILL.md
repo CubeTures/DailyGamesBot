@@ -302,7 +302,12 @@ All of these must pass. Iterate on the config (steps 7 and 8) until they do.
    - The fields should match the user's ground truth.
    - Confirm the row in the DB:
      ```sh
-     uv run python3 -c "import sqlite3; [print(r) for r in sqlite3.connect('$SCRATCH/add-game.db').execute('select game, discord_id, puzzle_id, data, trigger from results')]"
+     DGB_DB_PATH=$SCRATCH/add-game.db uv run python3 -c "
+     from sqlalchemy import select
+     from src.store.db import session
+     from src.store.models import Result as R
+     with session() as s:
+         for row in s.execute(select(R.game, R.discord_id, R.puzzle_id, R.data, R.trigger)): print(row)"
      ```
 2. **Positive, replayed.** The browser only holds the last run, so check the other saved run(s) by replaying them. Nothing gets sent.
    - **Storage triggers.** In a fresh context entered as a fresh player (as in check 4), write the run's saved `storage` values into `localStorage`/`sessionStorage`, then call `__dgb.dryRun()`. The trigger must fire, with fields matching that run's ground truth.

@@ -3,7 +3,6 @@ its own Discord ID, whose results land in the test session's database."""
 
 import contextlib
 import json
-import sqlite3
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -11,10 +10,14 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import APIResponse, BrowserContext, Frame, Locator, Page
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from src.games.models import Game
 from src.proxy.capture import ENTER_PATH
 from src.settings import LAUNCHER_URL
+from src.store.db import engine_for
+from src.store.models import Result
 
 # The day's solution, as a driver's learn() found it. Cached as JSON.
 Solution = dict[str, Any]
@@ -108,20 +111,16 @@ class Player:
         return out
 
     def rows(self) -> list[Row]:
-        if not self.db_path.exists():
-            return []
-        conn = sqlite3.connect(self.db_path)
-        try:
-            found = conn.execute(
-                "SELECT puzzle_id, game_day, trigger, data FROM results"
-                " WHERE game = ? AND discord_id = ?",
-                (self.game.name, self.discord_id),
-            ).fetchall()
-        except sqlite3.OperationalError:
-            return []  # no results table until the first save
-        finally:
-            conn.close()
-        return [Row(p, d, t, json.loads(data)) for p, d, t, data in found]
+        with Session(engine_for(self.db_path)) as session:
+            found = session.scalars(
+                select(Result).where(
+                    Result.game == self.game.name, Result.discord_id == self.discord_id
+                )
+            )
+            return [
+                Row(r.puzzle_id, r.game_day.isoformat(), r.trigger, r.data)
+                for r in found
+            ]
 
     def wait_for_result(self, timeout: float = 30) -> Row:
         """The row this player's play saved, once it's there."""

@@ -4,7 +4,11 @@ its results are kept."""
 
 from typing import Literal, TypeGuard, get_args
 
-from src.store.db import connect
+from sqlalchemy import delete, select
+
+from src.store.db import session
+from src.store.models import HiddenGame
+from src.store.sqlite import upsert
 
 # "shown" is the default and is stored as no row.
 HideLevel = Literal["shown", "card", "all"]
@@ -16,25 +20,26 @@ def is_hide_level(value: object) -> TypeGuard[HideLevel]:
 
 
 def set_level(discord_id: str, game: str, level: HideLevel) -> None:
-    with connect() as conn:
+    with session() as s:
         if level == "shown":
-            conn.execute(
-                "DELETE FROM hidden_games WHERE discord_id = ? AND game = ?",
-                (discord_id, game),
+            s.execute(
+                delete(HiddenGame).where(
+                    HiddenGame.discord_id == discord_id, HiddenGame.game == game
+                )
             )
         else:
-            conn.execute(
-                "INSERT INTO hidden_games (discord_id, game, level) VALUES (?, ?, ?)"
-                " ON CONFLICT (discord_id, game) DO UPDATE SET level = excluded.level",
-                (discord_id, game, level),
+            upsert(
+                s,
+                HiddenGame,
+                {"discord_id": discord_id, "game": game},
+                {"level": level},
             )
 
 
 def levels(discord_id: str) -> dict[str, HideLevel]:
     """The player's hidden games, by name; games not listed are shown."""
-    with connect() as conn:
-        rows = conn.execute(
-            "SELECT game, level FROM hidden_games WHERE discord_id = ?",
-            (discord_id,),
-        ).fetchall()
-    return {game: level for game, level in rows if is_hide_level(level)}
+    with session() as s:
+        hidden = s.scalars(
+            select(HiddenGame).where(HiddenGame.discord_id == discord_id)
+        )
+        return {row.game: row.level for row in hidden if is_hide_level(row.level)}

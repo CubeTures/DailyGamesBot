@@ -9,9 +9,13 @@ unregistered.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
-from src.store.db import connect
+from sqlalchemy import select, update
+from sqlalchemy.orm import joinedload
+
+from src.store.db import session
+from src.store.models import Guild, Player, Registration
+from src.store.sqlite import insert_new, upsert
 
 
 @dataclass(frozen=True)
@@ -21,85 +25,73 @@ class PlayerGuild:
 
 
 def save_name(guild_id: str, name: str) -> None:
-    with connect() as conn:
-        conn.execute(
-            "INSERT INTO guilds (guild_id, name) VALUES (?, ?)"
-            " ON CONFLICT (guild_id) DO UPDATE SET name = excluded.name",
-            (guild_id, name),
-        )
+    with session() as s:
+        upsert(s, Guild, {"guild_id": guild_id}, {"name": name})
 
 
 def register(discord_id: str, guild_id: str) -> bool:
     """Register the player with a server, making it their primary one if they
     have none yet; return False if they were already registered with it."""
-    with connect() as conn:
-        cursor = conn.execute(
-            "INSERT OR IGNORE INTO player_guilds (discord_id, guild_id, registered_at)"
-            " VALUES (?, ?, ?)",
-            (discord_id, guild_id, datetime.now(UTC).isoformat()),
+    with session() as s:
+        # Its name comes later, from the bot.
+        insert_new(s, Guild, guild_id=guild_id)
+        insert_new(s, Player, discord_id=discord_id)
+        is_new = insert_new(s, Registration, discord_id=discord_id, guild_id=guild_id)
+        s.execute(
+            update(Player)
+            .where(Player.discord_id == discord_id, Player.primary_guild.is_(None))
+            .values(primary_guild=guild_id)
         )
-        conn.execute(
-            "INSERT INTO players (discord_id, primary_guild) VALUES (?, ?)"
-            " ON CONFLICT (discord_id) DO UPDATE"
-            " SET primary_guild = COALESCE(players.primary_guild, excluded.primary_guild)",
-            (discord_id, guild_id),
-        )
-        return cursor.rowcount == 1
+        return is_new
 
 
 def set_primary(discord_id: str, guild_id: str) -> None:
     """Make a server the player's primary one, registering them with it."""
     register(discord_id, guild_id)
-    with connect() as conn:
-        conn.execute(
-            "UPDATE players SET primary_guild = ? WHERE discord_id = ?",
-            (guild_id, discord_id),
+    with session() as s:
+        s.execute(
+            update(Player)
+            .where(Player.discord_id == discord_id)
+            .values(primary_guild=guild_id)
         )
 
 
 def primary(discord_id: str) -> str | None:
-    with connect() as conn:
-        row = conn.execute(
-            "SELECT primary_guild FROM players WHERE discord_id = ?", (discord_id,)
-        ).fetchone()
-    return row[0] if row else None
+    with session() as s:
+        player = s.get(Player, discord_id)
+        return player.primary_guild if player else None
 
 
 def of_player(discord_id: str) -> list[PlayerGuild]:
     """The servers the player is registered with, in the order they joined."""
-    with connect() as conn:
-        rows = conn.execute(
-            "SELECT pg.guild_id, g.name FROM player_guilds pg"
-            " LEFT JOIN guilds g USING (guild_id)"
-            " WHERE pg.discord_id = ? ORDER BY pg.registered_at, pg.rowid",
-            (discord_id,),
-        ).fetchall()
-    return [PlayerGuild(guild_id, name) for guild_id, name in rows]
+    with session() as s:
+        registrations = s.scalars(
+            select(Registration)
+            .where(Registration.discord_id == discord_id)
+            .order_by(Registration.registered_at, Registration.guild_id)
+            .options(joinedload(Registration.guild))
+        )
+        return [PlayerGuild(r.guild_id, r.guild.name) for r in registrations]
 
 
 def members(guild_id: str) -> set[str]:
     """The players registered with a server."""
-    with connect() as conn:
-        rows = conn.execute(
-            "SELECT discord_id FROM player_guilds WHERE guild_id = ?", (guild_id,)
-        ).fetchall()
-    return {discord_id for (discord_id,) in rows}
+    with session() as s:
+        discord_ids = s.scalars(
+            select(Registration.discord_id).where(Registration.guild_id == guild_id)
+        )
+        return set(discord_ids)
 
 
 def is_registered(discord_id: str, guild_id: str) -> bool:
-    with connect() as conn:
-        row = conn.execute(
-            "SELECT 1 FROM player_guilds WHERE discord_id = ? AND guild_id = ?",
-            (discord_id, guild_id),
-        ).fetchone()
-    return row is not None
+    with session() as s:
+        return s.get(Registration, (discord_id, guild_id)) is not None
 
 
 def unregistered_players() -> list[str]:
     """Players with no server, e.g. from before servers were tracked."""
-    with connect() as conn:
-        rows = conn.execute(
-            "SELECT discord_id FROM players WHERE discord_id NOT IN"
-            " (SELECT discord_id FROM player_guilds)"
-        ).fetchall()
-    return [discord_id for (discord_id,) in rows]
+    with session() as s:
+        discord_ids = s.scalars(
+            select(Player.discord_id).where(~Player.registrations.any())
+        )
+        return list(discord_ids)
