@@ -54,9 +54,10 @@
   // A score of `game`, or an average of some.
   function num(game, n) {
     if (n == null) return "–";
-    if (game === "minutecryptic") return n === 0 ? "par" : (n > 0 ? "+" : "−") + Math.abs(Math.round(n * 10) / 10);
+    var g = GAMES[game];
+    if (g.scoreIsPar) return n === 0 ? "par" : (n > 0 ? "+" : "−") + Math.abs(Math.round(n * 10) / 10);
     var s = scale(game), v = s.step < 1 || s.top <= 10 ? Math.round(n * 10) / 10 : Math.round(n);
-    return (v < 0 ? "−" + Math.abs(v) : v.toLocaleString("en-US")) + (game === "fermi" ? "×" : "");
+    return (v < 0 ? "−" + Math.abs(v) : v.toLocaleString("en-US")) + g.scoreSuffix;
   }
   function won(r) { return !r.lost && r.score != null; }
   // A loss is "–", as on the launcher.
@@ -517,7 +518,7 @@
     // Averages suit games with few possible scores; a median elsewhere, so
     // one stray result doesn't drag the line for a week.
     var smooth = few(game) ? mean : median, lately = smoothing(a), last = data.last;
-    return chart(game === "gauntle" && innerWidth > 760 ? 330 : small() ? 240 : 210, function (w, h) {
+    return chart(data.inside && data.inside.kind === "rounds" && innerWidth > 760 ? 330 : small() ? 240 : 210, function (w, h) {
       var from = Math.min(a[0].day, b.length ? b[0].day : last), vals = a.concat(b).map(function (r) { return r.score; }).sort(function (x, y) { return x - y; }), cut = vals.length < 20 ? 0 : Math.ceil(vals.length / 20);
       var lo = vals[higher ? cut : 0], hi = vals[vals.length - 1 - (higher ? 0 : cut)], left = 50;
       if (lo === hi) hi = lo + 1;
@@ -531,24 +532,19 @@
     }) + '<p class="note legend"><span class="mine">' + tagged(id) + "</span>" + (b.length ? '<span class="rest">' + tagged(data.versus) + "</span>" : "") + "</p>";
   }
 
-  // What happened inside the game, from the fields only it has.
-  var SPLITS = {
-    krillion: ["Answers by rarity", [["s1", "Miss"], ["s2", "Plankton"], ["s3", "Schooler"], ["s4", "Rare"], ["s5", "Deep cut or rarer"]]],
-    connections: ["First group found", [["yellow", "Yellow"], ["green", "Green"], ["blue", "Blue"], ["purple", "Purple"]]],
-    costcodle: ["First guess", [["s2", "Too low"], ["s5", "Exact"], ["s3", "Too high"]]],
-    fermi: ["Estimates", [["s2", "Too low"], ["s5", "Exact"], ["s3", "Too high"]]]
-  };
+  // What happened inside the game: the panel its [stats] asks for.
   function inside(game, id) {
     var x = data.inside;
     if (!x) return "";
     var note = plural(x.results, "result");
-    if (SPLITS[game]) {
-      var list = SPLITS[game][1], bar = function (label, shares) {
-        return '<p class="partname">' + label + '</p><div class="parts">' + map(list, function (part, i) { var v = shares[i]; return v ? '<i class="' + part[0] + '" style="flex:' + v + '"' + tip(part[1] + ": " + Math.round(v) + "%") + ">" + (v >= 12 ? Math.round(v) + "%" : "") + "</i>" : ""; }) + "</div>";
+    if (x.kind === "split") {
+      var own = function (color) { return color.charAt(0) === "#"; };
+      var bar = function (label, shares) {
+        return '<p class="partname">' + label + '</p><div class="parts">' + map(x.parts, function (part, i) { var v = shares[i]; return v ? '<i class="' + (own(part.color) ? "" : part.color) + '" style="flex:' + v + (own(part.color) ? ";--c:" + part.color : "") + '"' + tip(esc(part.label) + ": " + Math.round(v) + "%") + ">" + (v >= 12 ? Math.round(v) + "%" : "") + "</i>" : ""; }) + "</div>";
       };
-      return panel(SPLITS[game][0], bar(tagged(id), x.mine) + bar("Everyone else", x.rest) + '<p class="note legend">' + map(list, function (part) { return '<span class="' + part[0] + '">' + part[1] + "</span>"; }) + "</p>", { game: game, note: note });
+      return panel(esc(x.title), bar(tagged(id), x.mine) + bar("Everyone else", x.rest) + '<p class="note legend">' + map(x.parts, function (part) { return '<span class="' + (own(part.color) ? "" : part.color) + '"' + (own(part.color) ? ' style="--c:' + part.color + '"' : "") + ">" + esc(part.label) + "</span>"; }) + "</p>", { game: game, note: note });
     }
-    return panel("Flawless rounds", '<div class="rounds">' + map(x.rounds, function (r) { var round = esc(r.name); return "<div" + tip(name(id) + " " + r.me + "%, everyone else " + r.all + "%") + "><span>" + round + '</span><span class="track"><b style="left:' + r.all + '%"></b><b class="me" style="left:' + r.me + '%"></b></span><b>' + r.me + '%</b><small class="' + (r.me > r.all ? "up" : r.me < r.all ? "down" : "") + '">' + (r.me === r.all ? "even" : signed(r.me - r.all)) + "</small></div>"; }) + '</div>', { game: game, note: note, info: "Filled is " + whom(id) + ", open is everyone else. Best against them first." });
+    return panel(esc(x.title), '<div class="rounds">' + map(x.rounds, function (r) { var round = esc(r.name); return "<div" + tip(name(id) + " " + r.me + "%, everyone else " + r.all + "%") + "><span>" + round + '</span><span class="track"><b style="left:' + r.all + '%"></b><b class="me" style="left:' + r.me + '%"></b></span><b>' + r.me + '%</b><small class="' + (r.me > r.all ? "up" : r.me < r.all ? "down" : "") + '">' + (r.me === r.all ? "even" : signed(r.me - r.all)) + "</small></div>"; }) + '</div>', { game: game, note: note, info: "Filled is " + whom(id) + ", open is everyone else. Best against them first." });
   }
   function playLink(game) {
     var url = new URL(GAMES[game].url);

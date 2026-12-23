@@ -146,10 +146,9 @@ section + section { margin-top: 16px; }
 .parts { display: flex; gap: 2px; height: 28px; margin: 4px 0 14px; }
 .parts i { display: flex; align-items: center; min-width: 3px; padding-left: 7px; border-radius: 4px; background: var(--c); color: #0b0b0b; font-size: 0.78rem; font-style: normal; font-weight: 600; }
 .partname { font-size: 0.88rem; }
-.s1 { --c: var(--border-strong); } .s2 { --c: #cce3fd; } .s3 { --c: #84b9f3; } .s4 { --c: #338ced; } .s5 { --c: #1757ac; }
-.parts .s5 { color: #fff; }
-/* Connections' own group colors. */
-.yellow { --c: #f9df6d; } .green { --c: #a0c35a; } .blue { --c: #b0c4ef; } .purple { --c: #ba81c5; }
+/* The shades a game's [stats.split] can ask for, worst to best. */
+.shade1 { --c: var(--border-strong); } .shade2 { --c: #cce3fd; } .shade3 { --c: #84b9f3; } .shade4 { --c: #338ced; } .shade5 { --c: #1757ac; }
+.parts .shade5 { color: #fff; }
 .rounds > div { display: grid; grid-template-columns: 6em 1fr 3em 2.6em; align-items: center; gap: 12px; padding: 4px 0; font-size: 0.92rem; }
 .rounds b, .rounds small { text-align: right; font-variant-numeric: tabular-nums; }
 .track { position: relative; height: 2px; margin: 0 7px; background: var(--border-strong); }

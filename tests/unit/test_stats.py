@@ -1,8 +1,10 @@
 """The stats pages' maths (src/stats/measure.py) and what goes into it."""
 
 from datetime import UTC, date, datetime
+from typing import Any
 
 from src.games.models import Game
+from src.games.registry import GAMES_BY_NAME
 from src.stats import view
 from src.stats.game import game_page
 from src.stats.load import detail
@@ -121,15 +123,24 @@ def test_fastest_ignores_those_who_knew_the_answer_and_untimed_games() -> None:
         assert fastest == ([expected] if expected else [])
 
 
+def _labels(name: str, data: dict[str, Any]) -> list[str]:
+    game = GAMES_BY_NAME[name]
+    assert game.stats.split
+    return [game.stats.split.parts[i].label for i in detail(game, data)]
+
+
 def test_detail_keeps_only_what_is_counted() -> None:
-    assert detail("krillion", {"tiers": ["rare"], "answers": ["secret"]}) == ["rare"]
+    answers = {"tiers": ["rare", "tooclever"], "answers": ["secret"]}
+    assert _labels("krillion", answers) == ["Rare", "Deep cut or rarer"]
     rounds = {"games": [{"name": "Queens", "flawless": True, "time": "0:03"}]}
-    assert detail("gauntle", rounds) == [("Queens", True)]
-    assert detail("costcodle", {"rows": [":arrow_down::red_square:"]}) == ["high"]
-    rows = [":blue_square::green_square:", ":green_square::green_square:"]
-    assert detail("connections", {"rows": rows}) == ["green"]
-    assert detail("wordle", {"rows": rows}) == []
-    assert detail("gauntle", {"games": "nonsense"}) == []
+    assert detail(GAMES_BY_NAME["gauntle"], rounds) == [("Queens", True)]
+    rows = [":arrow_down::red_square:", ":white_check_mark:"]
+    assert _labels("costcodle", {"rows": rows}) == ["Too high"]
+    mixed = ":blue_square::green_square::green_square::green_square:"
+    rows = [mixed, ":green_square:" * 4, ":blue_square:" * 4]
+    assert _labels("connections", {"rows": rows}) == ["Green"]
+    assert detail(GAMES_BY_NAME["wordle"], {"rows": rows}) == []
+    assert detail(GAMES_BY_NAME["gauntle"], {"games": "nonsense"}) == []
 
 
 def _stored(player: str, day: date, score: int) -> PlayerResult:

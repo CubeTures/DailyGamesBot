@@ -160,6 +160,38 @@
       "title": "PageTrigger",
       "type": "object"
     },
+    "Part": {
+      "additionalProperties": false,
+      "description": "One part of a `[stats.split]` bar.",
+      "properties": {
+        "label": {
+          "description": "Its name in the legend.",
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "match": {
+          "description": "Regex, searched against each string of the split's field.",
+          "format": "regex",
+          "minLength": 1,
+          "title": "Match",
+          "type": "string"
+        },
+        "color": {
+          "description": "\"#rrggbb\" for the game's own color, light enough for black text; or \"shade1\" (grey) to \"shade5\" (dark blue) for worst to best.",
+          "pattern": "^(#[0-9a-fA-F]{6}|shade[1-5])$",
+          "title": "Color",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "match",
+        "color"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
     "Reset": {
       "additionalProperties": false,
       "description": "When the game's daily puzzle changes. The solve timer starts afresh\neach game day.",
@@ -179,6 +211,126 @@
         }
       },
       "title": "Reset",
+      "type": "object"
+    },
+    "Rounds": {
+      "additionalProperties": false,
+      "description": "How often the player and everyone else pass each round, from a field\nholding a list of objects, one per round.",
+      "properties": {
+        "title": {
+          "description": "The panel's heading, e.g. \"Flawless rounds\".",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "field": {
+          "description": "The fields.js field: a list of objects.",
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "name_key": {
+          "default": "name",
+          "description": "A round's name.",
+          "minLength": 1,
+          "title": "Name Key",
+          "type": "string"
+        },
+        "passed_key": {
+          "description": "True where the round was passed.",
+          "minLength": 1,
+          "title": "Passed Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "field",
+        "passed_key"
+      ],
+      "title": "Rounds",
+      "type": "object"
+    },
+    "Split": {
+      "additionalProperties": false,
+      "description": "A bar of how often each kind of thing happens, the player against\neveryone else, from a field holding a list of strings.",
+      "properties": {
+        "title": {
+          "description": "The panel's heading, e.g. \"First guess\".",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "field": {
+          "description": "The fields.js field: a list of strings.",
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "first_only": {
+          "default": false,
+          "description": "Count only the first string a part matches in each result, e.g. the first guess.",
+          "title": "First Only",
+          "type": "boolean"
+        },
+        "parts": {
+          "description": "In the order shown.",
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "minItems": 1,
+          "title": "Parts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "field",
+        "parts"
+      ],
+      "title": "Split",
+      "type": "object"
+    },
+    "Stats": {
+      "additionalProperties": false,
+      "description": "How the stats pages show the game, beyond what they work out from\n`score`, `won` and `time_secs`.",
+      "properties": {
+        "score_suffix": {
+          "default": "",
+          "description": "Written after a score, e.g. \"\u00d7\".",
+          "title": "Score Suffix",
+          "type": "string"
+        },
+        "score_is_par": {
+          "default": false,
+          "description": "Scores are against par: written \"par\", \"+2\" or \"\u22121\".",
+          "title": "Score Is Par",
+          "type": "boolean"
+        },
+        "split": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Split"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rounds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rounds"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Stats",
       "type": "object"
     }
   },
@@ -253,6 +405,10 @@
       "description": "Players solve together, as many puzzles a day as they like. Each player's result is one finished shared game (its puzzle_id); the results of one are announced together, ranked by the `players` field, and the scoreboard sums each player's day. See games/README.md.",
       "title": "Coop",
       "type": "boolean"
+    },
+    "stats": {
+      "$ref": "#/$defs/Stats",
+      "description": "How the stats pages show it. See games/README.md."
     },
     "reset": {
       "$ref": "#/$defs/Reset",

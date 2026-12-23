@@ -88,7 +88,10 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `tests/e2e/`: live end-to-end tests of every game's capture; one driver per
   game in `tests/e2e/games/` (see `tests/README.md`)
 - `games/<name>/`: one directory per game (`config.toml`, `fields.js`,
-  `announcement.j2`, icon); format in `games/README.md`
+  `announcement.j2`, icon); format in `games/README.md`, which also lists
+  everything a new game needs. Anything particular to one game goes here,
+  as config, never as a game name in `src/` (a `proxy/hooks/` module is the
+  one exception)
 
 ## How it works
 
@@ -162,7 +165,9 @@ needs full type annotations. Its config is `[tool.pyright]` in
   read, an unknown player is a 404 like a nonexistent one, and only your own
   page has the hours you play. A "meeting" is two players with a result for
   the same (game, puzzle); the main measure is the share of meetings won, a
-  tie (same score, whatever the time) counting half. Places rank like the
+  tie (same score, whatever the time) counting half. What differs by game
+  (score wording, the panel about what happens inside it) comes from its
+  `[stats]` config. Places rank like the
   scoreboard, then by who finished first. Co-op games are left out; hidden
   games aren't. Times are only compared for games with `own_time`.
   `design/stats.md` records the decisions behind the pages.

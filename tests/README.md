@@ -10,7 +10,8 @@ uv run pytest -m live --keep-artifacts     # keep traces for passing tests too
 The offline unit tests (`tests/unit/`) cover the pieces with no browser:
 the store, the proxy's rewrites, the capture endpoints and script (each
 game's built script is checked with `node --check`), announcements, and the
-launcher's API. Each test gets its own scratch database.
+launcher's API, and that every emoji shortcode in a game's templates is one
+the launcher renders. Each test gets its own scratch database.
 
 The live tests (`tests/e2e/`) play each game on its real site, through the
 proxy, and check the result the capture script saved. They're how a
@@ -100,6 +101,9 @@ and fails as `XPASS` once it's fixed, so the entry can be removed. There are
 none currently.
 
 ## Adding a game
+
+This is about the tests; `games/README.md` lists everything else a new game
+needs.
 
 `test_coverage.py` fails until a game with triggers has a driver. Add
 `tests/e2e/games/<name>.py` exporting `DRIVER = Driver(name=..., play=...)`

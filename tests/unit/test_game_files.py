@@ -1,0 +1,37 @@
+"""Checks on every game in games/ that loading it can't make."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from src.games.loader import ConfigError, load_game
+from src.games.registry import GAMES_BY_NAME
+from src.launcher.build import TEMPLATES_DIR
+
+_MARKDOWN_JS = (TEMPLATES_DIR / "discord-markdown.js").read_text()
+_SHORTCODES_JS = _MARKDOWN_JS.split("var SHORTCODES = {", 1)[1].split("};", 1)[0]
+SHORTCODES = set(re.findall(r'(\w+): "', _SHORTCODES_JS))
+
+
+@pytest.mark.parametrize("name", sorted(GAMES_BY_NAME))
+def test_the_launcher_knows_every_shortcode_in_a_template(name: str) -> None:
+    game = GAMES_BY_NAME[name]
+    text = (game.announcement_template or "") + (game.started_template or "")
+    used = set(re.findall(r":([a-z][a-z0-9_]*):", text))
+    assert used <= SHORTCODES, "add them to SHORTCODES in discord-markdown.js"
+
+
+def test_a_stats_panel_must_read_a_reported_field(tmp_path: Path) -> None:
+    game_dir = tmp_path / "g"
+    game_dir.mkdir()
+    (game_dir / "config.toml").write_text(
+        'name = "g"\norigin = "https://example.com"\n'
+        '[stats.rounds]\ntitle = "Rounds"\nfield = "typo"\npassed_key = "ok"\n'
+        '[[triggers]]\nname = "t"\ntype = "page"\n'
+    )
+    (game_dir / "fields.js").write_text(
+        "export default { puzzle_id: today(), rounds: [] };\n"
+    )
+    with pytest.raises(ConfigError, match="typo"):
+        load_game(game_dir)

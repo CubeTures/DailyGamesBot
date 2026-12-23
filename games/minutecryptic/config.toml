@@ -12,6 +12,9 @@ own_time = true
 time = "00:00"
 timezone = "local"
 
+[stats]
+score_is_par = true
+
 [[triggers]]
 name = "daily-solves"
 type = "page"

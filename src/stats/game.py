@@ -7,14 +7,6 @@ from typing import Any
 from src.stats.measure import Result, Standing, mean, median, round_half_up
 from src.stats.view import View, result_json
 
-# Fields counted by the panel only some games have (see load.detail()).
-_SPLITS: dict[str, list[list[str]]] = {
-    "krillion": [["miss"], ["plankton"], ["schooler"], ["rare"],
-                 ["deepcut", "krillion", "tooclever"]],
-    "connections": [["yellow"], ["green"], ["blue"], ["purple"]],
-    "costcodle": [["low"], ["exact"], ["high"]],
-    "fermi": [["low"], ["exact"], ["high"]],
-}  # fmt: skip
 _BIN_WIDTHS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000]
 
 
@@ -162,23 +154,29 @@ def _recent(view: View, game: str, subject: str) -> list[dict[str, Any]]:
 
 
 def _inside(view: View, game: str, subject: str) -> dict[str, Any] | None:
-    """What happened inside the game, for `subject` against everyone else."""
+    """The game's own panel, if its [stats] has one: what happened inside
+    the game, for `subject` against everyone else."""
     m = view.m
     mine = [r for r in m.of(game, subject) if r.detail]
     rest = [r for r in m.of(game) if r.player != subject and r.detail]
     if not mine or not rest:
         return None
-    if game in _SPLITS:
+    stats = view.games[game].stats
+    if split := stats.split:
 
-        def parts(rs: list[Result]) -> list[float]:
-            values = [x for r in rs for x in r.detail]
-            return [
-                sum(v in group for v in values) / len(values) * 100
-                for group in _SPLITS[game]
-            ]
+        def shares(rs: list[Result]) -> list[float]:
+            found = [x for r in rs for x in r.detail]
+            return [found.count(i) / len(found) * 100 for i in range(len(split.parts))]
 
-        return {"results": len(mine), "mine": parts(mine), "rest": parts(rest)}
-    if game != "gauntle":
+        return {
+            "kind": "split",
+            "title": split.title,
+            "parts": [{"label": p.label, "color": p.color} for p in split.parts],
+            "results": len(mine),
+            "mine": shares(mine),
+            "rest": shares(rest),
+        }
+    if not stats.rounds:
         return None
 
     def flawless(rs: list[Result], name: str) -> int | None:
@@ -191,7 +189,12 @@ def _inside(view: View, game: str, subject: str) -> dict[str, Any] | None:
         if me is not None and everyone is not None:
             rounds.append({"name": name, "me": me, "all": everyone})
     rounds.sort(key=lambda x: x["all"] - x["me"])
-    return {"results": len(mine), "rounds": rounds}
+    return {
+        "kind": "rounds",
+        "title": stats.rounds.title,
+        "results": len(mine),
+        "rounds": rounds,
+    }
 
 
 def _toughest(view: View, game: str) -> dict[str, Any] | None:

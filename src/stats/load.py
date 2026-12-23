@@ -1,5 +1,6 @@
 """Stored results as the list measure.py works on."""
 
+import re
 from collections.abc import Iterable
 from datetime import tzinfo
 from typing import Any, cast
@@ -40,7 +41,7 @@ def load(
             time=_number(r.data.get("time_secs")),
             captured_at=r.captured_at.isoformat(),
             hour=r.captured_at.astimezone(zone).hour,
-            detail=detail(r.game, r.data),
+            detail=detail(games[r.game], r.data),
         )
         for r in stored
         if r.game in games
@@ -57,36 +58,34 @@ def _list(value: object) -> list[Any]:
     return cast(list[Any], value) if isinstance(value, list) else []
 
 
-def detail(game: str, data: dict[str, Any]) -> list[Any]:
-    """The part of a result that the game page's own panel uses: the tiers,
-    sides or groups it counts, or Gauntle's [round, flawless] pairs. Nothing
-    else in `data` leaves the server (Krillion keeps players' answers there)."""
-    if game == "gauntle":
-        rounds = [cast(dict[str, Any], g) for g in _list(data.get("games"))
-                  if isinstance(g, dict)]  # fmt: skip
-        return [
-            (g["name"], g.get("flawless") is True)
-            for g in rounds
-            if isinstance(g.get("name"), str)
+def detail(game: Game, data: dict[str, Any]) -> list[Any]:
+    """The part of a result that the game page's own panel counts, by the
+    game's [stats]: for a split, the index of each part matched; for rounds,
+    (name, passed) pairs. Nothing else in `data` leaves the server (Krillion
+    keeps players' answers there)."""
+    if split := game.stats.split:
+        found: list[Any] = []
+        for item in _list(data.get(split.field)):
+            if not isinstance(item, str):
+                continue
+            part = next(
+                (i for i, p in enumerate(split.parts) if re.search(p.match, item)),
+                None,
+            )
+            if part is not None:
+                found.append(part)
+                if split.first_only:
+                    break
+        return found
+    if rounds := game.stats.rounds:
+        items = [
+            cast(dict[str, Any], x)
+            for x in _list(data.get(rounds.field))
+            if isinstance(x, dict)
         ]
-    if game == "krillion":
-        return _strings(data.get("tiers"))
-    if game == "fermi":
-        return _strings(data.get("sides"))
-    rows = _strings(data.get("rows"))
-    if game == "costcodle" and rows:
-        first = rows[0]
-        if "arrow_up" in first:
-            return ["low"]
-        return ["high"] if "arrow_down" in first else ["exact"]
-    if game == "connections":
-        # The color of the first row that's all one color: ":yellow_square:…".
-        for row in rows:
-            squares = row.replace("::", ": :").split()
-            if squares and len(set(squares)) == 1:
-                return [squares[0].strip(":").split("_")[0]]
+        return [
+            (name, x.get(rounds.passed_key) is True)
+            for x in items
+            if isinstance(name := x.get(rounds.name_key), str)
+        ]
     return []
-
-
-def _strings(value: object) -> list[str]:
-    return [x for x in _list(value) if isinstance(x, str)]

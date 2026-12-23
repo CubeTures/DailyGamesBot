@@ -85,6 +85,16 @@ def _check_capture_scripts(
         raise ConfigError(f"{where}: must include puzzle_id")
 
 
+def _check_stats(game_dir: Path, config: GameConfig, fields_js: str | None) -> None:
+    """The stats pages' panel reads a field of the results."""
+    panel = config.stats.split or config.stats.rounds
+    if panel and not re.search(rf"\b{re.escape(panel.field)}\b", fields_js or ""):
+        raise ConfigError(
+            f"{game_dir.name}/{CONFIG_FILE}: stats reads {panel.field!r},"
+            f" which {FIELDS_FILE} doesn't report"
+        )
+
+
 def _check_template(game_dir: Path, file: str, template: str | None) -> None:
     if template is None:
         return
@@ -112,6 +122,7 @@ def load_game(game_dir: Path) -> Game:
     vars_js = _read_optional(game_dir / VARS_FILE)
     fields_js = _read_optional(game_dir / FIELDS_FILE)
     _check_capture_scripts(game_dir, config, vars_js, fields_js)
+    _check_stats(game_dir, config, fields_js)
 
     announcement_template = _read_optional(game_dir / ANNOUNCEMENT_FILE)
     _check_template(game_dir, ANNOUNCEMENT_FILE, announcement_template)

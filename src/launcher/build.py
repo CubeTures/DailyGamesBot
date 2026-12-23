@@ -85,7 +85,8 @@ def render_stats() -> str:
             "description": game.description or "",
             "icon": _icon_data_uri(game),
             "higherWins": game.higher_score_wins,
-            "ownTime": game.own_time,
+            "scoreSuffix": game.stats.score_suffix,
+            "scoreIsPar": game.stats.score_is_par,
             "url": _play_url(game),
         }
         for game in compared(GAMES_BY_NAME).values()

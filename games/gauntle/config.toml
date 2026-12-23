@@ -14,6 +14,11 @@ own_time = true
 time = "00:00"
 timezone = "Etc/GMT-3"
 
+[stats.rounds]
+title = "Flawless rounds"
+field = "games"
+passed_key = "flawless"
+
 # Anonymous runs: the result the game keeps in localStorage.
 [[triggers]]
 name = "anon-result"

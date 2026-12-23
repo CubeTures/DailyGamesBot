@@ -19,15 +19,20 @@ is `src/proxy/capture/runtime.js`. Use `games/wordle/` and `games/minutecryptic/
 the models for a finished game: commented `vars.js`, a short `when`, and an
 announcement that reads like the game's share screen.
 
-A finished game touches:
+A finished game touches these, and nothing else in `src/` names it ("Adding a
+game" in `games/README.md`):
 
 | file | what |
 |------|------|
-| `games/<name>/config.toml` | metadata (`title`, `description`, `icon`, `origin`, `landing_path`) and `[[triggers]]` |
+| `games/<name>/config.toml` | metadata (`title`, `description`, `icon`, `origin`, `landing_path`), `[[triggers]]`, and as they apply `higher_score_wins`, `own_time`, `[reset]`, `mode`/`mode_of`, `coop`, `[stats]` |
 | `games/<name>/icon.png` | launcher icon, square, at most 128px |
 | `games/<name>/vars.js` | commented lookups shared by `when` and the fields |
 | `games/<name>/fields.js` | the result: `puzzle_id` plus standard and game-specific fields |
 | `games/<name>/announcement.j2` | the Discord / launcher message |
+| `games/<name>/started.j2` | co-op games only: the message when one is started |
+| `tests/e2e/games/<name>.py` | the live-test driver (step 10) |
+| `src/launcher/templates/discord-markdown.js` | only for an emoji shortcode it doesn't have |
+| `src/proxy/hooks/<name>.py` | only if the game's traffic needs changing |
 
 Paths below are relative to the repo root. `$SCRATCH` is your scratchpad dir.
 Playwright tools are the `mcp__plugin_playwright_playwright__*` MCP tools.
@@ -43,6 +48,10 @@ Playwright tools are the `mcp__plugin_playwright_playwright__*` MCP tools.
   - For `description`, write one short sentence on how the game plays, based on the site's `<meta name="description">` or `og:description`.
   - For `icon`, save the site's largest square icon as `games/<name>/icon.png` and set `icon = "icon.png"`. Look for `apple-touch-icon` or a `<link rel="icon">` of 128px or more, and fall back to `/favicon.ico`. Convert an `.ico` to PNG by extracting its largest frame, and downscale anything over 128px to 128px, e.g. `uv run --no-project --with pillow python -I -c ...`. View the result to make sure it's the logo and not a blank or placeholder image.
   - Run the config command again to validate.
+  - Check what kind of game it is. If it has modes scored differently, each
+    is its own game, tied together with `mode` and `mode_of` ("Modes" in
+    `games/README.md`); ask the user which modes they want. If it's played
+    together rather than daily, see "Co-op games" there.
 
 ## 2. Start the proxy (no Discord bot needed)
 
@@ -175,6 +184,8 @@ Rules:
 - Put lookups that `when` and the fields share, like "find the state object", in `vars.js` instead of repeating them.
 - Open `vars.js` with a comment showing what the game stores, with a trimmed real value from the runs and what each key means (see `games/wordle/vars.js` and `games/minutecryptic/vars.js`). Note how a loss shows up and how archive/practice plays are excluded.
 - When storage lacks something the announcement needs (Wordle's tile colours), derive it from the DOM in `vars.js`, say in a comment where on the page it comes from, and gate `when` on it as above.
+- Capture what the stats panel would count (see "Stats pages" below) even if
+  the announcement doesn't show it. Results saved without it never count.
 - Use the standard field names from `games/README.md` where they fit (`won`, `score`, `max_score`, `attempts`, `time_secs`, `share_text`). Report `won` whenever the game can be lost. Add game-specific extras freely, especially anything the announcement shows. Only report `time_secs` if the game times the solve itself; otherwise the capture script fills it in. Either way, show it in the announcement. Set `[reset]` to when the game's daily puzzle changes (default: the player's local midnight).
 - Comment any field whose meaning isn't obvious: a score's sign or units, a derived number, a formula (see `games/minutecryptic/fields.js`).
 - Write `vars.js` and `fields.js` defensively with `?.`. A throw anywhere skips the whole check (no result is sent), and a field that silently comes back null is a bug.
@@ -198,6 +209,27 @@ Decide `score` (and `higher_score_wins` in `config.toml`) by "Scoring" in
   own: the announcement's score line shows the primary metric, not `score`.
 - Check the ranking with a perfect win, a sloppy win, a close loss and a bad
   loss from the runs (or `data/real.db`): they must sort in that order.
+
+### Stats pages
+
+The game appears on the stats pages with no work. Settle these in
+`config.toml` ("Stats pages" in `games/README.md`):
+
+- `own_time = true` if `fields.js` reports the game's own `time_secs`, else
+  leave it out.
+- `[stats]` `score_suffix` or `score_is_par` if a bare number would read
+  wrong as the score.
+- `[stats.split]` or `[stats.rounds]` if something inside the game is worth
+  comparing: which kind of answer, group or first guess, or which rounds get
+  passed. Most games have neither. Propose it to the user in your report
+  rather than forcing one. Never count the answer itself.
+
+Check a panel reads each run's fields as expected (indexes into `parts` for a
+split, `(name, passed)` pairs for rounds; `[]` means it matched nothing):
+
+```sh
+uv run python3 -c "import json, sys; from src.games.registry import GAMES_BY_NAME as G; from src.stats.load import detail; print(detail(G['<name>'], json.loads(sys.argv[1])))" '<fields JSON from a run>'
+```
 
 ### announcement.j2
 
@@ -228,7 +260,7 @@ Write the game's announcement following the house style in "Announcement" in
 - Compare with existing templates before writing a new one so it reads like them: `wordle` (loss on the score line, a mode qualifier), `bracketcity` (every part), `chess` (`Perfect`), `minutecryptic` (`At par`, give-up), `gauntle` (time as the score).
 - Every outcome reads correctly: win, loss or give-up, and missing optional fields (`{% if x is not none %}`).
 - Never spell out the answer. The player's own answers (see above) go in one `||spoiler||` block at the end, a line each, escaped with `| md` (see `games/krillion/announcement.j2`).
-- Emoji as Discord shortcodes (`:green_square:`), only ones in the `SHORTCODES` map in `src/launcher/templates/discord-markdown.js`. If you need another, add it to that map (the shortcode and its emoji) so the launcher renders it too.
+- Emoji as Discord shortcodes (`:green_square:`), only ones in the `SHORTCODES` map in `src/launcher/templates/discord-markdown.js`. If you need another, add it to that map (the shortcode and its emoji) so the launcher renders it too; `uv run pytest` fails on a template using one that isn't there.
 - Only the markdown the launcher renders: `**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, `||spoiler||`.
 
 Preview it for every outcome with the field values from the runs. `data/real.db` holds real results from real players (`sqlite3 data/real.db "select data from results where game='<name>'"`), useful for checking the template reads well on real data:
@@ -295,6 +327,12 @@ All of these must pass. Iterate on the config (steps 7 and 8) until they do.
 5. If a mode the config must ignore (archive, practice) can't be derived from the runs, consider asking the user to start one. That checks `when` stays false there.
 6. **Launcher.** The launcher reads the same scratch DB. Call `browser_navigate` to `http://localhost:8080/`, find the `dgb-test` row for the game on today's scoreboard (shown as `Player …test`), click it and `browser_snapshot` the dialog. The announcement must render as intended: no raw `:shortcode:` or `**` left over, no `None`, the outcome reads right. The mention shows as a literal `<@dgb-test>` because the test ID isn't numeric; that's expected.
 
+7. **Stats.** Unless the game is co-op, open
+   `http://localhost:8080/stats?token=<token>#game-<name>`. The page must load
+   with the score written the way the game writes it. A panel only shows with
+   a second player sharing a server, so check it with the command under
+   "Stats pages" in step 7.
+
 ## 10. Clean up and report
 
 - Stop the proxy (step 8) and call `browser_close`.
@@ -304,12 +342,14 @@ All of these must pass. Iterate on the config (steps 7 and 8) until they do.
   with `uv run pytest -m live -k <name>`. A new game fails `uv run pytest`
   until it has one.
 - Delete `$SCRATCH/add-game.db` and `.playwright-mcp/add-game/`.
-- Run `uv run ruff check src && uv run pyright` if you touched Python.
-- Run `uv run python3 -m src.games` once more, then `git status`. The changes should be exactly the files in the table at the top plus the driver in `tests/e2e/games/` (and `src/launcher/templates/discord-markdown.js` if you added a shortcode).
+- Run `uv run pytest`, and `uv run ruff format --check`, `uv run ruff check`
+  and `uv run pyright --level error` (the driver is Python).
+- Run `uv run python3 -m src.games` once more, then `git status`. The changes should be only files in the table at the top. A change anywhere else in `src/` needs a reason in your report.
 - Report to the user:
   - which signal(s) you chose and why
   - the fields captured, with the values seen in verification for each outcome (win and lose)
   - the announcement as rendered for each outcome, and whether it looked right in the launcher dialog
+  - what you set for the stats pages, or why nothing was needed
   - whether the losing path was verified with a real run, with synthetic states only, or not at all (and why)
   - anything fragile, such as DOM-based triggers or timezone-based `puzzle_id`
   - any proxy fixes needed

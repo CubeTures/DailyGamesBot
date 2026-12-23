@@ -12,6 +12,35 @@ higher_score_wins = true
 time = "00:00"
 timezone = "America/New_York"
 
+[stats.split]
+title = "Answers by rarity"
+field = "tiers"
+
+[[stats.split.parts]]
+label = "Miss"
+match = '^miss$'
+color = "shade1"
+
+[[stats.split.parts]]
+label = "Plankton"
+match = '^plankton$'
+color = "shade2"
+
+[[stats.split.parts]]
+label = "Schooler"
+match = '^schooler$'
+color = "shade3"
+
+[[stats.split.parts]]
+label = "Rare"
+match = '^rare$'
+color = "shade4"
+
+[[stats.split.parts]]
+label = "Deep cut or rarer"
+match = '^(deepcut|krillion|tooclever)$'
+color = "shade5"
+
 [[triggers]]
 name = "daily-history"
 type = "page"

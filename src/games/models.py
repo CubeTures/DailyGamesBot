@@ -7,10 +7,17 @@ editors can check config.toml as it's written.
 import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from src.settings import game_origin
 
@@ -169,6 +176,72 @@ def _unique_trigger_names(triggers: list[Trigger]) -> list[Trigger]:
     return triggers
 
 
+class Part(_StrictModel):
+    """One part of a `[stats.split]` bar."""
+
+    label: NonEmptyStr = Field(description="Its name in the legend.")
+    match: Annotated[NonEmptyStr, AfterValidator(_valid_regex)] = Field(
+        description="Regex, searched against each string of the split's field.",
+        json_schema_extra={"format": "regex"},
+    )
+    color: str = Field(
+        pattern=r"^(#[0-9a-fA-F]{6}|shade[1-5])$",
+        description=(
+            '"#rrggbb" for the game\'s own color, light enough for black text;'
+            ' or "shade1" (grey) to "shade5" (dark blue) for worst to best.'
+        ),
+    )
+
+
+class Split(_StrictModel):
+    """A bar of how often each kind of thing happens, the player against
+    everyone else, from a field holding a list of strings."""
+
+    title: NonEmptyStr = Field(description='The panel\'s heading, e.g. "First guess".')
+    field: NonEmptyStr = Field(description="The fields.js field: a list of strings.")
+    first_only: bool = Field(
+        default=False,
+        description=(
+            "Count only the first string a part matches in each result, e.g."
+            " the first guess."
+        ),
+    )
+    parts: list[Part] = Field(min_length=1, description="In the order shown.")
+
+
+class Rounds(_StrictModel):
+    """How often the player and everyone else pass each round, from a field
+    holding a list of objects, one per round."""
+
+    title: NonEmptyStr = Field(
+        description='The panel\'s heading, e.g. "Flawless rounds".'
+    )
+    field: NonEmptyStr = Field(description="The fields.js field: a list of objects.")
+    name_key: NonEmptyStr = Field(default="name", description="A round's name.")
+    passed_key: NonEmptyStr = Field(description="True where the round was passed.")
+
+
+class Stats(_StrictModel):
+    """How the stats pages show the game, beyond what they work out from
+    `score`, `won` and `time_secs`."""
+
+    score_suffix: str = Field(
+        default="", description='Written after a score, e.g. "×".'
+    )
+    score_is_par: bool = Field(
+        default=False,
+        description='Scores are against par: written "par", "+2" or "−1".',
+    )
+    split: Split | None = None
+    rounds: Rounds | None = None
+
+    @model_validator(mode="after")
+    def _one_panel(self) -> Self:
+        if self.split and self.rounds:
+            raise ValueError("has both a split and rounds; the page shows one")
+        return self
+
+
 class GameConfig(_StrictModel):
     model_config = ConfigDict(title="Game config")
 
@@ -218,6 +291,10 @@ class GameConfig(_StrictModel):
             " by the `players` field, and the scoreboard sums each player's"
             " day. See games/README.md."
         ),
+    )
+    stats: Stats = Field(
+        default_factory=Stats,
+        description="How the stats pages show it. See games/README.md.",
     )
     reset: Reset = Field(
         default_factory=Reset,

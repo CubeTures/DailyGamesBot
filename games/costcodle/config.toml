@@ -8,6 +8,26 @@ origin = "https://costcodle.com"
 landing_path = "/"
 mode = "Classic"
 
+[stats.split]
+title = "First guess"
+field = "rows"
+first_only = true
+
+[[stats.split.parts]]
+label = "Too low"
+match = 'arrow_up'
+color = "shade2"
+
+[[stats.split.parts]]
+label = "Exact"
+match = 'white_check_mark'
+color = "shade5"
+
+[[stats.split.parts]]
+label = "Too high"
+match = 'arrow_down'
+color = "shade3"
+
 [[triggers]]
 name = "local-state"
 type = "page"

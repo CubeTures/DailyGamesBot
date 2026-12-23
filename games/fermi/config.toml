@@ -11,6 +11,28 @@ landing_path = "/"
 time = "00:00"
 timezone = "America/New_York"
 
+[stats]
+score_suffix = "×"
+
+[stats.split]
+title = "Estimates"
+field = "sides"
+
+[[stats.split.parts]]
+label = "Too low"
+match = '^low$'
+color = "shade2"
+
+[[stats.split.parts]]
+label = "Exact"
+match = '^exact$'
+color = "shade5"
+
+[[stats.split.parts]]
+label = "Too high"
+match = '^high$'
+color = "shade3"
+
 [[triggers]]
 name = "results-screen"
 type = "page"

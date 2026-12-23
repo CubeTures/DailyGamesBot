@@ -12,6 +12,32 @@ higher_score_wins = true
 time = "00:00"
 timezone = "local"
 
+# The color of the first group solved: a row all in one color.
+[stats.split]
+title = "First group found"
+field = "rows"
+first_only = true
+
+[[stats.split.parts]]
+label = "Yellow"
+match = '^(:yellow_square:){4}$'
+color = "#f9df6d"
+
+[[stats.split.parts]]
+label = "Green"
+match = '^(:green_square:){4}$'
+color = "#a0c35a"
+
+[[stats.split.parts]]
+label = "Blue"
+match = '^(:blue_square:){4}$'
+color = "#b0c4ef"
+
+[[stats.split.parts]]
+label = "Purple"
+match = '^(:purple_square:){4}$'
+color = "#ba81c5"
+
 [[triggers]]
 name = "local-state"
 type = "page"
