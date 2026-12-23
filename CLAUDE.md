@@ -16,7 +16,8 @@ uv run python3 -m src.games            # validate games/ and regenerate games/sc
 uv run python3 -m src.store reset-token ID  # invalidate a leaked /play link
 uv run alembic revision --autogenerate -m "..."  # migration for a changed model
 docker compose up --build        # everything, in Docker
-uv run pytest                    # offline unit tests + every game has a driver
+uv run pytest                    # offline unit and site tests + every game has a driver
+uv run pytest tests/site         # the launcher and stats pages, in Chrome
 uv run pytest -m live            # play every game live and check its capture
 uv run pytest -m live -k wordle --headed   # one game, watching the browser
 ```
@@ -44,6 +45,10 @@ If `games/` or `src/games/` changed, also run
 commit the result. If a game's capture (`vars.js`, `fields.js`, triggers)
 or the capture runtime changed, run that game's live tests
 (`uv run pytest -m live -k <game>`); see `tests/README.md`.
+
+If the launcher or stats pages (`src/launcher/`) changed, run
+`uv run pytest tests/site`, with screenshots recorded on the commit before the
+change (`--update-screenshots`) so it also compares how they look.
 
 Pyright runs in strict mode against `src/` and `tests/`, so every function
 needs full type annotations. Its config is `[tool.pyright]` in
@@ -93,6 +98,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/announce.py`: renders a result's `announcement.j2`
 - `tests/unit/`: offline tests of the store, rewrites, capture endpoints,
   announcements and launcher API, each on a scratch database
+- `tests/site/`: offline tests of the launcher and stats pages in Chrome,
+  screenshots included; what they know of the markup is in `pages.py`
 - `tests/e2e/`: live end-to-end tests of every game's capture; one driver per
   game in `tests/e2e/games/` (see `tests/README.md`)
 - `games/<name>/`: one directory per game (`config.toml`, `fields.js`,
@@ -239,7 +246,7 @@ needs full type annotations. Its config is `[tool.pyright]` in
   each run's output and a zip of `tests/e2e/.artifacts/` (minus traces)
   attached. The post opens with 🔴 if capturing is degraded (a live test
   raised the harness's `CaptureFailed`, or a unit test failed), otherwise
-  🟡 (drivers only: a game couldn't be played through, or a run broke). The live run gets its own ports (18080/18090, via
+  🟡 (a game couldn't be played through, a site test failed, or a run broke). The live run gets its own ports (18080/18090, via
   `DGB_PUBLIC_URL` and `DGB_LAUNCHER_PORT`) so it doesn't collide with the
   running proxy; both runs blank the other `DGB_*` URL settings so `.env`
   doesn't leak into them, and use a scratch `DGB_DB_PATH`. Needs the dev

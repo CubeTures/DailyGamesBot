@@ -1,7 +1,10 @@
 # Tests
 
 ```sh
-uv run pytest                              # offline: unit tests, every captured game has a driver
+uv run pytest                              # offline: unit and site tests, every captured game has a driver
+uv run pytest tests/unit                   # just the quick ones
+uv run pytest tests/site                   # the launcher and stats pages, in Chrome
+uv run pytest tests/site --update-screenshots  # record how they look now
 uv run pytest -m live                      # every game once, live
 uv run pytest -m live -k wordle --headed   # one game, watching the browser
 uv run pytest -m live --keep-artifacts     # keep traces for passing tests too
@@ -12,7 +15,11 @@ store, the proxy's rewrites, the capture endpoints, announcements (including
 that the launcher can render every emoji shortcode they use), the launcher's
 API and the stats pages' numbers. With Node installed they also check that
 every game's capture script and both pages' scripts parse. Each test gets its
-own scratch database.
+own scratch database (`scratch_db`); outside one, using a database fails
+rather than reach `data/results.db`.
+
+The site tests (`tests/site/`) use the launcher and stats pages as a player
+would; see below.
 
 The live tests (`tests/e2e/`) play each game on its real site, through the
 proxy, and check the result the capture script saved. They're how a
@@ -23,7 +30,31 @@ They need ports 8080 and 8090 free (stop a running `src.proxy` first) and use
 the system Chrome. The session starts its own proxy on a temporary database,
 so the real `data/results.db` is never touched.
 
-## What a test does
+## The site's pages
+
+`tests/site/` opens the pages in the system Chrome, from the launcher's own
+server on a free port with a scratch database, so it needs no network and
+several runs can go at once (one per file is a quick way through them). They
+are there to be kept green through a rewrite of the pages:
+
+- `test_launcher.py`, `test_scoreboard.py` and `test_stats.py` check what
+  the pages do. They find things as a player or screen reader would, by
+  role, label and text. Whatever else they need to know about the markup is in
+  `pages.py`: if a rewrite changes it, change that file, not the tests.
+- `test_looks.py` compares screenshots of each page, on a desktop and a phone,
+  light and dark, with ones recorded earlier. Fonts differ between computers,
+  so those are kept in `tests/site/.screenshots/`, uncommitted, and a view
+  without one is skipped. Before changing how the pages are built, record
+  them with `--update-screenshots`, on the commit to compare with; record them
+  again only after a change in looks that's meant.
+
+It's always noon in New York on 18 March 2026 (`seed.py`), for the browser and
+the stats API both. `page.clock.fast_forward()` skips to the launcher's next
+refresh. A test also fails if a page's script throws. What the pages of a
+failed test showed is in `tests/site/.artifacts/<test>/`, and screenshots that
+differ, with their difference, in `tests/site/.artifacts/looks/`.
+
+## What a live test does
 
 There's one live test per game, and all it asks is whether the capture still
 fires at the end of a game and saves the right result. `test_capture.py`

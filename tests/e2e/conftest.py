@@ -20,11 +20,12 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from playwright.sync_api import Browser, sync_playwright
+from playwright.sync_api import Browser
 
 from src.games.registry import GAMES_BY_NAME
 from src.settings import LAUNCHER_PORT, PROXY_PORT, REPO_ROOT
 from src.store import players as player_store
+from tests.browser import FAILED, chrome
 from tests.e2e.harness import Player
 
 ARTIFACTS_DIR = Path(__file__).with_name(".artifacts")
@@ -82,23 +83,12 @@ def proxy(db_path: Path) -> Generator[None]:
         log.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="package")
 def browser(pytestconfig: pytest.Config) -> Generator[Browser]:
-    with sync_playwright() as p:
-        browser = p.chromium.launch(
-            channel="chrome",
-            headless=not pytestconfig.getoption("headed"),
-            args=[
-                # Some sites refuse automated browsers outright.
-                "--disable-blink-features=AutomationControlled",
-                # Docker's /dev/shm is too small for Chrome.
-                "--disable-dev-shm-usage",
-            ],
-        )
-        try:
-            yield browser
-        finally:
-            browser.close()
+    # Some sites refuse automated browsers outright.
+    disguise = "--disable-blink-features=AutomationControlled"
+    with chrome(disguise, headed=bool(pytestconfig.getoption("headed"))) as browser:
+        yield browser
 
 
 # Ad and tracker hosts: blocked so ads can't cover the game or slow it down.
@@ -109,21 +99,6 @@ _ADS = re.compile(
     r"|moatads\.com|scorecardresearch\.com|casalemedia\.com|openx\.net"
     r"|advertising\.com|indexww\.com|3lift\.com|media\.net)/"
 )
-
-_FAILED = pytest.StashKey[bool]()
-
-
-@pytest.hookimpl(wrapper=True)
-def pytest_runtest_makereport(
-    item: pytest.Item, call: pytest.CallInfo[None]
-) -> Generator[None, pytest.TestReport, pytest.TestReport]:
-    report = yield
-    # Read by the players fixture to decide whether to keep artifacts.
-    item.stash.setdefault(_FAILED, False)
-    if report.failed:
-        item.stash[_FAILED] = True
-    return report
-
 
 PlayerFactory = Callable[[str, str], Player]
 
@@ -174,7 +149,7 @@ def players(
     yield make
 
     node = cast(pytest.Item, request.node)
-    keep = node.stash.get(_FAILED, False) or bool(
+    keep = node.stash.get(FAILED, False) or bool(
         request.config.getoption("keep_artifacts")
     )
     test_dir = ARTIFACTS_DIR / re.sub(r"[^\w.-]+", "_", node.name)

@@ -10,5 +10,7 @@ launcher/
 !src/launcher/
 tests/e2e/.solutions/
 tests/e2e/.artifacts/
+tests/site/.artifacts/
+tests/site/.screenshots/
 artifacts
 design

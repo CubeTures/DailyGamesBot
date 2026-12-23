@@ -59,6 +59,16 @@ def test_parse_junit_unit_failures_are_capture() -> None:
     assert [d.capture for d in degraded] == [True]
 
 
+def test_parse_junit_site_failures_are_not_capture() -> None:
+    xml = """<testsuites><testsuite>
+      <testcase classname="tests.site.test_launcher" name="test_x">
+        <failure message="AssertionError: nope">tb</failure>
+      </testcase>
+    </testsuite></testsuites>"""
+    _, degraded = parse_junit(xml)
+    assert [d.capture for d in degraded] == [False]
+
+
 def test_no_report_when_all_pass() -> None:
     assert report([SuiteRun("unit", 0, "", total=5)]) is None
 

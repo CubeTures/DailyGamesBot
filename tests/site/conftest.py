@@ -1,0 +1,154 @@
+"""Fixtures for the site's tests: the launcher's server on a scratch database,
+and browsers to visit it with, in New York at a set time.
+
+When a test fails, a trace and screenshot of each page it opened are saved in
+tests/site/.artifacts/<test>/ (open a trace with
+`uv run playwright show-trace trace-0.zip`).
+"""
+
+import json
+import re
+import shutil
+import urllib.request
+from collections.abc import Generator
+from datetime import datetime, tzinfo
+from pathlib import Path
+from typing import Any, Literal, Self, cast
+from urllib.parse import urlencode
+
+import pytest
+from playwright.sync_api import Browser, BrowserContext, Page, Request, Route
+
+from src.launcher.api import stats
+from src.store import players
+from tests.browser import FAILED, chrome
+from tests.site import seed
+
+ARTIFACTS_DIR = Path(__file__).with_name(".artifacts")
+# How long a page asks the server nothing before it's taken to be done.
+QUIET_MS = 150
+DESKTOP = (1280, 900)
+PHONE = (390, 844)
+
+
+@pytest.fixture(scope="package")
+def browser(pytestconfig: pytest.Config) -> Generator[Browser]:
+    with chrome(headed=bool(pytestconfig.getoption("headed"))) as browser:
+        yield browser
+
+
+class Site:
+    def __init__(self, url: str, browser: Browser) -> None:
+        self.url = url
+        self.pages: list[Page] = []
+        self.errors: list[str] = []
+        self._browser = browser
+        self._asking: dict[Page, set[Request]] = {}
+
+    def visit(
+        self,
+        player: str | None = seed.ME,
+        path: str = "/",
+        *,
+        now: datetime = seed.NOON,
+        size: tuple[int, int] = DESKTOP,
+        theme: Literal["light", "dark"] = "light",
+        motion: bool = False,
+    ) -> Page:
+        """Opens `path` in a new browser, from the player's /play link."""
+        context = self._browser.new_context(
+            viewport={"width": size[0], "height": size[1]},
+            locale="en-US",
+            timezone_id="America/New_York",
+            color_scheme=theme,
+            reduced_motion="no-preference" if motion else "reduce",
+        )
+        context.set_default_timeout(5000)
+        context.tracing.start(screenshots=True, snapshots=True)
+        context.route(re.compile(".*"), self._route)
+        page = context.new_page()
+        self.pages.append(page)
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        asking = self._asking[page] = set()
+
+        def done(request: Request) -> None:
+            asking.discard(request)
+
+        page.on("request", lambda r: asking.add(r) if "/api/" in r.url else None)
+        page.on("response", lambda response: done(response.request))
+        page.on("requestfailed", done)
+        # Runs on from there, and page.clock.fast_forward() skips ahead.
+        page.clock.install(time=now)
+        address, _, fragment = path.partition("#")
+        if player is not None:
+            address += "?" + urlencode({"token": players.token_for(player)})
+        page.goto(self.url + address + (f"#{fragment}" if fragment else ""))
+        # Every setting has loaded, so nothing replaces what a test clicks.
+        self.settle(page)
+        return page
+
+    def settle(self, page: Page) -> None:
+        """Waits until the page has had its answers from the server.
+        (Playwright's "networkidle" never comes if a page doesn't read one,
+        such as an error's.)"""
+        quiet, waited = 0, 0
+        while quiet < QUIET_MS:
+            page.wait_for_timeout(50)
+            quiet = 0 if self._asking[page] else quiet + 50
+            waited += 50
+            assert waited < 10_000, "the page is still waiting for the server"
+
+    def _route(self, route: Route) -> None:
+        """Only the launcher is real: games, which open in other tabs, are a
+        stand-in."""
+        if route.request.url.startswith((self.url, "data:", "blob:")):
+            route.continue_()
+        else:
+            route.fulfill(content_type="text/html", body="<h1>The game</h1>")
+
+    def api(self, path: str, player: str = seed.ME, **params: str) -> Any:
+        """What the server tells the page."""
+        query = urlencode({"token": players.token_for(player), **params})
+        with urllib.request.urlopen(f"{self.url}/api/{path}?{query}") as response:
+            return json.load(response)
+
+
+class _Noon(datetime):
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> Self:
+        return cls.fromtimestamp(seed.NOON.timestamp(), tz)
+
+
+@pytest.fixture(autouse=True)
+def _settings(scratch_db: Path, monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    # Shows the bells and co-op invites, whatever .env says.
+    monkeypatch.setenv("DISCORD_RESULTS_CHANNEL_IDS", "1")
+    monkeypatch.setattr(stats, "datetime", _Noon)
+
+
+@pytest.fixture
+def site(
+    request: pytest.FixtureRequest, _settings: None, launcher: str, browser: Browser
+) -> Generator[Site]:
+    """The site, failing the test if any page's script throws."""
+    site = Site(launcher, browser)
+    yield site
+    node = cast(pytest.Item, request.node)
+    keep = (
+        bool(site.errors)
+        or node.stash.get(FAILED, False)
+        or bool(request.config.getoption("keep_artifacts"))
+    )
+    directory = ARTIFACTS_DIR / re.sub(r"[^\w.-]+", "_", node.name)
+    shutil.rmtree(directory, ignore_errors=True)
+    for i, page in enumerate(site.pages):
+        _close(page.context, page, directory if keep else None, i)
+    assert not site.errors, "a page's script threw"
+
+
+def _close(context: BrowserContext, page: Page, directory: Path | None, i: int) -> None:
+    if directory:
+        directory.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=directory / f"screenshot-{i}.png", full_page=True)
+        context.tracing.stop(path=directory / f"trace-{i}.zip")
+    context.close()

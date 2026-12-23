@@ -1,12 +1,12 @@
 """The daily test run: with DISCORD_ADMIN_CHANNEL_ID set, the bot runs the
-unit tests and the live tests once a day and, only if any are degraded
+offline tests and the live tests once a day and, only if any are degraded
 (failed, errored, or the run itself broke), posts them in that channel with
 the pytest output and the live tests' artifacts attached.
 
 The report opens with a level: red if capturing is degraded (a live test's
 capture went wrong, raising the harness's CaptureFailed, or a unit test
-failed), yellow if only drivers are (a live test couldn't play its game, or a
-run broke).
+failed), yellow otherwise (a live test couldn't play its game, a test of the
+site's pages failed, or a run broke).
 
 The live tests start their own proxy, so they run on ports of their own
 (LIVE_PROXY_PORT, LIVE_LAUNCHER_PORT) beside the bot's. They need the dev
@@ -142,7 +142,7 @@ def parse_junit(xml: str) -> tuple[int, list[Degraded]]:
             module = classname.rsplit(".", 1)[-1]
             message = (problem.get("message") or "").strip().splitlines()
             first = message[0] if message else ""
-            capture = not classname.startswith("tests.e2e.")
+            capture = classname.startswith("tests.unit.")
             if first.startswith(CAPTURE_FAILED):
                 capture = True
                 first = first.removeprefix(CAPTURE_FAILED + ": ")
