@@ -7,8 +7,8 @@
 <title>Daily Games stats</title>
 <link rel="icon" type="image/png" href="{{ favicon }}">
 <style>
-{% include "style.css" %}
-{% include "stats.css" %}
+{% include "components.css" %}
+{% include "stats/stats.css" %}
 </style>
 </head>
 <body>
@@ -23,9 +23,14 @@
 <div id="tip" role="status" hidden></div>
 <script id="games" type="application/json">{{ games | tojson }}</script>
 <script>
+{% include "page.js" %}
 {% include "format.js" %}
 {% include "icon-color.js" %}
-{% include "stats.js" %}
+(function () {
+{%- for file in ["html", "state", "text", "parts", "charts", "picker", "group", "player", "game", "main"] %}
+{% include "stats/" ~ file ~ ".js" %}
+{%- endfor %}
+})();
 </script>
 </body>
 </html>

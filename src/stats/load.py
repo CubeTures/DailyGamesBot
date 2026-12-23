@@ -1,12 +1,11 @@
 """Stored results as the list measure.py works on."""
 
-import re
 from collections.abc import Iterable
 from datetime import tzinfo
-from typing import Any, cast
 
 from src.games.models import Game
-from src.stats.measure import Result, Rule
+from src.stats import panel
+from src.stats.model import Result, Rule
 from src.store.results import PlayerResult
 
 
@@ -41,7 +40,7 @@ def load(
             time=_number(r.data.get("time_secs")),
             captured_at=r.captured_at.isoformat(),
             hour=r.captured_at.astimezone(zone).hour,
-            detail=detail(games[r.game], r.data),
+            detail=panel.read(games[r.game], r.data),
         )
         for r in stored
         if r.game in games
@@ -52,40 +51,3 @@ def _number(value: object) -> float | None:
     if isinstance(value, bool) or not isinstance(value, int | float):
         return None
     return value
-
-
-def _list(value: object) -> list[Any]:
-    return cast(list[Any], value) if isinstance(value, list) else []
-
-
-def detail(game: Game, data: dict[str, Any]) -> list[Any]:
-    """The part of a result that the game page's own panel counts, by the
-    game's [stats]: for a split, the index of each part matched; for rounds,
-    (name, passed) pairs. Nothing else in `data` leaves the server (Krillion
-    keeps players' answers there)."""
-    if split := game.stats.split:
-        found: list[Any] = []
-        for item in _list(data.get(split.field)):
-            if not isinstance(item, str):
-                continue
-            part = next(
-                (i for i, p in enumerate(split.parts) if re.search(p.match, item)),
-                None,
-            )
-            if part is not None:
-                found.append(part)
-                if split.first_only:
-                    break
-        return found
-    if rounds := game.stats.rounds:
-        items = [
-            cast(dict[str, Any], x)
-            for x in _list(data.get(rounds.field))
-            if isinstance(x, dict)
-        ]
-        return [
-            (name, x.get(rounds.passed_key) is True)
-            for x in items
-            if isinstance(name := x.get(rounds.name_key), str)
-        ]
-    return []

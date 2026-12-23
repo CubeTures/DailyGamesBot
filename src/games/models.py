@@ -241,6 +241,11 @@ class Stats(_StrictModel):
             raise ValueError("has both a split and rounds; the page shows one")
         return self
 
+    @property
+    def panel(self) -> Split | Rounds | None:
+        """What the game's page shows about what happens inside it."""
+        return self.split or self.rounds
+
 
 class GameConfig(_StrictModel):
     model_config = ConfigDict(title="Game config")

@@ -16,15 +16,11 @@
       STACK_OF[m.game] = { group: group, mode: m.mode, index: index };
     });
   });
-  var MEDALS = ["🥇", "🥈", "🥉"];
   var REFRESH_MS = 30000;
   // Rows a scoreboard card shows before the rest move to the full list.
   var BOARD_ROWS = 5;
 
-  // The token from the player's /play link, which the server maps to their
-  // Discord ID. It stops working if an admin resets it (say, after a leak).
-  var token = rememberToken();
-  // The viewer's Discord ID, once identify() has asked the server.
+  // The viewer's Discord ID, once the server has said.
   var discordId = null;
   // The servers the viewer has registered with by running /play in them,
   // as [{id, name}], and the one the scoreboard shows (null with none, or
@@ -36,56 +32,20 @@
   // The viewer's primary server's name. With ALL_GUILDS its players' rows
   // are highlighted (the server marks them "in_primary").
   var primaryName = null;
-  // Each game's icon color, by game name, once tintCards() has found it.
-  var TINTS = {};
   // Games the viewer has hidden, by name: "card" hides just its card, "all"
   // its scoreboard too. See setUpHiding().
-  var hiddenGames = loadHiddenGames();
+  var hiddenGames = page.recallJson("hidden_games") || {};
   // The mode each stack shows on top, by group, as last picked here.
-  var stackTops = loadStackTops();
+  var stackTops = page.recallJson("stack_tops") || {};
 
-  function rememberToken() {
-    // The server only sends this page for a working token, from the /play
-    // link's ?token= or the cookie it set then, and fills it in here.
-    var value = document.querySelector('meta[name="dgb-token"]').content;
-    // Left over from when the page kept the token (and before it, the
-    // Discord ID) itself.
-    localStorage.removeItem("token");
-    localStorage.removeItem("discord_id");
-    var params = new URLSearchParams(location.search);
-    if (params.has("token")) {
-      params.delete("token");
-      var query = params.toString();
-      history.replaceState({}, "", location.pathname + (query ? "?" + query : "") + location.hash);
-    }
-    tagGameLinks(value);
-    return value;
-  }
+  // Left over from when the page kept the token (and before it, the Discord
+  // ID) itself.
+  localStorage.removeItem("token");
+  localStorage.removeItem("discord_id");
 
-  // Resolves to {discord_id, guilds, primary_guild} for the viewer, or null
-  // if the server can't say.
-  function identify() {
-    return fetch("/api/me?token=" + encodeURIComponent(token)).then(function (res) {
-      if (res.status === 401) {
-        // Reset by an admin since the page loaded: the server now sends the
-        // "link expired" page instead.
-        location.reload();
-        return null;
-      }
-      return res.json();
-    }).catch(function () { return null; });
-  }
-
-  // Games run on their own subdomains, which can't read this page's storage
-  // or cookies. Their links go through the proxy's /__dgb/enter, which sets
-  // the cookie the proxy reads when a game reports a result.
-  function tagGameLinks(value) {
-    document.querySelectorAll("a.card-link").forEach(function (link) {
-      var url = new URL(link.href);
-      url.searchParams.set("token", value);
-      link.href = url.toString();
-    });
-  }
+  document.querySelectorAll("a.card-link").forEach(function (link) {
+    link.href = page.gameLink(link.href);
+  });
 
   function gameTitle(game) {
     return GAME_TITLES[game] || game;
@@ -109,21 +69,6 @@
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
-  }
-
-  function getJson(url) {
-    return fetch(url).then(function (res) { return res.json(); });
-  }
-
-  // Rejects unless the server accepted it.
-  function postJson(url, body) {
-    return fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }).then(function (res) {
-      if (!res.ok) throw new Error(res.statusText);
-    });
   }
 
   function showMessage(container, text, loading) {
@@ -191,8 +136,8 @@
   // game that resets in another timezone shows on the board of its puzzle's
   // date, which may be the viewer's tomorrow or yesterday.
   function fetchResults(day) {
-    return getJson("/api/results?day=" + isoDate(day) + "&token=" + encodeURIComponent(token) +
-      (guildId ? "&guild=" + encodeURIComponent(guildId) : ""));
+    return page.getJson("/api/results",
+      Object.assign({ day: isoDate(day) }, guildId && { guild: guildId }));
   }
 
   var dialog = document.getElementById("dialog");
@@ -246,8 +191,7 @@
     if (oldIcon) oldIcon.remove();
     dialogHead.insertBefore(smallIcon(game), dialogTitle);
     dialogTitle.textContent = title;
-    if (TINTS[game]) dialog.style.setProperty("--tint", TINTS[game]);
-    else dialog.style.removeProperty("--tint");
+    dialog.dataset.game = game;
     dialogBack = back || null;
     backButton.hidden = !back;
     message.hidden = view !== "message";
@@ -313,14 +257,6 @@
 
   // ---- Stacks of a game's modes (mode-stack.js) ----
 
-  function loadStackTops() {
-    try {
-      return JSON.parse(localStorage.getItem("stack_tops")) || {};
-    } catch (e) {
-      return {};
-    }
-  }
-
   function gameCard(game) {
     return document.querySelector('.card[data-game="' + game + '"]');
   }
@@ -345,9 +281,7 @@
   // the front ones flying off towards `dir` (1 for left, -1 for right).
   function pickMode(group, game, dir) {
     stackTops[group] = game;
-    try {
-      localStorage.setItem("stack_tops", JSON.stringify(stackTops));
-    } catch (e) { /* it just opens on the first mode next time */ }
+    page.rememberJson("stack_tops", stackTops);
     document.querySelectorAll('.stack[data-group="' + group + '"]').forEach(function (stack) {
       modeStack.shuffle(stack, game, dir);
     });
@@ -466,7 +400,7 @@
   }
 
   function refreshStreaks() {
-    return getJson("/api/streaks?token=" + encodeURIComponent(token)).then(function (body) {
+    return page.getJson("/api/streaks").then(function (body) {
       renderStreaks(body.streaks || {});
     }).catch(function () {});
   }
@@ -504,7 +438,7 @@
     }
     var scored = hasScore(result.data) && !lost(result.data);
     var rankCell = lost(result.data) ? el("span", "rank medal", "💀")
-      : rank < 3 && scored ? el("span", "rank medal", MEDALS[rank])
+      : rank < 3 && scored ? el("span", "rank medal", medalOrRank(rank + 1))
       : el("span", "rank", String(rank + 1));
     if (lost(result.data)) rankCell.title = "Lost";
     row.appendChild(rankCell);
@@ -519,7 +453,6 @@
     var ranked = results.slice().sort(compareResults);
     var container = el("div", "board");
     container.dataset.game = game;
-    if (TINTS[game]) container.style.setProperty("--tint", TINTS[game]);
     var entering = !shownOnBoard || !shownOnBoard[game];
     if (entering) {
       container.classList.add("entering");
@@ -861,25 +794,10 @@
   }
   labelResets();
 
-  // Each card, scoreboard and the dialog showing its game is tinted with its icon's dominant color. The
-  // CSS mixes --tint into their surfaces, so it stays muted in either theme.
-  function tintCards() {
-    document.querySelectorAll(".card img.icon").forEach(function (img) {
-      function tint() {
-        try {
-          var color = iconColor.dominant(img);
-          if (!color) return;
-          var game = img.closest(".card").dataset.game;
-          TINTS[game] = color;
-          // Boards drawn before this ran pick it up here; later ones in board().
-          document.querySelectorAll('.card[data-game="' + game + '"], .board[data-game="' + game + '"]')
-            .forEach(function (node) { node.style.setProperty("--tint", color); });
-        } catch (e) { /* leave the card untinted */ }
-      }
-      if (img.complete) tint(); else img.addEventListener("load", tint);
-    });
-  }
-  tintCards();
+  // Cards, scoreboards and the dialog all have the data-game they're tinted by.
+  document.querySelectorAll(".card img.icon").forEach(function (img) {
+    iconColor.tint(img.closest(".card").dataset.game, img);
+  });
 
   // The bell on each card toggles the game's Discord role; the bot gives or
   // takes it within a few seconds.
@@ -897,11 +815,11 @@
         var pinged = button.getAttribute("aria-pressed") !== "true";
         setPinged(button, pinged);
         if (pinged) replay(button, "rung");
-        postJson("/api/subscriptions", { token: token, game: game, subscribed: pinged })
+        page.postJson("/api/subscriptions", { game: game, subscribed: pinged })
           .catch(function () { setPinged(button, !pinged); });
       });
     });
-    getJson("/api/subscriptions?token=" + encodeURIComponent(token))
+    page.getJson("/api/subscriptions")
       .then(function (body) {
         buttons.forEach(function (button) {
           setPinged(button, body.games.indexOf(button.closest(".card").dataset.game) !== -1);
@@ -930,13 +848,13 @@
     inviteGame = game;
     inviteServers.textContent = "";
     guilds.forEach(function (g) {
-      var label = el("label", "server");
+      var label = el("label", "check-row");
       var box = el("input");
       box.type = "checkbox";
       box.value = g.id;
       box.checked = !picked || picked.indexOf(g.id) !== -1;
       label.appendChild(box);
-      label.appendChild(el("span", "", g.name || "Server " + g.id));
+      label.appendChild(el("span", "", serverName(g)));
       inviteServers.appendChild(label);
     });
     invitePlay.href = href;
@@ -953,12 +871,12 @@
       var game = inviteGame;
       var before = invitePicks[game];
       invitePicks[game] = invitedIds();
-      postJson("/api/invites", { token: token, game: game, guilds: invitePicks[game] })
+      page.postJson("/api/invites", { game: game, guilds: invitePicks[game] })
         .catch(function () { invitePicks[game] = before; });
       closeDialog();
     });
     // Asks only once the saved picks are in, so it never shows stale ones.
-    getJson("/api/invites?token=" + encodeURIComponent(token))
+    page.getJson("/api/invites")
       .then(function (body) { invitePicks = body.games || {}; })
       .catch(function () {})
       .then(function () {
@@ -981,14 +899,6 @@
   var HIDE_CYCLE = ["shown", "card", "all"];
   var HIDE_LABELS = { shown: "Shown", card: "Hidden", all: "Invisible" };
 
-  function loadHiddenGames() {
-    try {
-      return JSON.parse(localStorage.getItem("hidden_games")) || {};
-    } catch (e) {
-      return {};
-    }
-  }
-
   function showHideLevel(card, level) {
     var title = fullTitle(card.dataset.game);
     card.dataset.hide = level;
@@ -1003,9 +913,7 @@
     document.querySelectorAll(".card").forEach(function (card) {
       showHideLevel(card, hiddenGames[card.dataset.game] || "shown");
     });
-    try {
-      localStorage.setItem("hidden_games", JSON.stringify(hiddenGames));
-    } catch (e) { /* only costs a flash on the next load */ }
+    page.rememberJson("hidden_games", hiddenGames);
     layoutCardStacks();
     if (lastBoards) renderBoards(lastBoards.byGame, lastBoards.emptyText);
   }
@@ -1027,7 +935,7 @@
       var from = hiddenGames[game] || "shown";
       var to = HIDE_CYCLE[(HIDE_CYCLE.indexOf(from) + 1) % HIDE_CYCLE.length];
       setLevel(game, to);
-      postJson("/api/hidden", { token: token, game: game, level: to })
+      page.postJson("/api/hidden", { game: game, level: to })
         .catch(function () { setLevel(game, from); });
     }
 
@@ -1047,7 +955,7 @@
       // Hidden modes come back into their stacks while editing.
       layoutCardStacks();
     });
-    getJson("/api/hidden?token=" + encodeURIComponent(token))
+    page.getJson("/api/hidden")
       .then(function (body) {
         hiddenGames = body.games;
         applyHiddenGames();
@@ -1076,7 +984,7 @@
     guilds = (me && me.guilds) || [];
     var ids = guilds.map(function (g) { return g.id; });
     if (guilds.length > 1) ids.push(ALL_GUILDS);
-    var last = loadLastGuild();
+    var last = page.recall("guild");
     guildId = ids.indexOf(last) >= 0 ? last
       : me && ids.indexOf(me.primary_guild) >= 0 ? me.primary_guild : ids[0] || null;
     var primary = guilds.filter(function (g) { return me && g.id === me.primary_guild; })[0];
@@ -1089,7 +997,7 @@
       picker.appendChild(all);
     }
     guilds.forEach(function (g) {
-      var option = el("option", "", g.name || "Server " + g.id);
+      var option = el("option", "", serverName(g));
       option.value = g.id;
       picker.appendChild(option);
     });
@@ -1097,7 +1005,7 @@
     picker.hidden = guilds.length < 2;
     picker.addEventListener("change", function () {
       guildId = picker.value;
-      saveLastGuild(guildId);
+      page.remember("guild", guildId);
       shownOnBoard = null;
       lastBoards = null;
       if (viewDay) {
@@ -1109,24 +1017,9 @@
     });
   }
 
-  // The server picked last, kept per browser.
-  function loadLastGuild() {
-    try {
-      return localStorage.getItem("guild");
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function saveLastGuild(id) {
-    try {
-      localStorage.setItem("guild", id);
-    } catch (e) { /* it just opens on the primary server next time */ }
-  }
-
   // The scoreboard waits for the viewer's ID: it marks their rows, and
   // whether they've played tomorrow's games decides the day it opens on.
-  identify().then(function (me) {
+  page.getJson("/api/me").catch(function () { return null; }).then(function (me) {
     discordId = me && me.discord_id;
     setUpGuilds(me);
     setUpPings();

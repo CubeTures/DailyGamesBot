@@ -1,14 +1,18 @@
-"""The stats pages' maths (src/stats/measure.py) and what goes into it."""
+"""The stats pages' maths (src/stats/)."""
 
+import random
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import Any, cast
 
 from src.games.models import Game
 from src.games.registry import GAMES_BY_NAME
-from src.stats import view
+from src.stats import elo, panel, view
+from src.stats.awards import awards
 from src.stats.game import game_page
-from src.stats.load import detail
-from src.stats.measure import Measure, Result, Rule, round_half_up
+from src.stats.measure import Measure
+from src.stats.model import Result, Rule, round_half_up
+from src.stats.records import records
+from src.stats.standings import NEED_IN_GAME, near, standings
 from src.store.results import PlayerResult
 
 RULES = {"low": Rule(), "high": Rule(higher_score_wins=True, own_time=True)}
@@ -88,8 +92,8 @@ def test_rivals_beaten_counts_a_tie_as_half_and_rounds_like_javascript() -> None
 def test_ranking_needs_enough_meetings_and_shared_puzzles() -> None:
     results = [_result(p, i, day=d) for d in range(3) for i, p in enumerate("ab")]
     results.append(_result("c", 0, day=0))
-    standings = _measure(results, days=3).standings(need=2)
-    assert [(r.player, r.rank) for r in standings.rows] == [
+    table = standings(_measure(results, days=3), need=2)
+    assert [(r.player, r.rank) for r in table.rows] == [
         ("a", 1),
         ("b", 2),
         ("c", None),
@@ -101,7 +105,7 @@ def test_a_puzzle_over_two_days_rates_both_sides_at_once() -> None:
         [_result("a", 1, day=0, puzzle="p"), _result("b", 2, day=1, puzzle="p")],
         days=2,
     )
-    assert m.elo() == {"a": [1010, 1010], "b": [990, 990]}
+    assert elo.rate(m) == {"a": [1010, 1010], "b": [990, 990]}
 
 
 def test_streaks() -> None:
@@ -119,28 +123,116 @@ def test_fastest_ignores_those_who_knew_the_answer_and_untimed_games() -> None:
     times = [("a", 9, 100), ("b", 5, 2), ("c", 4, 60), ("d", 3, 100)]
     for game, expected in (("high", "c"), ("low", None)):
         m = _measure([_result(p, s, game=game, time=t) for p, s, t in times])
-        fastest = [r["player"] for r in m.records(game) if r["what"] == "Fastest"]
+        fastest = [r["player"] for r in records(m, game) if r["kind"] == "fastest"]
         assert fastest == ([expected] if expected else [])
+
+
+def test_the_champion_record_is_who_tops_the_standings() -> None:
+    # Six meetings each: enough for the standings.
+    results = [_result(p, i, day=d) for d in range(3) for i, p in enumerate("abc")]
+    m = _measure(results, days=3)
+    top = standings(m, NEED_IN_GAME, "low").ranked[0]
+    [champion] = [r for r in records(m, "low") if r["kind"] == "champion"]
+    assert (champion["player"], champion["value"]) == (top.player, {"share": top.value})
+
+
+def test_a_long_table_shows_the_top_and_those_around_the_player() -> None:
+    players = "abcdefgh"
+    days = range(3)
+    results = [_result(p, i, day=d) for d in days for i, p in enumerate(players)]
+    rows = standings(_measure(results, days=3), need=1).rows
+
+    def shown(top: int, player: str) -> str:
+        flags = near(rows, top, player)
+        return "".join(r.player for r, show in zip(rows, flags, strict=True) if show)
+
+    assert shown(3, "f") == "abcefg"
+    assert shown(3, "h") == "abcgh"
+    assert shown(3, "a") == "abc"
+    assert shown(6, "a") == players
+
+
+def test_the_biggest_upset_is_found_without_comparing_every_pair() -> None:
+    pick = random.Random(1)
+    # The later a player's letter, the worse they usually do.
+    results = [
+        _result(p, pick.randint(0, 4) + i // 2, day=d)
+        for d in range(40)
+        for i, p in enumerate("abcdefgh")
+        if pick.random() < 0.8
+    ]
+    m = _measure(results, days=40)
+    ratings = elo.rate(m)
+    span = view.Span(start=0, end=39, days=None)
+    [upset] = [a for a in awards(m, span, ratings) if a["kind"] == "upset"]
+
+    def rated(player: str, day: int) -> int:
+        return ratings[player][day - 1] or 0
+
+    gaps = [
+        rated(loser.player, puzzle.day) - rated(winner.player, puzzle.day)
+        for puzzle in m.puzzles
+        if puzzle.day >= 14
+        for winner in puzzle.results
+        for loser in puzzle.results
+        if m.level(winner) < m.level(loser)
+        and ratings[winner.player][puzzle.day - 1] is not None
+        and ratings[loser.player][puzzle.day - 1] is not None
+    ]
+    day = upset["result"]["day"]
+    assert rated(upset["other"]["player"], day) - rated(upset["player"], day) == max(
+        gaps
+    )
 
 
 def _labels(name: str, data: dict[str, Any]) -> list[str]:
     game = GAMES_BY_NAME[name]
     assert game.stats.split
-    return [game.stats.split.parts[i].label for i in detail(game, data)]
+    parts = game.stats.split.parts
+    return [parts[i].label for i in cast(list[int], panel.read(game, data))]
 
 
 def test_detail_keeps_only_what_is_counted() -> None:
     answers = {"tiers": ["rare", "tooclever"], "answers": ["secret"]}
     assert _labels("krillion", answers) == ["Rare", "Deep cut or rarer"]
     rounds = {"games": [{"name": "Queens", "flawless": True, "time": "0:03"}]}
-    assert detail(GAMES_BY_NAME["gauntle"], rounds) == [("Queens", True)]
+    assert panel.read(GAMES_BY_NAME["gauntle"], rounds) == [("Queens", True)]
     rows = [":arrow_down::red_square:", ":white_check_mark:"]
     assert _labels("costcodle", {"rows": rows}) == ["Too high"]
     mixed = ":blue_square::green_square::green_square::green_square:"
     rows = [mixed, ":green_square:" * 4, ":blue_square:" * 4]
     assert _labels("connections", {"rows": rows}) == ["Green"]
-    assert detail(GAMES_BY_NAME["wordle"], {"rows": rows}) == []
-    assert detail(GAMES_BY_NAME["gauntle"], {"games": "nonsense"}) == []
+    assert panel.read(GAMES_BY_NAME["wordle"], {"rows": rows}) == []
+    assert panel.read(GAMES_BY_NAME["gauntle"], {"games": "nonsense"}) == []
+
+
+def _panel(name: str, mine: dict[str, Any], rest: dict[str, Any]) -> dict[str, Any]:
+    game = GAMES_BY_NAME[name]
+    sides = [_result("a", 1), _result("b", 1)]
+    for result, data in zip(sides, (mine, rest), strict=True):
+        result.detail = panel.read(game, data)
+    return panel.compare(game, sides[:1], sides[1:]) or {}
+
+
+def test_panels_compare_a_player_with_everyone_else() -> None:
+    split = _panel("krillion", {"tiers": ["rare"]}, {"tiers": ["rare", "tooclever"]})
+    assert (split["kind"], split["results"]) == ("split", 1)
+    assert [round(share) for share in split["mine"] if share] == [100]
+    assert [round(share) for share in split["rest"] if share] == [50, 50]
+
+    def games(**flawless: bool) -> dict[str, Any]:
+        return {"games": [{"name": n, "flawless": ok} for n, ok in flawless.items()]}
+
+    rounds = _panel(
+        "gauntle", games(Zip=False, Tango=True), games(Zip=True, Tango=True)
+    )
+    assert (rounds["kind"], rounds["results"]) == ("rounds", 1)
+    # Best against everyone else first.
+    assert rounds["rounds"] == [
+        {"name": "Tango", "me": 100, "all": 100},
+        {"name": "Zip", "me": 0, "all": 100},
+    ]
+    assert _panel("krillion", {"tiers": ["rare"]}, {}) == {}
 
 
 def _stored(player: str, day: date, score: int) -> PlayerResult:

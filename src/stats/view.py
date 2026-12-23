@@ -8,14 +8,30 @@ from typing import Any
 
 from src.games.models import Game
 from src.stats.load import compared, load, rules
-from src.stats.measure import Measure, Result, Tally
+from src.stats.measure import Measure
+from src.stats.model import Result, Tally
 from src.store.results import PlayerResult
+
+# How far back charts and comparisons look: long enough that one good evening
+# doesn't swing them.
+FOUR_WEEKS = 28
+# How many of a player's latest results a table shows as bars.
+_FORM = 7
+
+
+@dataclass(frozen=True)
+class Span:
+    """The days a page covers, both ends included."""
+
+    start: int
+    end: int
+    days: int | None = None  # None: all time
 
 
 @dataclass(frozen=True)
 class View:
     viewer: str
-    m: Measure  # over the people picked
+    measure: Measure  # over the people picked
     games: dict[str, Game]
     first: date  # day 0
     today: int  # the viewer's
@@ -26,7 +42,7 @@ class View:
         return {
             "first": self.first.isoformat(),
             "today": self.today,
-            "last": self.m.last,
+            "last": self.measure.last,
             "scales": self.scales,
         }
 
@@ -112,6 +128,16 @@ def result_json(r: Result) -> dict[str, Any]:
         "place": r.place,
         "field": r.field_size,
     }
+
+
+def own_json(m: Measure, r: Result) -> dict[str, Any]:
+    """A result and how good it was by its player's own standards."""
+    return {**result_json(r), "percent": m.percentile(r, r.player)}
+
+
+def form_json(m: Measure, results: list[Result]) -> list[dict[str, Any]]:
+    """A player's latest results in a game."""
+    return [own_json(m, r) for r in results[-_FORM:]]
 
 
 def record_json(t: Tally) -> dict[str, Any]:

@@ -17,8 +17,8 @@ def scratch_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Pat
 
 @pytest.fixture
 def launcher(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[str]:
-    """The launcher on a free port, writing its page under `tmp_path`."""
-    monkeypatch.setattr(build, "OUTPUT_PATH", tmp_path / "index.html")
+    """The launcher on a free port, writing its pages to `tmp_path`."""
+    monkeypatch.setattr(build, "LAUNCHER_DIR", tmp_path)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

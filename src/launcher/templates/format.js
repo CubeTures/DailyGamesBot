@@ -1,6 +1,15 @@
-// How the launcher and the stats pages write players' names and times.
+// How the launcher and the stats pages write names, times and places.
 function playerName(id, name) {
   return name || "Player …" + id.slice(-4);
+}
+
+function serverName(server) {
+  return server.name || "Server …" + server.id.slice(-4);
+}
+
+// 1 to 3 as a medal, any other rank as its number.
+function medalOrRank(rank) {
+  return ["🥇", "🥈", "🥉"][rank - 1] || String(rank);
 }
 
 function pad(n) {

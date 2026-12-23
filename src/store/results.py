@@ -7,7 +7,7 @@ their timezone and whenever they played.
 """
 
 import json
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -142,6 +142,19 @@ def of_players(discord_ids: Sequence[str]) -> list[PlayerResult]:
         )
         for game, discord_id, puzzle_id, game_day, data, captured_at in rows
     ]
+
+
+def counts_by_game(discord_ids: Iterable[str]) -> dict[str, int]:
+    """How many results the given players have in each game with any."""
+    ids = list(discord_ids)
+    marks = ", ".join("?" * len(ids))
+    with connect() as conn:
+        rows = conn.execute(
+            f"SELECT game, COUNT(*) FROM results WHERE discord_id IN ({marks})"
+            " GROUP BY game",
+            ids,
+        ).fetchall()
+    return dict(rows)
 
 
 def unannounced() -> list[StoredResult]:

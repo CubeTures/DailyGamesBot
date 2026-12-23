@@ -1,78 +1,5 @@
-:root {
-  color-scheme: light dark;
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --surface-2: #f0f2f5;
-  --border: #e3e6eb;
-  --border-strong: #cdd2da;
-  --text: #16181d;
-  --muted: #646b79;
-  --accent: #3f5bd8;
-  --accent-soft: rgba(63, 91, 216, 0.1);
-  /* The viewer's primary server's players, on the "All servers" board. */
-  --primary: #c0392b;
-  --primary-soft: rgba(192, 57, 43, 0.1);
-  --done: #1f8a4c;
-  --done-soft: rgba(31, 138, 76, 0.12);
-  --on-done: #ffffff;
-  --mode-ring: #ffffff;
-  --fire: #e8590c;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-hover: 0 4px 8px rgba(16, 24, 40, 0.06), 0 12px 24px rgba(16, 24, 40, 0.08);
-  --tint-amount: 5%;
-  --tint-pill-amount: 11%;
-  --tint-pill-base: var(--surface);
-  /* Paper grain and a soft top-lit sheen on cards and boards. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0 0 0 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%);
-  --ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.8 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1014;
-    --surface: #171a20;
-    --surface-2: #1e222a;
-    --border: #262a33;
-    --border-strong: #363b47;
-    --text: #e9ebf0;
-    --muted: #8d93a1;
-    --accent: #8ea6ff;
-    --accent-soft: rgba(142, 166, 255, 0.12);
-    --primary: #ff8a80;
-    --primary-soft: rgba(255, 138, 128, 0.12);
-    --done: #4cc47f;
-    --done-soft: rgba(76, 196, 127, 0.14);
-    --on-done: #0e1014;
-    --mode-ring: #b4bac6;
-    --fire: #ff8a3d;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --tint-amount: 5%;
-    --tint-pill-amount: 7%;
-    --tint-pill-base: var(--surface-2);
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.12 0 0 0 -0.045'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-    --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 45%);
-  }
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
-/* Clip, not hide, so main isn't a scroll container: a done card's stamp
-   starts at twice its size and mustn't widen the page. */
-main { overflow-x: clip; }
-@media (max-width: 600px) { main { padding: 28px 16px 48px; } }
-
-header { margin-bottom: 36px; }
-h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.25rem); letter-spacing: -0.02em; }
-.tagline { margin: 6px 0 0; color: var(--muted); }
-
+/* The launcher, on top of components.css. */
+.page-head { margin-bottom: 36px; }
 section + section { margin-top: 48px; }
 .section-head {
   display: flex;
@@ -81,39 +8,15 @@ section + section { margin-top: 48px; }
   gap: 12px;
   margin-bottom: 16px;
 }
-h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
-.note { color: var(--muted); font-size: 0.8rem; }
 .section-head .note { flex: 1; }
 
 .day-nav { display: flex; align-items: center; gap: 6px; }
-.day-nav button, .day-nav input, .day-nav select {
-  height: 32px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-}
-.day-nav button {
-  min-width: 32px;
-  padding: 0 10px;
-  cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-}
-.day-nav button:active:not(:disabled) { transform: scale(0.92); }
 #day-today { animation: fade-in 0.2s ease both; }
-.day-nav input { padding: 0 8px; }
-.day-nav select { max-width: 14em; padding: 0 8px; cursor: pointer; text-overflow: ellipsis; }
-.day-nav button:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); }
-.day-nav button:disabled { opacity: 0.4; cursor: default; }
-.day-nav button:focus-visible, .day-nav input:focus-visible, .day-nav select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.day-nav [hidden] { display: none; }
 #scores-title.swap { animation: fade-in 0.25s ease both; }
 @media (max-width: 600px) {
   .section-head.scores-head { flex-wrap: wrap; }
   .scores-head .day-nav { width: 100%; }
-  .scores-head .day-nav input, .scores-head .day-nav select { flex: 1; min-width: 0; }
+  .scores-head .day-nav :is(input, select) { flex: 1; min-width: 0; }
 }
 
 .games {
@@ -127,25 +30,12 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--tint, var(--surface)) var(--tint-amount), var(--surface));
-  background-image: var(--sheen), var(--grain);
   box-shadow: var(--shadow);
   color: inherit;
-  text-decoration: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-}
-/* --tint is set from the card's icon by app.js. */
-.card {
-  border-color: color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border));
 }
 .card:hover {
   border-color: color-mix(in oklab, var(--tint, var(--border-strong)) 18%, var(--border-strong));
-}
-.card .card-foot { border-top-color: color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border)); }
-.card[style*="--tint"] :is(.coop, .reset, .streak) {
-  background: color-mix(in oklab, var(--tint) var(--tint-pill-amount), var(--tint-pill-base));
 }
 .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
 .card:has(.card-link:active) { transform: translateY(0) scale(0.985); box-shadow: var(--shadow); transition-duration: 0.08s; }
@@ -190,7 +80,6 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
 }
 :is(.ping, .icon-btn):hover { background: var(--surface-2); border-color: var(--border); color: var(--text); }
 :is(.ping, .icon-btn):active { transform: scale(0.9); }
-:is(.ping, .icon-btn):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 :is(.ping, .icon-btn)[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 .ping[aria-pressed="true"] svg { fill: currentColor; }
 .ping.rung svg { animation: ring 0.5s ease; transform-origin: 50% 10%; }
@@ -234,43 +123,21 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
   justify-content: space-between;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--tint-border);
 }
 .tags { display: flex; align-items: center; gap: 6px; }
-/* .reset shows when a game that resets in a fixed timezone, not the
-   player's own, gets its next puzzle, on the player's clock. .streak shows
-   the viewer's streak in the game (app.js sets data-streak on the card):
-   fire-colored once today's is played ("live"), like .reset while it ended
-   yesterday and can still be kept going ("pending"). .coop marks a game
+/* .pill.reset shows when a game that resets in a fixed timezone, not the
+   player's own, gets its next puzzle, on the player's clock. .pill.streak
+   shows the viewer's streak in the game (app.js sets data-streak on the
+   card): fire-colored once today's is played ("live"), plain while it ended
+   yesterday and can still be kept going ("pending"). .pill.coop marks a game
    played together (config coop = true). */
-.coop, .reset, .streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
 .reset[hidden], .card:not([data-streak]) .streak { display: none; }
 .card[data-streak="live"] .streak {
   background: color-mix(in oklab, var(--fire) var(--tint-pill-amount), var(--tint-pill-base));
   color: var(--fire);
 }
 .card.streak-up .streak { animation: streak-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
-:is(.coop, .reset, .streak) svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 /* A finished card gets a big tilted ink stamp across its middle. The halo
    (::before) blurs and lightens the text it covers so the ink reads; it's
    outside .stamp so the ink's mask doesn't cut it. No mix-blend-mode on the
@@ -289,7 +156,7 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
   content: "";
   position: absolute;
   inset: -12px;
-  background: color-mix(in oklab, color-mix(in oklab, var(--tint, var(--surface)) var(--tint-amount), var(--surface)) 60%, transparent);
+  background: color-mix(in oklab, var(--tint-surface) 60%, transparent);
   -webkit-backdrop-filter: blur(1.5px);
   backdrop-filter: blur(1.5px);
   /* A rectangle feathered on every side, so the halo reaches the stamp's
@@ -368,7 +235,7 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
   max-width: 100%;
   padding: 2px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--tint, var(--surface-2)) var(--tint-pill-amount), var(--tint-pill-base));
+  background: var(--tint-pill, var(--surface-2));
 }
 .modes[hidden] { display: none; }
 .board-head .modes { flex: none; }
@@ -392,9 +259,8 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
 }
 .mode:not(.is-current) { padding-right: 3px; }
 .mode:not(.is-current) .label { display: none; }
-.mode:hover { background: color-mix(in oklab, var(--text) 7%, transparent); color: var(--text); }
+.mode:hover { background: var(--hover); color: var(--text); }
 .mode:active { transform: scale(0.92); }
-.mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .mode .badge {
   flex: none;
   display: grid;
@@ -419,7 +285,7 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
 .mode.is-done .badge { border-color: var(--done); background: var(--done); color: var(--on-done); }
 .mode.is-done .badge svg { display: block; }
 .mode.is-current {
-  background: color-mix(in oklab, var(--text) 7%, transparent);
+  background: var(--hover);
   color: var(--text);
 }
 /* A light ring, so an unplayed mode's badge shows on the chip. */
@@ -428,28 +294,9 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
 /* With one mode showing, the pill just names it. */
 .stack:not(.stacked) .mode { cursor: default; }
 .stack:not(.stacked) .mode:active { transform: none; }
-.stack:not(.stacked) .mode.is-current:hover { background: color-mix(in oklab, var(--text) 7%, transparent); }
+.stack:not(.stacked) .mode.is-current:hover { background: var(--hover); }
 .play::after { content: " \2192"; display: inline-block; transition: transform 0.15s ease; }
 .card:hover .play::after { transform: translateX(3px); }
-
-.icon {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  object-fit: cover;
-  background: var(--surface-2);
-}
-.icon.small { width: 28px; height: 28px; border-radius: 7px; }
-.mono {
-  display: grid;
-  place-items: center;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 1.4rem;
-}
-.icon.small.mono { font-size: 0.9rem; }
 
 .boards {
   display: grid;
@@ -457,24 +304,6 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
   gap: 16px;
   align-items: start;
 }
-.board {
-  --i: 0;
-  border: 1px solid color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border));
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--tint, var(--surface)) var(--tint-amount), var(--surface));
-  background-image: var(--sheen), var(--grain);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.board-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border-bottom: 1px solid color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border));
-}
-.board-head h3 { margin: 0; font-size: 1rem; flex: 1; }
-.board-head .count { color: var(--muted); font-size: 0.8rem; }
 .board-head button.count {
   padding: 2px 6px;
   margin: -2px -6px;
@@ -487,96 +316,18 @@ h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .board-head button.count:hover { background: var(--surface-2); color: var(--text); }
-.board-head button.count:focus-visible { outline: 2px solid var(--accent); }
 .board-head .count.fresh { animation: count-fresh 1.6s ease both; }
-.ranks { list-style: none; margin: 0; padding: 6px; }
-/* The divider spans the board; the button inside is shaped like a row. */
-.see-all-bar {
-  padding: 6px;
-  border-top: 1px solid color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border));
-}
-.see-all {
-  display: block;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-/* A faint wash of its own text color, quieter than the rows' hover. */
-.see-all:hover { background-color: color-mix(in oklab, currentColor 7%, transparent); }
-.see-all:active { background-color: color-mix(in oklab, currentColor 12%, transparent); }
-/* Players from the viewer's primary server are below the cut. */
-.see-all.has-primary { color: var(--primary); }
-.see-all:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-/* A new result below the cut of a board whose count the mode pill replaces. */
-.see-all.fresh { animation: count-fresh 1.6s ease both; }
 .board.entering { animation: board-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 60ms); }
 .board.entering li {
   animation: row-in 0.3s ease both;
   animation-delay: calc(var(--i) * 60ms + 100ms + var(--r, 0) * 35ms);
 }
 .ranks li.fresh .row { animation: row-fresh 1.6s ease both; }
-.ranks .row {
-  display: grid;
-  grid-template-columns: 2rem 1fr auto auto;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 0.92rem;
-  text-align: left;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
-}
-.ranks .row .name, .ranks .row .medal { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.ranks button.row { cursor: pointer; }
-/* A hovered row lifts like a slip of the board's paper, in its tint. */
-.ranks button.row:hover {
-  background-color: color-mix(in oklab, var(--tint, var(--muted)) 13%, var(--surface));
-  background-image: var(--sheen), var(--grain);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint, var(--muted)) 28%, transparent), var(--shadow);
-}
-.ranks button.row:hover .name { transform: translateX(3px); }
-.ranks button.row:hover .medal { transform: rotate(-12deg) scale(1.15); }
-.ranks button.row:active { transform: scale(0.98); }
-.ranks button.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.ranks li.me .row { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.ranks li.me button.row:hover {
-  background-color: color-mix(in oklab, var(--accent) 16%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent), var(--shadow);
-}
-.ranks li.primary .row { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-.ranks li.primary button.row:hover {
-  background-color: color-mix(in oklab, var(--primary) 16%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), var(--shadow);
-}
-.ranks .rank { color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
-.ranks .medal { font-size: 1.05rem; }
-.ranks .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ranks .score { font-variant-numeric: tabular-nums; font-weight: 600; }
-.ranks .score.lost { color: var(--muted); font-weight: 500; }
-/* A fixed width keeps scores lined up whether or not a row has a time. */
-.ranks .time { min-width: 3.2em; color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
 
-/* app.js sets --tint to the shown game's, like its card and board. */
+/* app.js sets data-game to the shown game's, like its card and board. */
 dialog {
   width: min(460px, calc(100vw - 32px));
   padding: 0;
-  border: 1px solid color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border));
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--tint, var(--surface)) var(--tint-amount), var(--surface));
-  background-image: var(--sheen), var(--grain);
   color: var(--text);
   box-shadow: var(--shadow-hover);
 }
@@ -595,7 +346,7 @@ dialog.closing::backdrop { animation: fade-out 0.15s ease forwards; }
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid color-mix(in oklab, var(--tint, var(--border)) 10%, var(--border));
+  border-bottom: 1px solid var(--tint-border);
 }
 .dialog-head h3 { margin: 0; font-size: 1rem; flex: 1; }
 .close, .back {
@@ -612,7 +363,6 @@ dialog.closing::backdrop { animation: fade-out 0.15s ease forwards; }
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .close:hover, .back:hover { background: var(--surface-2); color: var(--text); }
-.close:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); }
 .back[hidden] { display: none; }
 .dialog-body { padding: 16px; overflow-y: auto; }
 .dialog-body .ranks { padding: 0; }
@@ -624,12 +374,9 @@ dialog.closing::backdrop { animation: fade-out 0.15s ease forwards; }
 .message {
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--surface-2);
+  background: var(--tint-pill, var(--surface-2));
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-dialog[style*="--tint"] .message {
-  background: color-mix(in oklab, var(--tint) var(--tint-pill-amount), var(--tint-pill-base));
 }
 .message .mention {
   padding: 0 3px;
@@ -662,50 +409,11 @@ dialog[style*="--tint"] .message {
   padding: 0;
   border: 0;
 }
-.invite .server {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-dialog[style*="--tint"] .invite .server {
-  background: color-mix(in oklab, var(--tint) var(--tint-pill-amount), var(--tint-pill-base));
-}
-.invite .server:hover { background: var(--border); }
-.invite .server span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.invite .server input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
-.invite .server:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.invite .check-row { background: var(--tint-pill, var(--surface-2)); }
+.invite .check-row:hover { background: var(--border); }
 .invite-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .invite-foot .note { margin: 0; }
-.play-btn {
-  margin-left: auto;
-  padding: 8px 16px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--surface);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: filter 0.15s ease, transform 0.1s ease;
-}
-.play-btn::after { content: " \2192"; }
-.play-btn:hover { filter: brightness(1.1); }
-.play-btn:active { transform: scale(0.97); }
-.play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.empty {
-  animation: fade-in 0.25s ease both;
-  padding: 32px 20px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 16px;
-  color: var(--muted);
-  text-align: center;
-}
-.empty.loading { animation: pulse 1.2s ease-in-out infinite; }
 .note.tick { animation: fade-in 0.4s ease; }
 
 .warning {
@@ -749,9 +457,7 @@ code {
   font-size: 0.9em;
 }
 
-@keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
-@keyframes pulse { 50% { opacity: 0.45; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(4px) scale(0.97); } }
 @keyframes board-in { from { opacity: 0; transform: translate(var(--dx, 0), 10px); } }
@@ -760,7 +466,6 @@ code {
   from { opacity: 0; transform: translateX(-6px); background-color: var(--accent-soft); }
   25% { opacity: 1; transform: none; background-color: var(--accent-soft); }
 }
-@keyframes count-fresh { from, 25% { background-color: var(--accent-soft); color: var(--accent); } }
 @keyframes ring { 20% { transform: rotate(14deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
 @keyframes stamp {
   from { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(2); }
@@ -772,15 +477,3 @@ code {
 }
 @keyframes streak-up { from { scale: 0.4; } 60% { scale: 1.2; } }
 @keyframes roll { from { transform: rotate(-200deg) scale(0.4); opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after, dialog::backdrop {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-.stats-link { float: right; margin-left: 16px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
-.stats-link:hover { border-color: var(--accent); color: var(--accent); }

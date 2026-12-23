@@ -145,3 +145,9 @@ def test_serves_the_stats_page_only_with_a_token(launcher: str) -> None:
         assert "/api/stats" not in e.read().decode()
     else:
         raise AssertionError("served without a token")
+
+
+def test_counts_results_by_game(launcher: str) -> None:
+    _seed()
+    assert results.counts_by_game(["1", "2"]) == {"wordle": 12}
+    assert results.counts_by_game([]) == {}

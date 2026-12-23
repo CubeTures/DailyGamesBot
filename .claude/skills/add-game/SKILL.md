@@ -228,7 +228,7 @@ Check a panel reads each run's fields as expected (indexes into `parts` for a
 split, `(name, passed)` pairs for rounds; `[]` means it matched nothing):
 
 ```sh
-uv run python3 -c "import json, sys; from src.games.registry import GAMES_BY_NAME as G; from src.stats.load import detail; print(detail(G['<name>'], json.loads(sys.argv[1])))" '<fields JSON from a run>'
+uv run python3 -c "import json, sys; from src.games.registry import GAMES_BY_NAME as G; from src.stats.panel import read; print(read(G['<name>'], json.loads(sys.argv[1])))" '<fields JSON from a run>'
 ```
 
 ### announcement.j2

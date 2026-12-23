@@ -7,11 +7,12 @@ uv run pytest -m live -k wordle --headed   # one game, watching the browser
 uv run pytest -m live --keep-artifacts     # keep traces for passing tests too
 ```
 
-The offline unit tests (`tests/unit/`) cover the pieces with no browser:
-the store, the proxy's rewrites, the capture endpoints and script (each
-game's built script is checked with `node --check`), announcements, and the
-launcher's API, and that every emoji shortcode in a game's templates is one
-the launcher renders. Each test gets its own scratch database.
+The offline unit tests (`tests/unit/`) cover the pieces with no browser: the
+store, the proxy's rewrites, the capture endpoints, announcements (including
+that the launcher can render every emoji shortcode they use), the launcher's
+API and the stats pages' numbers. With Node installed they also check that
+every game's capture script and both pages' scripts parse. Each test gets its
+own scratch database.
 
 The live tests (`tests/e2e/`) play each game on its real site, through the
 proxy, and check the result the capture script saved. They're how a

@@ -7,15 +7,18 @@
 <title>Daily Games</title>
 <link rel="icon" type="image/png" href="{{ favicon }}">
 <style>
+{% include "components.css" %}
 {% include "style.css" %}
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <a class="stats-link" href="/stats">Stats ›</a>
-      <h1>Daily Games</h1>
-      <p class="tagline">Play today's puzzles. We'll tell the group how you did.</p>
+    <header class="page-head">
+      <div>
+        <h1>Daily Games</h1>
+        <p class="tagline">Play today's puzzles. We'll tell the group how you did.</p>
+      </div>
+      <a class="control" href="/stats">Stats ›</a>
     </header>
 
     <section>
@@ -66,18 +69,18 @@
           <div class="card-foot">
             <div class="tags">
               {%- if game.coop %}
-              <span class="coop" title="Played together: share the game's link to solve it with friends">
+              <span class="pill coop" title="Played together: share the game's link to solve it with friends">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 Co-op
               </span>
               {%- endif %}
               {%- if game.reset_timezone %}
-              <span class="reset" hidden>
+              <span class="pill reset" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
                 <span class="at"></span>
               </span>
               {%- endif %}
-              <span class="streak">
+              <span class="pill streak">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
                 <span class="days"></span>
               </span>
@@ -100,11 +103,11 @@
         <h2 id="scores-title">Today's scores</h2>
         <span class="note" id="updated"></span>
         <div class="day-nav">
-          <select id="guild-pick" aria-label="Show scores for server" title="Whose scores to show" hidden></select>
-          <button type="button" id="day-prev" aria-label="Previous day">‹</button>
-          <input type="date" id="day-pick" aria-label="Show scores for day">
-          <button type="button" id="day-next" aria-label="Next day">›</button>
-          <button type="button" id="day-today">Today</button>
+          <select class="control" id="guild-pick" aria-label="Show scores for server" title="Whose scores to show" hidden></select>
+          <button type="button" class="control" id="day-prev" aria-label="Previous day">‹</button>
+          <input class="control" type="date" id="day-pick" aria-label="Show scores for day">
+          <button type="button" class="control" id="day-next" aria-label="Next day">›</button>
+          <button type="button" class="control" id="day-today">Today</button>
         </div>
       </div>
       <div class="boards" id="boards"><p class="empty loading">Loading…</p></div>
@@ -141,6 +144,7 @@
 <script id="modes" type="application/json">{{ modes | tojson }}</script>
 <script>
 {{ game_day_js | safe }}
+{% include "page.js" %}
 {% include "format.js" %}
 {% include "discord-markdown.js" %}
 {% include "icon-color.js" %}

@@ -71,13 +71,16 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/proxy/hooks/<game>.py`: optional per-game `request(flow)` /
   `response(flow)` hooks (see `hooks/__init__.py`); `route_foreign_hosts()`
   builds them for games that fetch from other hosts
-- `src/launcher/`: page generation (`build.py`, `templates/`; the launcher
-  and the stats pages) and its HTTP server with the JSON API (`server.py`,
-  one function per route)
-- `src/stats/`: the stats pages' numbers: the maths over a plain list of
-  results, with no database access (`measure.py`), stored results as that
-  list (`load.py`), and one module per page (`group.py`, `player.py`,
-  `game.py`, on `view.py`)
+- `src/launcher/`: page generation (`build.py`) and the HTTP server
+  (`server.py`) with its JSON API (`api/`: a function per route, listed in
+  `api/__init__.py`)
+- `src/launcher/templates/`: the launcher (`index.html.j2`, `app.js`,
+  `style.css`) and the stats pages (`stats.html.j2`, `stats/`). Both build on
+  `components.css` (colors, buttons, pills, panels, ranked rows, icons),
+  `page.js` (token, API calls, `localStorage`), `format.js` and
+  `icon-color.js`. Look there before writing a new component, and put
+  anything both pages use there
+- `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), username lookups (`player_names.py`), game roles
   (`roles.py`), results channel lookups (`channels.py`), the daily test run
@@ -153,24 +156,12 @@ needs full type annotations. Its config is `[tool.pyright]` in
   whose title link stretches over the whole card, so the bell can be a
   button inside it.
 - **Stats pages.** `/stats` (linked from the launcher's header) is a second
-  page, `templates/stats.html.j2` with `stats.js` and `stats.css` on top of
-  `style.css`: `#group`, `#player-DISCORD_ID` and `#game-NAME`. The server
-  does the maths (`GET /api/stats/{people,group,player,game}`); the page only
-  draws. One picker, on every page, says who is compared: whole servers and
-  single people, saved per browser (`localStorage` `stats_pick`, server IDs
-  so later joiners are included), the primary server until then. The viewer,
-  and the player whose page it is, are always in. It changes what compares
-  people, never a player's own facts (played, usual, streaks, calendar).
-  Whatever is asked for, only players sharing a server with the viewer are
-  read, an unknown player is a 404 like a nonexistent one, and only your own
-  page has the hours you play. A "meeting" is two players with a result for
-  the same (game, puzzle); the main measure is the share of meetings won, a
-  tie (same score, whatever the time) counting half. What differs by game
-  (score wording, the panel about what happens inside it) comes from its
-  `[stats]` config. Places rank like the
-  scoreboard, then by who finished first. Co-op games are left out; hidden
-  games aren't. Times are only compared for games with `own_time`.
-  `design/stats.md` records the decisions behind the pages.
+  page: `#group`, `#player-DISCORD_ID` and `#game-NAME`. The server does the
+  maths and the page only draws. One picker on every page says who is
+  compared (whole servers and single people, in `localStorage` `stats_pick`);
+  only players sharing a server with the viewer are ever read. What differs
+  by game comes from its `[stats]` config. Definitions, rules and how to add
+  an award, record or panel: `src/stats/README.md`.
 - **Discord bot.** `/play` replies ephemerally with a launcher link tagged
   `?token=...`, a UUID saved in `players.token` that stands in for the
   player's Discord ID. It's made on their first `/play` and kept after

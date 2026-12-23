@@ -3,8 +3,8 @@ configs, and the page shown instead of them to visitors without a working
 /play link."""
 
 import base64
+from dataclasses import dataclass
 from pathlib import Path
-from threading import Lock
 from typing import Any
 from urllib.parse import quote
 
@@ -20,33 +20,23 @@ from src.stats.load import compared
 TEMPLATES_DIR = Path(__file__).with_name("templates")
 GAME_DAY_JS = Path(__file__).parents[1] / "games" / "game_day.js"
 FAVICON_PATH = TEMPLATES_DIR / "favicon.png"
-OUTPUT_PATH = LAUNCHER_DIR / "index.html"
-STATS_NAME = "stats.html"
 # Where the launcher's server puts the viewer's token as it sends the page.
 TOKEN_PLACEHOLDER = "__DGB_TOKEN__"
 
-# The launcher's server re-renders the page from its request threads.
-_write_lock = Lock()
+
+@dataclass(frozen=True)
+class Pages:
+    launcher: str
+    stats: str
 
 
-def write_launcher() -> str:
-    """Write the launcher and return it."""
-    return _write(OUTPUT_PATH, render_launcher())
-
-
-def write_stats() -> str:
-    """Write the stats page, beside the launcher, and return it."""
-    return _write(OUTPUT_PATH.with_name(STATS_NAME), render_stats())
-
-
-def _write(path: Path, page: str) -> str:
-    """Swap the page in whole, so it's never read half-written."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(".tmp")
-    with _write_lock:
-        temp_path.write_text(page)
-        temp_path.replace(path)
-    return page
+def write_pages() -> Pages:
+    """Render the pages, leaving a copy of each in launcher/ to look at."""
+    pages = Pages(render_launcher(), render_stats())
+    LAUNCHER_DIR.mkdir(parents=True, exist_ok=True)
+    (LAUNCHER_DIR / "index.html").write_text(pages.launcher)
+    (LAUNCHER_DIR / "stats.html").write_text(pages.stats)
+    return pages
 
 
 def render_launcher() -> str:
@@ -164,6 +154,5 @@ def _data_uri(path: Path, mime_type: str) -> str:
 
 
 if __name__ == "__main__":
-    write_launcher()
-    write_stats()
-    print(f"wrote {OUTPUT_PATH} and {STATS_NAME} beside it")
+    write_pages()
+    print(f"wrote the pages to {LAUNCHER_DIR}")

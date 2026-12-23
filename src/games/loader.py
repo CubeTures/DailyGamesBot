@@ -87,7 +87,7 @@ def _check_capture_scripts(
 
 def _check_stats(game_dir: Path, config: GameConfig, fields_js: str | None) -> None:
     """The stats pages' panel reads a field of the results."""
-    panel = config.stats.split or config.stats.rounds
+    panel = config.stats.panel
     if panel and not re.search(rf"\b{re.escape(panel.field)}\b", fields_js or ""):
         raise ConfigError(
             f"{game_dir.name}/{CONFIG_FILE}: stats reads {panel.field!r},"

@@ -1,4 +1,4 @@
-// Finds an icon's dominant color, to tint its game's card and scoreboard.
+// Tints everything showing a game with its icon's dominant color.
 var iconColor = (function () {
   var SIZE = 32;
 
@@ -40,5 +40,20 @@ var iconColor = (function () {
     return "hsl(" + Math.round(hue(r, g, b, max, chroma) * 60) + " " + Math.round(sat * 100) + "% 50%)";
   }
 
-  return { dominant: dominant };
+  var rules = document.head.appendChild(document.createElement("style"));
+
+  // Once `img`, the game's icon, has loaded, gives every element with the
+  // game's data-game a --tint, those added later included. The CSS mixes it
+  // into their surfaces, so it stays muted in either theme.
+  function tint(game, img) {
+    function addRule() {
+      try {
+        var color = dominant(img);
+        if (color) rules.append('[data-game="' + game + '"] { --tint: ' + color + "; }\n");
+      } catch (e) { /* leave it untinted */ }
+    }
+    if (img.complete) addRule(); else img.addEventListener("load", addRule);
+  }
+
+  return { tint: tint };
 })();
