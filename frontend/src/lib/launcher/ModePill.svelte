@@ -5,6 +5,7 @@ lone mode isn't mistaken for the game. The others are just a badge each, a
 green check once played. ModeStack hears the clicks and keys.
 -->
 <script lang="ts">
+	import Check from "@lucide/svelte/icons/check";
 	import type { Game } from "#lib/shared/boot.ts";
 	import { gameNamed } from "./launcher.svelte.ts";
 
@@ -40,12 +41,7 @@ green check once played. ModeStack hears the clicks and keys.
 			aria-label={label}
 		>
 			<span class="badge">
-				<svg
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-				>
-					<path d="M5 12.5l4.5 4.5L19 7.5" />
-				</svg>
+				<Check />
 			</span><span class="label">{name}</span>
 		</button>
 	{/each}

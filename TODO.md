@@ -3,26 +3,31 @@
 ## P0
 
 - Make it easier to self host (somehow)
-	- Better, human documentation
+    - Better, human documentation
 
 ## P1
 
-- Don't reinvent the wheel, use outside libraries where it makes sense and reduces lines of code and maintenance complexity
 - Tailwind
-- Include times for the statistics where notably missing
-	- Head to head calculations; ties basically shouldn't exist
 - More unit tests
 - More e2e tests, but for the site not for games
+- Speed (loading, computations) and efficiency (queries made, MBs transferred)
+    - Remove auto-refreshing to just refresh on demand
+    - Cached results instead of getting full result each time
+- Security (proxy, container, cvees)
 
 ## P2
 
+- Include times for the statistics where notably missing
+    - Head to head calculations; ties basically shouldn't exist
 - Streak freezes
+- CI checks for frontend and backend
+
+## P3
+
 - Does the bell (roles) even still work properly with multiple servers?
-- Remove auto-refreshing to just refresh on demand
-- Cached results instead of getting full result each time
-- Let players download their own results
-- Send notifications when running out on time as a reminder to play
 - Help button in top right to explain features
+- Send notifications when running out on time as a reminder to play
+- Let players download their own results
 
 ## Ideas
 

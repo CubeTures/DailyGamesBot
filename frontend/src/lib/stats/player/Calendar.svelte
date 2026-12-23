@@ -17,37 +17,24 @@
 
 	const stats = getStats();
 	// The month shown, counting back from the latest.
-	const end = $derived(stats.utcDate(last));
-	const start = $derived(stats.utcDate(0));
-	const first = $derived(
-		new Date(
-			Date.UTC(
-				end.getUTCFullYear(),
-				end.getUTCMonth() - stats.look.month,
-				1
-			)
+	const latest = $derived(stats.dateOf(last).toPlainYearMonth());
+	const month = $derived(latest.subtract({ months: stats.look.month }));
+	const mostBack = $derived(
+		stats
+			.dateOf(0)
+			.toPlainYearMonth()
+			.until(latest, { largestUnit: "months" }).months
+	);
+	const first = $derived(month.toPlainDate({ day: 1 }));
+	const days = $derived(
+		Array.from(
+			{ length: month.daysInMonth },
+			(_, i) => stats.dayOf(first) + i
 		)
 	);
-	const mostBack = $derived(
-		(end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-			end.getUTCMonth() -
-			start.getUTCMonth()
-	);
-	const length = $derived(
-		new Date(
-			Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)
-		).getUTCDate()
-	);
-	const days = $derived(
-		Array.from({ length }, (_, i) => stats.dayOf(first) + i)
-	);
-	const blanks = $derived((first.getUTCDay() + 6) % 7);
+	const blanks = $derived(first.dayOfWeek - 1);
 	const title = $derived(
-		first.toLocaleDateString("en-US", {
-			month: "long",
-			year: "numeric",
-			timeZone: "UTC",
-		})
+		first.toLocaleString("en-US", { month: "long", year: "numeric" })
 	);
 </script>
 

@@ -1,16 +1,20 @@
 """The stats pages' API.
 
-Each route takes `token`, `tz` (the viewer's time zone) and who to compare:
+Each route but /people takes `tz` (the viewer's time zone) and who to compare:
 `guilds` and `people`, comma-separated IDs of whole servers and of single
 players, defaulting to the viewer's primary server. Whatever is asked for,
 only players sharing a server with the viewer are ever read.
 """
 
+from dataclasses import dataclass
 from datetime import datetime, tzinfo
+from typing import Annotated, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from fastapi import APIRouter, Depends, HTTPException
+
 from src.games.registry import GAMES_BY_NAME
-from src.launcher.api.common import ApiError, Reply, known_players, player_of
+from src.launcher.api.common import Viewer, known_players
 from src.stats.game import game_page
 from src.stats.group import Period, group_page
 from src.stats.load import compared
@@ -18,12 +22,27 @@ from src.stats.player import player_page
 from src.stats.view import View, build
 from src.store import guilds, players, results
 
+router = APIRouter()
 
-def get_people(params: dict[str, str]) -> Reply:
-    """GET /api/stats/people: {"me", "primary", "servers": [{"id", "name",
-    "members"}], "names"}, everyone the viewer can pick from, and {"games",
-    "favourite"}, the games by how much they're played."""
-    viewer = player_of(params.get("token"))
+
+@dataclass
+class _Compared:
+    """The parameters every page takes."""
+
+    viewer: Viewer
+    guilds: str = ""
+    people: str = ""
+    tz: str = ""
+
+
+_Asked = Annotated[_Compared, Depends()]
+
+
+@router.get("/people")
+def get_people(viewer: Viewer) -> dict[str, Any]:
+    """{"me", "primary", "servers": [{"id", "name", "members"}], "names"},
+    everyone the viewer can pick from, and {"games", "favourite"}, the games
+    by how much they're played."""
     known = known_players(viewer)
     games = compared(GAMES_BY_NAME)
     played = results.counts_by_game(known)
@@ -31,7 +50,7 @@ def get_people(params: dict[str, str]) -> Reply:
         games, key=lambda g: (-played.get(g, 0), games[g].title.casefold())
     )
     own = results.counts_by_game([viewer])
-    return 200, {
+    return {
         "games": ordered,
         # Where the "Games" link goes: what the viewer plays most.
         "favourite": max(ordered, key=lambda g: own.get(g, 0), default=None),
@@ -45,45 +64,46 @@ def get_people(params: dict[str, str]) -> Reply:
     }
 
 
-def get_group(params: dict[str, str]) -> Reply:
-    """GET /api/stats/group?period=week|month|all&back=N&by=share|elo&matrix=GAME"""
-    view = _view(params)
-    raw = params.get("period")
-    period: Period = raw if raw in ("week", "all") else "month"
-    try:
-        back = int(params.get("back", "0"))
-    except ValueError:
-        back = 0
-    matrix = params.get("matrix")
-    if matrix not in view.games:
-        matrix = None
-    return 200, group_page(view, period, back, params.get("by") == "elo", matrix)
+@router.get("/group")
+def get_group(
+    asked: _Asked, period: str = "", back: str = "", by: str = "", matrix: str = ""
+) -> dict[str, Any]:
+    """`period` is week, month or all, `back` how many before the current one,
+    `by` share or elo, and `matrix` a game."""
+    view = _view(asked)
+    shown: Period = period if period in ("week", "all") else "month"
+    return group_page(
+        view,
+        shown,
+        int(back) if back.isdecimal() else 0,
+        by == "elo",
+        matrix if matrix in view.games else None,
+    )
 
 
-def get_player(params: dict[str, str]) -> Reply:
-    """GET /api/stats/player?id=DISCORD_ID"""
-    player = params.get("id", "")
-    return 200, player_page(_view(params, player), player)
+@router.get("/player")
+def get_player(asked: _Asked, id: str = "") -> dict[str, Any]:
+    return player_page(_view(asked, id), id)
 
 
-def get_game(params: dict[str, str]) -> Reply:
-    """GET /api/stats/game?game=NAME&versus=DISCORD_ID"""
-    game = params.get("game", "")
-    view = _view(params)
+@router.get("/game")
+def get_game(asked: _Asked, game: str = "", versus: str = "") -> dict[str, Any]:
+    """`versus` is the ID of a player to compare with."""
+    view = _view(asked)
     if game not in view.games:
-        raise ApiError(404, "no such game")
-    return 200, game_page(view, game, params.get("versus"))
+        raise HTTPException(404, "no such game")
+    return game_page(view, game, versus)
 
 
-def _view(params: dict[str, str], subject: str | None = None) -> View:
+def _view(asked: _Compared, subject: str | None = None) -> View:
     """What a stats page is built from. `subject`, a player whose page it is,
     is compared whether or not they're picked, and one the viewer may not see
     is the same as one who doesn't exist."""
-    viewer = player_of(params.get("token"))
+    viewer = asked.viewer
     known = known_players(viewer)
     if subject is not None and subject not in known:
-        raise ApiError(404, "no such player")
-    picked = _picked(viewer, params) & known
+        raise HTTPException(404, "no such player")
+    picked = _picked(asked) & known
     picked.add(viewer)
     if subject is not None:
         picked.add(subject)
@@ -93,23 +113,23 @@ def _view(params: dict[str, str], subject: str | None = None) -> View:
         viewer,
         picked,
         players.names(known),
-        datetime.now(_zone(params.get("tz"))),
+        datetime.now(_zone(asked.tz)),
     )
 
 
-def _picked(viewer: str, params: dict[str, str]) -> set[str]:
-    if "guilds" not in params and "people" not in params:
-        primary = guilds.primary(viewer)
+def _picked(asked: _Compared) -> set[str]:
+    if not asked.guilds and not asked.people:
+        primary = guilds.primary(asked.viewer)
         return guilds.members(primary) if primary else set()
-    picked = set(params.get("people", "").split(","))
-    wanted = set(params.get("guilds", "").split(","))
-    for guild in guilds.of_player(viewer):
+    picked = set(asked.people.split(","))
+    wanted = set(asked.guilds.split(","))
+    for guild in guilds.of_player(asked.viewer):
         if guild.id in wanted:
             picked |= guilds.members(guild.id)
     return picked
 
 
-def _zone(name: str | None) -> tzinfo:
+def _zone(name: str) -> tzinfo:
     """The named IANA time zone, else the server's own."""
     if name:
         try:

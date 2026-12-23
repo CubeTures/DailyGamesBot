@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { range } from "d3-array";
+	import { scaleLinear } from "d3-scale";
 	import { innerWidth } from "svelte/reactivity/window";
 	import {
 		fitText,
 		linePath,
 		spreadLabels,
 		textWidth,
-		widthOf,
 		type Point,
 	} from "../chart.ts";
 	import GridLine from "../parts/GridLine.svelte";
@@ -60,13 +61,9 @@
 		);
 		const nameWidth = Math.min(width < 460 ? 90 : 116, longest) + 1;
 		const right = width - nameWidth - 14;
-		const x = (day: number) =>
-			LEFT + ((day - from) / Math.max(1, to - from)) * (right - LEFT);
-		const y = (value: number) =>
-			8 + ((high - value) / (high - low)) * (height - 38);
-
-		const ticks: number[] = [];
-		for (let value = low; value <= high; value += step) ticks.push(value);
+		const x = scaleLinear([from, Math.max(from + 1, to)], [LEFT, right]);
+		const y = scaleLinear([low, high], [height - 30, 8]);
+		const ticks = range(low, high + step, step);
 		const sorted = lines.toSorted((a, b) => endOf(b) - endOf(a));
 		const labels = spreadLabels(
 			sorted.map((l) => y(endOf(l))),
@@ -108,7 +105,7 @@
 		<svg
 			class="chart"
 			{height}
-			{@attach widthOf((w) => (width = w))}
+			bind:clientWidth={width}
 		>
 			{#if width}
 				{const { from, to, right, x, y, ticks, paths } = $derived(plot)}

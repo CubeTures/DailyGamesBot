@@ -1,13 +1,15 @@
 <!-- @component The subject's scores over time, and whoever they're compared with. -->
 <script lang="ts">
-	import { linePath, widthOf, type Point } from "../chart.ts";
+	import { mean, median } from "d3-array";
+	import { scaleLinear } from "d3-scale";
+	import { linePath, type Point } from "../chart.ts";
 	import GridLine from "../parts/GridLine.svelte";
 	import Legend from "../parts/Legend.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import PlayerDropdown from "../parts/PlayerDropdown.svelte";
 	import type { GamePage, Win } from "../replies.ts";
 	import { GAMES, getStats } from "../stats.svelte.ts";
-	import { clamp, duration, mean, median } from "../text.ts";
+	import { duration } from "../text.ts";
 
 	let { reply }: { reply: GamePage } = $props();
 
@@ -39,12 +41,11 @@
 		const to = reply.last;
 		const [low, high] = range([...results, ...versus]);
 		const from = Math.min(to - 1, results[0]!.day, versus[0]?.day ?? to);
-		const x = (day: number) =>
-			LEFT + ((day - from) / (to - from)) * (width - LEFT - 8);
-		const y = (score: number) => {
-			const t = clamp((score - low) / (high - low), 0, 1);
-			return 10 + (higherWins ? 1 - t : t) * (height - 40);
-		};
+		const x = scaleLinear([from, to], [LEFT, width - 8]);
+		const y = scaleLinear(
+			[low, high],
+			higherWins ? [height - 30, 10] : [10, height - 30]
+		).clamp(true);
 		const line = (wins: Win[]) =>
 			linePath(
 				wins.map((r, i): Point => {
@@ -54,7 +55,7 @@
 					);
 					return [
 						x(r.day),
-						y(average(latest.map((other) => other.score))),
+						y(average(latest, (other) => other.score)!),
 					];
 				})
 			);
@@ -101,7 +102,7 @@
 		<svg
 			class="chart"
 			{height}
-			{@attach widthOf((w) => (width = w))}
+			bind:clientWidth={width}
 		>
 			{#if width}
 				{const { x, y, line, days, scores } = $derived(plot)}

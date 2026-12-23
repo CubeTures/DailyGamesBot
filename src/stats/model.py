@@ -1,6 +1,7 @@
 """What the stats pages' maths works on, and a few sums it shares."""
 
 import math
+import statistics
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
@@ -86,11 +87,8 @@ def round_half_up(x: float) -> int:
 
 
 def median(values: Iterable[float | None]) -> float | None:
-    s = sorted(x for x in values if x is not None)
-    if not s:
-        return None
-    middle = len(s) // 2
-    return s[middle] if len(s) % 2 else (s[middle - 1] + s[middle]) / 2
+    known = [x for x in values if x is not None]
+    return statistics.median(known) if known else None
 
 
 def mean(values: Sequence[float]) -> float | None:

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { linePath, spreadLabels } from "./chart.ts";
+import { spreadLabels } from "./chart.ts";
 import { makePick, pickedPeople, restorePick } from "./pick.ts";
 import type { People } from "./replies.ts";
-import { median, ordinal, plural, signed } from "./text.ts";
+import { ordinal, plural, signed } from "./text.ts";
 
 const people: People = {
 	me: "me",
@@ -28,19 +28,12 @@ test("numbers", () => {
 		"1,200 days",
 	]);
 	expect([signed(2), signed(-2)]).toEqual(["+2", "−2"]);
-	expect([median([3, 1, 2]), median([4, 1, 2, 3])]).toEqual([2, 2.5]);
 });
 
 test("labels are spread without overlapping or passing the bottom", () => {
 	expect(spreadLabels([10, 12, 50], 17, 100)).toEqual([10, 27, 50]);
 	expect(spreadLabels([80, 90, 95], 10, 100)).toEqual([80, 90, 100]);
 	expect(spreadLabels([95, 96], 10, 100)).toEqual([90, 100]);
-	expect(
-		linePath([
-			[1, 2],
-			[3, 4.56],
-		])
-	).toBe("M1.0 2.0L3.0 4.6");
 });
 
 test("a pick starts as the primary server, and forgets who is no longer shared", () => {

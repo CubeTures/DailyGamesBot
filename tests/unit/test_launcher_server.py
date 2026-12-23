@@ -210,7 +210,11 @@ def test_withholds_the_page_for_a_reset_token(launcher: str) -> None:
 def test_serves_the_pages_files_to_anyone(launcher: str) -> None:
     chunk = "/_app/immutable/start.abc.js"
     for path, content_type, cache in (
-        (chunk, "text/javascript", "public, max-age=31536000, immutable"),
+        (
+            chunk,
+            "text/javascript; charset=utf-8",
+            "public, max-age=31536000, immutable",
+        ),
         ("/favicon.png", "image/png", "no-store"),
     ):
         with urllib.request.urlopen(launcher + path) as response:

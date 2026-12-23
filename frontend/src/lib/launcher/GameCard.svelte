@@ -1,4 +1,10 @@
 <script lang="ts">
+	import Eye from "@lucide/svelte/icons/eye";
+	import EyeOff from "@lucide/svelte/icons/eye-off";
+	import Flame from "@lucide/svelte/icons/flame";
+	import Ghost from "@lucide/svelte/icons/ghost";
+	import History from "@lucide/svelte/icons/rotate-ccw-clock";
+	import Users from "@lucide/svelte/icons/users";
 	import { gameLink } from "#lib/shared/api.ts";
 	import { boot, type Game } from "#lib/shared/boot.ts";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
@@ -106,41 +112,9 @@
 			onclick={() => launcher.cycleHidden(game.name)}
 		>
 			<!-- The CSS shows the level's. -->
-			<svg
-				class="eye"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-			>
-				<path
-					d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"
-				/><circle
-					cx="12"
-					cy="12"
-					r="3"
-				/>
-			</svg>
-			<svg
-				class="eye-off"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-			>
-				<path
-					d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.97 0 8.3 3.6 9.94 6.65a1 1 0 0 1 0 .7 13.2 13.2 0 0 1-1.67 2.68"
-				/><path
-					d="M6.61 6.61A13.53 13.53 0 0 0 2.06 11.65a1 1 0 0 0 0 .7C3.7 15.4 7.03 19 12 19a9.74 9.74 0 0 0 5.39-1.61"
-				/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24" /><path
-					d="m2 2 20 20"
-				/>
-			</svg>
-			<svg
-				class="ghost"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-			>
-				<path d="M9 10h.01" /><path d="M15 10h.01" /><path
-					d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"
-				/>
-			</svg>
+			<Eye class="eye" />
+			<EyeOff class="eye-off" />
+			<Ghost class="ghost" />
 		</button>
 		{#if boot.rolesEnabled && launcher.pings}
 			<Bell
@@ -160,20 +134,7 @@
 					class="pill coop"
 					title="Played together: share the game's link to solve it with friends"
 				>
-					<svg
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-					>
-						<path
-							d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
-						/><circle
-							cx="9"
-							cy="7"
-							r="4"
-						/><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path
-							d="M16 3.13a4 4 0 0 1 0 7.75"
-						/>
-					</svg>
+					<Users />
 					Co-op
 				</span>
 			{/if}
@@ -182,27 +143,13 @@
 					class="pill reset"
 					title="New puzzle at {reset} your time"
 				>
-					<svg
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-					>
-						<path
-							d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
-						/><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />
-					</svg>
+					<History />
 					<span class="at">{reset}</span>
 				</span>
 			{/if}
 			{#if streak}
 				<span class="pill streak">
-					<svg
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-					>
-						<path
-							d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
-						/>
-					</svg>
+					<Flame />
 					<span class="days">{streak.days}</span>
 				</span>
 			{/if}

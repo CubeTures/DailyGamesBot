@@ -29,7 +29,7 @@
 	const most = $derived(Math.max(1, ...all.flatMap((r) => r.games)));
 	const rows = $derived(stats.shorten("turnout", all, 12, (r) => r.player));
 
-	const isMonday = (day: number) => stats.utcDate(day).getUTCDay() === 1;
+	const isMonday = (day: number) => stats.dateOf(day).dayOfWeek === 1;
 
 	// Opens on the latest days.
 	function scrollToEnd(scroller: HTMLElement): void {

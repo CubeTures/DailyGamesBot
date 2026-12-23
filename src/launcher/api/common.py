@@ -1,31 +1,23 @@
-"""What every route is built from: replies, errors and who is asking."""
+"""What the routes share: who is asking, and whom they may see."""
 
-from typing import Any
+from typing import Annotated
+
+from fastapi import Depends, HTTPException
 
 from src.store import guilds, players
 
-Reply = tuple[int, Any]
 
-
-def error(status: int, message: str) -> Reply:
-    return status, {"error": message}
-
-
-class ApiError(Exception):
-    """Raised by a route to reply with an error."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.reply = error(status, message)
-
-
-def player_of(token: object) -> str:
+def player_of(token: str = "") -> str:
     """The Discord ID a token from a /play link stands for."""
-    discord_id = players.discord_id_for(token) if isinstance(token, str) else None
+    discord_id = players.discord_id_for(token)
     if discord_id is None:
         # Never issued, or an admin has reset it since.
-        raise ApiError(401, "link expired; run /play for a new one")
+        raise HTTPException(401, "link expired; run /play for a new one")
     return discord_id
+
+
+# The player whose token a GET has as its `token` parameter.
+Viewer = Annotated[str, Depends(player_of)]
 
 
 def known_players(discord_id: str) -> set[str]:

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PenLine from "@lucide/svelte/icons/pen-line";
 	import { boot } from "#lib/shared/boot.ts";
 	import GameCard from "./GameCard.svelte";
 	import { gameNamed, getLauncher } from "./launcher.svelte.ts";
@@ -35,14 +36,7 @@
 					: "Choose which games you see"}
 				onclick={() => (launcher.editing = !launcher.editing)}
 			>
-				<svg
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-				>
-					<path d="M12 20h9" /><path
-						d="M16.38 3.62a2.12 2.12 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"
-					/>
-				</svg>
+				<PenLine />
 			</button>
 		{/if}
 	</div>

@@ -3,62 +3,64 @@
 from datetime import date
 from typing import Any
 
+from fastapi import APIRouter
+
 from src import announce
 from src.games.registry import GAMES_BY_NAME
-from src.launcher.api.common import Reply, known_players, player_of
+from src.launcher.api.common import Viewer, known_players
 from src.store import guilds, results
 
+router = APIRouter()
 
-def get_me(params: dict[str, str]) -> Reply:
-    """GET /api/me?token=TOKEN: {"discord_id", "guilds": [{"id", "name"}],
-    "primary_guild"} of the token's player, with the servers they're
-    registered with."""
-    discord_id = player_of(params.get("token"))
-    return 200, {
-        "discord_id": discord_id,
-        "guilds": [{"id": g.id, "name": g.name} for g in guilds.of_player(discord_id)],
-        "primary_guild": guilds.primary(discord_id),
+
+@router.get("/me")
+def get_me(viewer: Viewer) -> dict[str, Any]:
+    """{"discord_id", "guilds": [{"id", "name"}], "primary_guild"} of the
+    token's player, with the servers they're registered with."""
+    return {
+        "discord_id": viewer,
+        "guilds": [{"id": g.id, "name": g.name} for g in guilds.of_player(viewer)],
+        "primary_guild": guilds.primary(viewer),
     }
 
 
-def get_results(params: dict[str, str]) -> Reply:
-    """GET /api/results?day=YYYY-MM-DD&token=TOKEN&guild=ID: that game day's
-    results of the players registered with server ID, if the viewer is too,
-    and the viewer's own. `guild=all` takes every server the viewer is
+@router.get("/results")
+def get_results(
+    viewer: Viewer, day: str = "", guild: str | None = None
+) -> list[dict[str, Any]]:
+    """That game day's (YYYY-MM-DD) results of the players registered with the
+    server `guild`, if the viewer is too, and the viewer's own. `guild=all` takes every server the viewer is
     registered with, and marks the results of their primary server's players
     with "in_primary": true."""
-    discord_id = player_of(params.get("token"))
     # The page sends the viewer's local date; fall back to the server's.
-    day = _parse_day(params.get("day")) or date.today()
-    guild_id = params.get("guild") or None
     shown = _results_json(
-        results.on_day(day, discord_id, guild_id), known_players(discord_id)
+        results.on_day(_parse_day(day) or date.today(), viewer, guild or None),
+        known_players(viewer),
     )
-    if guild_id == results.ALL_GUILDS:
-        primary = guilds.primary(discord_id)
+    if guild == results.ALL_GUILDS:
+        primary = guilds.primary(viewer)
         in_primary: set[str] = guilds.members(primary) if primary else set()
         for row in shown:
             row["in_primary"] = row["discord_id"] in in_primary
-    return 200, shown
+    return shown
 
 
-def get_streaks(params: dict[str, str]) -> Reply:
-    """GET /api/streaks?token=TOKEN: {"streaks": {game: {"days", "last_day"}}},
-    each game's latest run of game days in a row the player has a result for.
+@router.get("/streaks")
+def get_streaks(viewer: Viewer) -> dict[str, Any]:
+    """{"streaks": {game: {"days", "last_day"}}}, each game's latest run of game days in a row the player has a result for.
     The page decides whether it's still going from the game's current day."""
-    discord_id = player_of(params.get("token"))
-    return 200, {
+    return {
         "streaks": {
             game: {"days": s.days, "last_day": s.last_day.isoformat()}
-            for game, s in results.streaks(discord_id).items()
+            for game, s in results.streaks(viewer).items()
         }
     }
 
 
-def _parse_day(raw: str | None) -> date | None:
+def _parse_day(raw: str) -> date | None:
     """A YYYY-MM-DD date, or None if it's missing or invalid."""
     try:
-        return date.fromisoformat(raw or "")
+        return date.fromisoformat(raw)
     except ValueError:
         return None
 

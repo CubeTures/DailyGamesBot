@@ -27,17 +27,6 @@ export function ordinal(n: number): string {
 	return n + ((!teens && ["", "st", "nd", "rd"][n % 10]) || "th");
 }
 
-export function mean(values: number[]): number {
-	return values.reduce((a, b) => a + b, 0) / values.length;
-}
-export function median(values: number[]): number {
-	const sorted = values.toSorted((a, b) => a - b);
-	const middle = sorted.length >> 1;
-	return sorted.length % 2
-		? sorted[middle]!
-		: (sorted[middle - 1]! + sorted[middle]!) / 2;
-}
-
 export function isWin(result: Result): boolean {
 	return !result.lost && result.score !== null;
 }

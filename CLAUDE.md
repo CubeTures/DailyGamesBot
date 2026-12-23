@@ -88,8 +88,9 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/proxy/hooks/<game>.py`: optional per-game `request(flow)` /
   `response(flow)` hooks (see `hooks/__init__.py`); `route_foreign_hosts()`
   builds them for games that fetch from other hosts
-- `src/launcher/`: the HTTP server (`server.py`) with its JSON API (`api/`: a
-  function per route, listed in `api/__init__.py`), what it fills into the
+- `src/launcher/`: the HTTP server (`server.py`; FastAPI, run by uvicorn in a
+  thread) with its JSON API (`api/`: a router per module, a function per
+  route, joined in `api/__init__.py`), what it fills into the
   built pages (`pages.py`), and the page for visitors without a working token
   (`templates/locked.html.j2`)
 - `frontend/`: the launcher (`/`) and stats pages (`/stats`), in Svelte 5 and
@@ -101,7 +102,10 @@ needs full type annotations. Its config is `[tool.pyright]` in
   `src/lib/shared/` is what both use, and `src/lib/styles/` the CSS:
   `components.css` for both (colors, buttons, pills, panels, ranked rows,
   icons), then one file per page. Look in the shared ones before writing a new
-  component, and put anything both pages use there
+  component, and put anything both pages use there. Libraries: icons are
+  Lucide's (`@lucide/svelte/icons/<name>`), date maths is `Temporal`
+  (`temporal-polyfill`), chart maths d3's (the SVG is ours), and the icons'
+  colors come from `colorthief`
 - `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), `/announcement`
@@ -325,10 +329,12 @@ needs full type annotations. Its config is `[tool.pyright]` in
 
 ## Gotchas
 
-- The server keeps the built pages in memory: after `npm run build`, restart
-  it. `npm run dev` needs none of that, but asks the running server
+- The server keeps the built pages in memory but reads the files they load from
+  disk: `npm run build` breaks a running one's pages until it's restarted. `npm run dev` needs none of that, but asks the running server
   (`src.proxy`) for the games, the token and the API; open the /play link with
   Vite's port in place of the proxy's.
+- The site tests fake `Date`, not `Temporal.Now`: take the current time from
+  `Date.now()`.
 - The stylesheets are global, not scoped to components, and `{@html}` is only
   for `discordHtml()`'s output (`Announcement.svelte`).
 - Each game's subdomain maps to one origin. If a game's JS fetches an absolute URL on

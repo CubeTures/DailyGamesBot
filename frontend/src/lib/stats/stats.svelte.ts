@@ -2,6 +2,7 @@
 // what depends on that. The server does the maths (src/stats/).
 import { createContext, tick } from "svelte";
 import { innerWidth } from "svelte/reactivity/window";
+import { Temporal } from "temporal-polyfill";
 import { ApiError, getJson } from "#lib/shared/api.ts";
 import { boot, type Game } from "#lib/shared/boot.ts";
 import { playerName, serverName } from "#lib/shared/format.ts";
@@ -24,8 +25,6 @@ import type {
 	Scale,
 } from "./replies.ts";
 import { count, duration, isWin, plural, signed } from "./text.ts";
-
-const DAY_MS = 864e5;
 
 export type PageName = Reply["page"];
 export interface Route {
@@ -425,26 +424,23 @@ export class Stats {
 
 	// ---------- Writing days ----------
 
-	utcDate(day: number): Date {
-		return new Date(Date.parse(this.shown!.reply.first) + day * DAY_MS);
+	dateOf(day: number): Temporal.PlainDate {
+		return Temporal.PlainDate.from(this.shown!.reply.first).add({
+			days: day,
+		});
 	}
 	/** The other way round. */
-	dayOf(date: Date): number {
-		return Math.round(
-			(date.getTime() - Date.parse(this.shown!.reply.first)) / DAY_MS
-		);
+	dayOf(date: Temporal.PlainDate): number {
+		return this.dateOf(0).until(date).days;
 	}
 	formatDay(day: number): string {
 		const { today } = this.shown!.reply;
 		if (day === today) return "Today";
-		const date = this.utcDate(day);
-		const thisYear =
-			date.getUTCFullYear() === this.utcDate(today).getUTCFullYear();
-		return date.toLocaleDateString("en-US", {
+		const date = this.dateOf(day);
+		return date.toLocaleString("en-US", {
 			month: "short",
 			day: "numeric",
-			year: thisYear ? undefined : "numeric",
-			timeZone: "UTC",
+			year: date.year === this.dateOf(today).year ? undefined : "numeric",
 		});
 	}
 	formatDays(from: number, to: number): string {

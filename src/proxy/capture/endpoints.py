@@ -15,10 +15,17 @@ import re
 import time
 from dataclasses import replace
 from datetime import UTC, date, datetime
-from typing import Any, cast
+from typing import Annotated, Any, cast
 from urllib.parse import parse_qs, urlsplit
 
 from mitmproxy import http
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationError,
+    ValidatorFunctionWrapHandler,
+    WrapValidator,
+)
 
 from src.games.models import Game
 from src.proxy.capture import (
@@ -45,6 +52,27 @@ _TOKEN_RECHECK_SECS = 60
 _working_tokens: dict[str, float] = {}
 
 log = logging.getLogger(__name__)
+
+
+def _valid_or_none(value: object, validate: ValidatorFunctionWrapHandler) -> object:
+    try:
+        return validate(value)
+    except ValidationError:
+        return None
+
+
+# Not worth losing a result over.
+_Lenient = WrapValidator(_valid_or_none)
+
+
+class _Report(BaseModel):
+    """What the capture script posts (see runtime.js)."""
+
+    puzzle_id: str = Field(min_length=1)
+    fields: dict[str, Any]
+    trigger: Annotated[str | None, _Lenient] = None
+    url: Annotated[str | None, _Lenient] = None
+    game_day: Annotated[date | None, _Lenient] = None
 
 
 def is_capture_path(path: str) -> bool:
@@ -182,19 +210,19 @@ def _save_start(request: http.Request, game: Game) -> http.Response:
     report = _parse_report(request, game)
     if isinstance(report, str):
         return _error(400, report)
-    discord_id, puzzle_id, fields, payload = report
-    if (player_id := fields.get("player_id")) is not None:
+    discord_id, played = report
+    puzzle_id = played.puzzle_id
+    if (player_id := played.fields.get("player_id")) is not None:
         starts.record_player(game.name, puzzle_id, str(player_id), discord_id)
     if results.of_puzzle(game.name, puzzle_id):
         status = "finished"
     else:
-        url = payload.get("url")
         start = starts.NewStart(
             game=game.name,
             discord_id=discord_id,
             puzzle_id=puzzle_id,
-            data=fields,
-            url=url if isinstance(url, str) else None,
+            data=played.fields,
+            url=played.url,
         )
         status = "saved" if starts.save(start) else "duplicate"
     log.info("%s %s started by %s: %s", game.name, puzzle_id, discord_id, status)
@@ -206,24 +234,23 @@ def _parse_result(request: http.Request, game: Game) -> results.NewResult | str:
     report = _parse_report(request, game)
     if isinstance(report, str):
         return report
-    discord_id, puzzle_id, fields, payload = report
-    url = payload.get("url")
+    discord_id, played = report
     return results.NewResult(
         game=game.name,
         discord_id=discord_id,
-        puzzle_id=puzzle_id,
-        game_day=_game_day(payload.get("game_day"), game),
-        data=fields,
-        trigger=str(payload.get("trigger", "")),
-        url=url if isinstance(url, str) else None,
+        puzzle_id=played.puzzle_id,
+        # Or else today's by the game's reset (in the server's timezone for
+        # "local" games).
+        game_day=played.game_day or game.reset.day_at(datetime.now(UTC)),
+        data=played.fields,
+        trigger=played.trigger or "",
+        url=played.url,
     )
 
 
-def _parse_report(
-    request: http.Request, game: Game
-) -> tuple[str, str, dict[str, Any], dict[str, Any]] | str:
-    """The player, puzzle_id, fields and whole payload a POST from the
-    capture script reports, or why it can't be saved."""
+def _parse_report(request: http.Request, game: Game) -> tuple[str, _Report] | str:
+    """The player and what the capture script reports of them, or why it can't
+    be saved."""
     token = request.cookies.get(TOKEN_COOKIE)
     if not token:
         log.warning("%s: result with no %s cookie", game.name, TOKEN_COOKIE)
@@ -233,28 +260,15 @@ def _parse_report(
         log.warning("%s: result with an unknown or reset token", game.name)
         return "link expired; open your latest /play link"
     try:
-        body: Any = json.loads(request.get_text() or "")
+        # Not model_validate_json(), which refuses half an emoji, as in a text
+        # a game has cut short.
+        return discord_id, _Report.model_validate(json.loads(request.get_text() or ""))
     except json.JSONDecodeError:
         return "body must be JSON"
-    if not isinstance(body, dict):
-        return "body must be a JSON object"
-    payload = cast(dict[str, Any], body)
-    fields = payload.get("fields")
-    puzzle_id = payload.get("puzzle_id")
-    if not isinstance(fields, dict) or not isinstance(puzzle_id, str) or not puzzle_id:
+    except ValidationError as e:
+        if e.errors()[0]["type"] == "model_type":
+            return "body must be a JSON object"
         return "need puzzle_id and fields"
-    return discord_id, puzzle_id, cast(dict[str, Any], fields), payload
-
-
-def _game_day(raw: object, game: Game) -> date:
-    """The game day the page reported, or else today's by the game's reset
-    (in the server's timezone for "local" games)."""
-    if isinstance(raw, str):
-        try:
-            return date.fromisoformat(raw)
-        except ValueError:
-            pass
-    return game.reset.day_at(datetime.now(UTC))
 
 
 def _json_response(status: int, body: dict[str, Any]) -> http.Response:

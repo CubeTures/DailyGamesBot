@@ -1,13 +1,10 @@
 // Maths for the line charts, which are drawn at the width they have.
+import { line } from "d3-shape";
 
 export type Point = [x: number, y: number];
 
-export function linePath(points: Point[]): string {
-	return (
-		"M" +
-		points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")
-	);
-}
+/** The path through some points. */
+export const linePath = line<Point>().digits(1);
 
 let pen: CanvasRenderingContext2D | null = null;
 
@@ -38,16 +35,4 @@ export function spreadLabels(
 		spread.push(Math.max(y, (spread.at(-1) ?? -Infinity) + gap));
 	const last = ys.length - 1;
 	return spread.map((y, i) => Math.min(y, bottom - (last - i) * gap));
-}
-
-/** An attachment telling `set` how wide an element is. */
-export function widthOf(
-	set: (width: number) => void
-): (element: Element) => () => void {
-	return (element) => {
-		set(element.clientWidth);
-		const observer = new ResizeObserver(() => set(element.clientWidth));
-		observer.observe(element);
-		return () => observer.disconnect();
-	};
 }

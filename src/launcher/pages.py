@@ -3,7 +3,6 @@ frontend/build/, filled in with the games, and the page shown instead of them
 to visitors without a working /play link."""
 
 import base64
-import mimetypes
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,38 +27,23 @@ _PAGES = ("index.html", "stats.html")
 
 
 @dataclass(frozen=True)
-class Asset:
-    content_type: str
-    body: bytes
-
-
-@dataclass(frozen=True)
 class Site:
     launcher: str
     stats: str
-    # The pages' scripts, styles and favicon, by the path they're served at.
-    assets: dict[str, Asset]
+    # Where the pages' scripts, styles and favicon are.
+    build: Path
 
 
 def load_site() -> Site:
-    """The built pages, kept in memory: a build while the server runs is
-    picked up when it restarts."""
+    """The built pages, kept in memory: after a build the server has to be
+    restarted, as the files they load are replaced."""
     build = FRONTEND_BUILD_DIR
     if not all((build / page).is_file() for page in _PAGES):
         raise SystemExit(
             f"There are no pages in {build}: run `npm ci && npm run build` in frontend/"
         )
     launcher, stats = (_fill((build / page).read_text()) for page in _PAGES)
-    assets = {
-        "/" + path.relative_to(build).as_posix(): Asset(
-            mimetypes.guess_type(path.name)[0] or "application/octet-stream",
-            path.read_bytes(),
-        )
-        for path in build.rglob("*")
-        # The pages themselves need a token.
-        if path.is_file() and path.suffix != ".html"
-    }
-    return Site(launcher, stats, assets)
+    return Site(launcher, stats, build)
 
 
 def _fill(page: str) -> str:

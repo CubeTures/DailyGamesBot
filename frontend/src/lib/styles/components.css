@@ -254,11 +254,7 @@ input.control {
 .pill svg {
 	width: 12px;
 	height: 12px;
-	fill: none;
-	stroke: currentColor;
 	stroke-width: 2.75;
-	stroke-linecap: round;
-	stroke-linejoin: round;
 }
 
 /* A label with its checkbox. */
