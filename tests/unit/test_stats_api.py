@@ -137,7 +137,7 @@ def test_serves_the_stats_page_only_with_a_token(launcher: str) -> None:
         page = response.read().decode()
         assert response.headers["Set-Cookie"].startswith(f"dgb_token={token};")
     assert f'<meta name="dgb-token" content="{token}">' in page
-    assert "/api/stats/people" in page
+    assert "<title>stats</title>" in page
     try:
         urllib.request.urlopen(f"{launcher}/stats")
     except urllib.error.HTTPError as e:

@@ -69,8 +69,8 @@ class Measure:
     # ---- Order ----
 
     def level(self, r: Result) -> _Level:
-        """Sorts results as the launcher's scoreboard does (compareResults()
-        in app.js): losses last, then no score, then by score, losses too.
+        """Sorts results as the launcher's scoreboard does (rank() in
+        frontend/src/lib/launcher/results.ts): losses last, then no score, then by score, losses too.
         The same level is a tie: time doesn't decide it."""
         score = r.score or 0.0
         if self.rule(r.game).higher_score_wins:

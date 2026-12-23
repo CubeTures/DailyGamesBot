@@ -1,3 +1,15 @@
+# The launcher and stats pages, as files.
+FROM node:24-slim AS frontend
+
+WORKDIR /app/frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend ./
+COPY src/games/game_day.js /app/src/games/
+RUN npm run check && npm test && npm run build
+
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
 WORKDIR /app
@@ -14,7 +26,10 @@ RUN uv run --no-sync playwright install --with-deps chrome \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . .
-RUN uv sync --locked
+COPY --from=frontend /app/frontend/build frontend/build
+# The site tests want a build newer than its code, but a cached one keeps the
+# time it was made.
+RUN uv sync --locked && touch frontend/build/index.html
 
 EXPOSE 8080
 

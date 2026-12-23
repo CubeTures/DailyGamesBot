@@ -14,17 +14,22 @@ The offline unit tests (`tests/unit/`) cover the pieces with no browser: the
 store, the proxy's rewrites, the capture endpoints, announcements (including
 that the launcher can render every emoji shortcode they use), the launcher's
 API and the stats pages' numbers. With Node installed they also check that
-every game's capture script and both pages' scripts parse. Each test gets its
+every game's capture script parses. Each test gets its
 own scratch database (`scratch_db`); outside one, using a database fails
 rather than reach `data/results.db`.
 
 The site tests (`tests/site/`) use the launcher and stats pages as a player
-would; see below.
+would; see below. They need the pages built (`npm run build` in `frontend/`)
+and fail if the code is newer than the build.
+
+The pages' own logic with no browser (ranking, days, markdown, who is picked)
+has unit tests beside it in `frontend/src/`, run by `npm test` in `frontend/`.
+The Docker images run them as they build.
 
 The live tests (`tests/e2e/`) play each game on its real site, through the
-proxy, and check the result the capture script saved. They're how a
-regression in recording results shows up: a site changing its storage, a
-trigger that no longer fires, a field that comes out wrong.
+proxy, and check the result the capture script saved. They need the pages built
+too. They're how a regression in recording results shows up: a site changing
+its storage, a trigger that no longer fires, a field that comes out wrong.
 
 They need ports 8080 and 8090 free (stop a running `src.proxy` first) and use
 the system Chrome. The session starts its own proxy on a temporary database,

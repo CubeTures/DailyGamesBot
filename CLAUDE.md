@@ -9,6 +9,7 @@ deploying behind Cloudflare Tunnel; the technical details live here.
 
 ```sh
 uv sync                          # install deps (incl. dev tools)
+(cd frontend && npm ci && npm run build)  # the pages; needed to run anything below
 uv run python3 -m src            # proxy + launcher + Discord bot
 uv run python3 -m src.proxy      # proxy + launcher only (no token needed)
 uv run python3 -m src.discord_bot      # Discord bot only
@@ -16,6 +17,9 @@ uv run python3 -m src.games            # validate games/ and regenerate games/sc
 uv run python3 -m src.store reset-token ID  # invalidate a leaked /play link
 uv run alembic revision --autogenerate -m "..."  # migration for a changed model
 docker compose up --build        # everything, in Docker
+npm run dev                      # in frontend/, beside src.proxy: the pages with hot reload
+npm run check                    # in frontend/: types and Svelte's checks
+npm test                         # in frontend/: unit tests of the pages' logic
 uv run pytest                    # offline unit and site tests + every game has a driver
 uv run pytest tests/site         # the launcher and stats pages, in Chrome
 uv run pytest -m live            # play every game live and check its capture
@@ -46,8 +50,9 @@ commit the result. If a game's capture (`vars.js`, `fields.js`, triggers)
 or the capture runtime changed, run that game's live tests
 (`uv run pytest -m live -k <game>`); see `tests/README.md`.
 
-If the launcher or stats pages (`src/launcher/`) changed, run
-`uv run pytest tests/site`, with screenshots recorded on the commit before the
+If the launcher or stats pages (`frontend/`) or their server (`src/launcher/`)
+changed, run `npm run check`, `npm test` and `npm run build` in `frontend/`,
+then `uv run pytest tests/site`, with screenshots recorded on the commit before the
 change (`--update-screenshots`) so it also compares how they look.
 
 Pyright runs in strict mode against `src/` and `tests/`, so every function
@@ -62,7 +67,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/games/`: game config models (`models.py`), loading and validation
   (`loader.py`), the loaded games (`registry.py`), schema generation
   (`schema.py`), and `game_day.js`, the JS `gameDay()` shared by the
-  capture script and the launcher (its Python twin is `Reset.day_at`)
+  capture script (which strips its `export`s) and the pages (its Python twin
+  is `Reset.day_at`)
 - `src/store/`: the database (`data/results.db`, override with
   `DGB_DB_PATH`), through SQLAlchemy. One module per subject: `results.py`, `players.py`,
   `subscriptions.py`, `hidden_games.py`, `starts.py` (co-op games
@@ -80,15 +86,20 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/proxy/hooks/<game>.py`: optional per-game `request(flow)` /
   `response(flow)` hooks (see `hooks/__init__.py`); `route_foreign_hosts()`
   builds them for games that fetch from other hosts
-- `src/launcher/`: page generation (`build.py`) and the HTTP server
-  (`server.py`) with its JSON API (`api/`: a function per route, listed in
-  `api/__init__.py`)
-- `src/launcher/templates/`: the launcher (`index.html.j2`, `app.js`,
-  `style.css`) and the stats pages (`stats.html.j2`, `stats/`). Both build on
-  `components.css` (colors, buttons, pills, panels, ranked rows, icons),
-  `page.js` (token, API calls, `localStorage`), `format.js` and
-  `icon-color.js`. Look there before writing a new component, and put
-  anything both pages use there
+- `src/launcher/`: the HTTP server (`server.py`) with its JSON API (`api/`: a
+  function per route, listed in `api/__init__.py`), what it fills into the
+  built pages (`pages.py`), and the page for visitors without a working token
+  (`templates/locked.html.j2`)
+- `frontend/`: the launcher (`/`) and stats pages (`/stats`), in Svelte 5 and
+  SvelteKit 3 with TypeScript, built to files in `frontend/build/`.
+  `src/routes/` only puts each page together. `src/lib/launcher/` and
+  `src/lib/stats/` have a class each for the page's state
+  (`launcher.svelte.ts`, `stats.svelte.ts`; components get it from context)
+  and its components; plain logic is in `.ts` files with tests beside them.
+  `src/lib/shared/` is what both use, and `src/lib/styles/` the CSS:
+  `components.css` for both (colors, buttons, pills, panels, ranked rows,
+  icons), then one file per page. Look in the shared ones before writing a new
+  component, and put anything both pages use there
 - `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), `/announcement`
@@ -131,8 +142,15 @@ needs full type annotations. Its config is `[tool.pyright]` in
   no `time_secs`, `runtime.js` fills it in as the time since the game's
   first page load that game day (a day starts at the config's `[reset]`; see
   `src/games/game_day.js`), kept in the game's localStorage under `__dgb_timer`.
-- **Launcher.** `launcher/index.html` is rendered from
-  `src/launcher/templates/` and the game configs on every proxy start. It shows a card per game and a
+- **Pages.** `npm run build` makes a file per page that is empty but for its
+  scripts (`ssr = false`): which games there are is only known when the server
+  starts. `pages.py` then puts the game configs into each at
+  `<!--DGB_BOOT-->`, as JSON that `frontend/src/lib/shared/boot.ts` reads, and
+  the server adds the viewer's token as it sends one. Scripts and styles are
+  sent to anyone, those with a hash in their name to be cached for good. Links
+  between the two pages load the page anew (`data-sveltekit-reload`), so the
+  token is checked and only that page's stylesheet applies.
+- **Launcher.** It shows a card per game and a
   scoreboard (score, ties broken by `time_secs`) read from `GET /api/results?day=YYYY-MM-DD&token=...&guild=ID` on the
   launcher's server. It shows the viewer's own results plus those of the
   players registered with the server picked in its dropdown (from
@@ -151,11 +169,11 @@ needs full type annotations. Its config is `[tool.pyright]` in
   day the page loaded in, by the game's `[reset]`, as `game_day`. So a game
   resetting at Eastern midnight, played at 10pm Pacific, shows on the
   viewer's tomorrow. A card's "Done" state is for its game's current game
-  day (`currentGameDay()` in `app.js`, using the shared `gameDay()`). Cards of
+  day (`gameDays` in `launcher.svelte.ts`, using the shared `gameDay()`). Cards of
   games whose reset isn't `local` show, in a pill in their footer, when
   it next comes round on the viewer's clock (e.g. "5 PM"), unless that's
   the same wall-clock time as the reset itself. Each card is tinted with
-  its icon's dominant color (`icon-color.js`). A flame pill in each card's
+  its icon's dominant color (`icon-color.ts`). A flame pill in each card's
   footer shows the viewer's streak in that game (two or more game days in a
   row with a result, from `GET /api/streaks`; `results.streaks()`): fire-colored once
   today's is played, styled like the reset pill while it ended yesterday and
@@ -263,8 +281,7 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - **Modes.** A game with several modes scored differently has one game
   per mode (see `games/README.md`): the extra ones name the main one with
   `mode_of`, and each has a `mode` name (`check_modes()` in `loader.py`).
-  The launcher stacks a game's modes into one card (`.stack` in the
-  template, `mode-stack.js`), the mode on top in front and the next one
+  The launcher stacks a game's modes into one card (`ModeStack.svelte`), the mode on top in front and the next one
   peeking out behind; only two ever show, and switching makes the card
   behind the mode picked before shuffling the front one behind it. The
   pill under the title names the mode showing (even when it's the only
@@ -306,10 +323,12 @@ needs full type annotations. Its config is `[tool.pyright]` in
 
 ## Gotchas
 
-- `launcher/index.html` and `launcher/stats.html` are generated from
-  `src/launcher/templates/` on every proxy start, with the CSS and JS (including `src/games/game_day.js`)
-  inlined. Edit the templates, not
-  the output. It is gitignored, so don't commit it.
+- The server keeps the built pages in memory: after `npm run build`, restart
+  it. `npm run dev` needs none of that, but asks the running server
+  (`src.proxy`) for the games, the token and the API; open the /play link with
+  Vite's port in place of the proxy's.
+- The stylesheets are global, not scoped to components, and `{@html}` is only
+  for `discordHtml()`'s output (`Announcement.svelte`).
 - Each game's subdomain maps to one origin. If a game's JS fetches an absolute URL on
   a different host (separate API/CDN subdomain), that request bypasses the
   proxy and may fail on CORS; fix it with a hook calling

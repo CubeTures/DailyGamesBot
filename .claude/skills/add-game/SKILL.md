@@ -31,7 +31,7 @@ game" in `games/README.md`):
 | `games/<name>/announcement.j2` | the Discord / launcher message |
 | `games/<name>/started.j2` | co-op games only: the message when one is started |
 | `tests/e2e/games/<name>.py` | the live-test driver (step 10) |
-| `src/launcher/templates/discord-markdown.js` | only for an emoji shortcode it doesn't have |
+| `frontend/src/lib/shared/shortcodes.json` | only for an emoji shortcode it doesn't have |
 | `src/proxy/hooks/<name>.py` | only if the game's traffic needs changing |
 
 Paths below are relative to the repo root. `$SCRATCH` is your scratchpad dir.
@@ -260,7 +260,7 @@ Write the game's announcement following the house style in "Announcement" in
 - Compare with existing templates before writing a new one so it reads like them: `wordle` (loss on the score line, a mode qualifier), `bracketcity` (every part), `chess` (`Perfect`), `minutecryptic` (`At par`, give-up), `gauntle` (time as the score).
 - Every outcome reads correctly: win, loss or give-up, and missing optional fields (`{% if x is not none %}`).
 - Never spell out the answer. The player's own answers (see above) go in one `||spoiler||` block at the end, a line each, escaped with `| md` (see `games/krillion/announcement.j2`).
-- Emoji as Discord shortcodes (`:green_square:`), only ones in the `SHORTCODES` map in `src/launcher/templates/discord-markdown.js`. If you need another, add it to that map (the shortcode and its emoji) so the launcher renders it too; `uv run pytest` fails on a template using one that isn't there.
+- Emoji as Discord shortcodes (`:green_square:`), only ones in `frontend/src/lib/shared/shortcodes.json`. If you need another, add it there (the shortcode and its emoji) so the launcher renders it too; `uv run pytest` fails on a template using one that isn't there.
 - Only the markdown the launcher renders: `**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, `||spoiler||`.
 
 Preview it for every outcome with the field values from the runs. `data/real.db` holds real results from real players (`sqlite3 data/real.db "select data from results where game='<name>'"`), useful for checking the template reads well on real data:

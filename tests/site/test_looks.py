@@ -67,6 +67,7 @@ VIEWS: dict[str, tuple[str, Callable[[Page], None]]] = {
     "launcher-announcement": ("/", _announcement),
     "launcher-everyone": ("/", _everyone),
     "launcher-invite": ("/", _invite),
+    "locked": ("/", _as_is),
     "stats-group": ("/stats", _as_is),
     "stats-picker": ("/stats", _open_picker),
     "stats-player": (f"/stats#player-{ME}", _as_is),
@@ -81,7 +82,9 @@ def _shoot(site: Site, view: str, size: str, theme: Theme) -> Page:
     seed.play(ME, "tightrope", 5)
     subscriptions.save(subscriptions.Subscription(ME, "wordle", True))
     path, prepare = VIEWS[view]
-    page = site.visit(path=path, size=SIZES[size], theme=theme)
+    # Without a /play link there's only the page saying to get one.
+    player = None if view == "locked" else ME
+    page = site.visit(player, path, size=SIZES[size], theme=theme)
     prepare(page)
     site.settle(page)
     page.mouse.move(0, 0)

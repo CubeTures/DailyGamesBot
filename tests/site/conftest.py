@@ -20,6 +20,7 @@ import pytest
 from playwright.sync_api import Browser, BrowserContext, Page, Request, Route
 
 from src.launcher.api import stats
+from src.settings import FRONTEND_BUILD_DIR, REPO_ROOT
 from src.store import players
 from tests.browser import FAILED, chrome
 from tests.site import seed
@@ -35,6 +36,29 @@ PHONE = (390, 844)
 def browser(pytestconfig: pytest.Config) -> Generator[Browser]:
     with chrome(headed=bool(pytestconfig.getoption("headed"))) as browser:
         yield browser
+
+
+@pytest.fixture(scope="session")
+def _real_build() -> Path:
+    """The pages as built, if that was since their code last changed."""
+    frontend = FRONTEND_BUILD_DIR.parent
+    page = FRONTEND_BUILD_DIR / "index.html"
+    built = page.stat().st_mtime if page.exists() else 0
+    code = [p for d in ("src", "static") for p in (frontend / d).rglob("*")]
+    code += [REPO_ROOT / "src/games/game_day.js", *frontend.glob("*.[jt]s*")]
+    stale = [p for p in code if p.is_file() and p.stat().st_mtime > built]
+    if stale:
+        pytest.fail(
+            f"{stale[0].relative_to(REPO_ROOT)} is newer than the built pages:"
+            " run `npm run build` in frontend/",
+            pytrace=False,
+        )
+    return FRONTEND_BUILD_DIR
+
+
+@pytest.fixture
+def frontend_build(_real_build: Path) -> Path:
+    return _real_build
 
 
 class Site:

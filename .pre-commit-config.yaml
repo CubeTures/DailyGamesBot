@@ -23,3 +23,11 @@ repos:
         language: system
         files: ^(games/|src/games/)
         pass_filenames: false
+
+      # Types and Svelte's own checks; needs `npm ci` in frontend/.
+      - id: svelte-check
+        name: svelte-check
+        entry: npm --prefix frontend run check
+        language: system
+        files: ^(frontend/|src/games/game_day\.js$)
+        pass_filenames: false

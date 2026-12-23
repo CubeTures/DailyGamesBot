@@ -1,4 +1,5 @@
-"""A game's group records, worded by the page (RECORDS in parts.js)."""
+"""A game's group records, worded by the page (RECORD_TITLES and
+recordValue() in frontend/src/lib/stats/stats.svelte.ts)."""
 
 from typing import Any
 

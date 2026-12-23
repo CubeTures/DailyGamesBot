@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from src.launcher import build, server
+from src.launcher import pages, server
 from src.store.db import engine_for
 from src.store.migrate import upgrade
 from tests.browser import FAILED
@@ -69,11 +69,26 @@ def scratch_db(
 
 
 @pytest.fixture
+def frontend_build(tmp_path: Path) -> Path:
+    """A stand-in for the built pages, so tests of the server need no Node."""
+    build = tmp_path / "build"
+    chunk = build / "_app" / "immutable" / "start.abc.js"
+    chunk.parent.mkdir(parents=True)
+    chunk.write_text("start()")
+    (build / "favicon.png").write_bytes(b"png")
+    for page in ("index", "stats"):
+        (build / f"{page}.html").write_text(
+            f"<title>{page}</title>{pages.BOOT_PLACEHOLDER}"
+        )
+    return build
+
+
+@pytest.fixture
 def launcher(
-    scratch_db: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    scratch_db: Path, frontend_build: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Generator[str]:
-    """The launcher on a free port, writing its pages to `tmp_path`."""
-    monkeypatch.setattr(build, "LAUNCHER_DIR", tmp_path)
+    """The launcher on a free port, serving the pages in `frontend_build`."""
+    monkeypatch.setattr(pages, "FRONTEND_BUILD_DIR", frontend_build)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

@@ -1,0 +1,453 @@
+/* The launcher, on top of components.css. */
+.page-head { margin-bottom: 36px; }
+section + section { margin-top: 48px; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.section-head .note { flex: 1; }
+
+.day-nav { display: flex; align-items: center; gap: 6px; }
+#day-today { animation: fade-in 0.2s ease both; }
+#scores-title.swap { animation: fade-in 0.25s ease both; }
+@media (max-width: 600px) {
+  .section-head.scores-head { flex-wrap: wrap; }
+  .scores-head .day-nav { width: 100%; }
+  .scores-head .day-nav :is(input, select) { flex: 1; min-width: 0; }
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  color: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.card:hover {
+  border-color: color-mix(in oklab, var(--tint, var(--border-strong)) 18%, var(--border-strong));
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.card:has(.card-link:active) { transform: translateY(0) scale(0.985); box-shadow: var(--shadow); transition-duration: 0.08s; }
+.card .icon { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.card:hover .icon { transform: rotate(-4deg) scale(1.06); }
+.card.just-done { animation: card-done 0.9s ease; }
+.card.just-done .stamp-body { animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.card.just-done .stamp-body::before { animation: fade-in 0.3s 0.1s ease both; }
+.card:has(.card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The title link covers the whole card, under the ping button. */
+.card-link { color: inherit; text-decoration: none; outline: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.card-top { display: flex; align-items: center; gap: 14px; }
+.title-block { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.card h3 { margin: 0; font-size: 1.1rem; }
+
+.ping, .icon-btn {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  animation: fade-in 0.25s ease both;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+:is(.ping, .icon-btn)[hidden] { display: none; }
+:is(.ping, .icon-btn) svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.ping, .icon-btn):hover { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+:is(.ping, .icon-btn):active { transform: scale(0.9); }
+:is(.ping, .icon-btn)[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.ping[aria-pressed="true"] svg { fill: currentColor; }
+.ping.rung svg { animation: ring 0.5s ease; transform-origin: 50% 10%; }
+
+/* Edit mode (#edit-games): every card shows, with an eye that cycles what
+   the viewer hides of the game (data-hide). Hidden cards are left out
+   otherwise; ScoreBoards.svelte leaves out boards hidden with "all". */
+.games-head { align-items: bottom; }
+.games-head .note { animation: fade-in 0.2s ease both; }
+.games-head .note[hidden] { display: none; }
+#edit-games { margin-left: auto; }
+.card:not([data-hide="shown"]) { display: none; }
+.card .visibility, .card .hide-level { display: none; }
+.games.editing .card { cursor: pointer; }
+.games.editing .card:not([data-hide="shown"]) { display: flex; border-style: dashed; box-shadow: none; }
+.games.editing .card[data-hide="card"] { opacity: 0.6; }
+.games.editing .card[data-hide="all"] { opacity: 0.4; }
+.games.editing .card:not([data-hide="shown"]):hover { opacity: 0.8; }
+.games.editing .card-link { pointer-events: none; }
+.games.editing :is(.ping, .play) { display: none; }
+.games.editing .visibility { display: grid; }
+.games.editing .hide-level { display: inline; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.games.editing .card[data-hide="shown"] .visibility { background: var(--accent-soft); color: var(--accent); }
+/* One icon per level: an eye, a crossed-out eye, a ghost. */
+.visibility svg { display: none; }
+.card[data-hide="shown"] .visibility .eye,
+.card[data-hide="card"] .visibility .eye-off,
+.card[data-hide="all"] .visibility .ghost { display: block; }
+.card .desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--tint-border);
+}
+.tags { display: flex; align-items: center; gap: 6px; }
+/* .pill.reset shows when a game that resets in a fixed timezone, not the
+   player's own, gets its next puzzle, on the player's clock. .pill.streak
+   shows the viewer's streak in the game (GameCard.svelte sets data-streak
+   on the card): fire-colored once today's is played ("live"), plain while it ended
+   yesterday and can still be kept going ("pending"). .pill.coop marks a game
+   played together (config coop = true). */
+.reset[hidden], .card:not([data-streak]) .streak { display: none; }
+.card[data-streak="live"] .streak {
+  background: color-mix(in oklab, var(--fire) var(--tint-pill-amount), var(--tint-pill-base));
+  color: var(--fire);
+}
+.card.streak-up .streak { animation: streak-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* A finished card gets a big tilted ink stamp across its middle. The halo
+   (::before) blurs and lightens the text it covers so the ink reads; it's
+   outside .stamp so the ink's mask doesn't cut it. No mix-blend-mode on the
+   ink: it stops the halo's backdrop-filter from blurring. */
+.card:not(.done) .stamp-body { display: none; }
+.stamp-body {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Over the card's buttons and mode pill, which still take clicks through it. */
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  pointer-events: none;
+}
+.stamp-body::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  background: color-mix(in oklab, var(--tint-surface) 60%, transparent);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  /* A rectangle feathered on every side, so the halo reaches the stamp's
+     corners and still fades out without an edge. */
+  --feather: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent),
+    linear-gradient(transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  -webkit-mask-image: var(--feather);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--feather);
+  mask-composite: intersect;
+}
+.stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 22px 5px;
+  border: 6px double var(--done);
+  border-radius: 12px;
+  color: var(--done);
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  /* Patchy ink: the stamp shows through a noise mask. */
+  -webkit-mask-image: var(--ink-mask);
+  mask-image: var(--ink-mask);
+}
+.stamp b { font-size: 2rem; }
+.stamp span { font-size: 1.3rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.stamp span:empty { display: none; }
+.play { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+
+/* A game's modes (ModeStack.svelte): a stack of cards, and of scoreboards,
+   with the mode on top in front and the next one peeking out behind. */
+.stack {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  margin: 0 14px 12px 0;
+}
+.stack[hidden] { display: none; }
+.stack > * { grid-area: 1 / 1; transform-origin: 40% 70%; }
+.stack > [data-depth="none"] { display: none !important; }
+.stack.stacked > * {
+  touch-action: pan-y;
+  transition: transform 0.45s cubic-bezier(0.2, 0.85, 0.25, 1.05), box-shadow 0.15s ease,
+    border-color 0.15s ease, background-color 0.3s ease;
+}
+.stack.stacked > [data-depth="0"] { z-index: 2; }
+.stack.stacked > [data-depth="1"] {
+  z-index: 1;
+  transform: translate(9px, 8px) rotate(2deg);
+  cursor: pointer;
+  background-color: color-mix(in oklab, var(--tint, var(--surface)) calc(var(--tint-amount) * 2.4), var(--surface));
+  box-shadow: var(--shadow);
+}
+.stack.stacked > [data-depth="1"] * { pointer-events: none; }
+/* The card behind slides out a little further when you point at it. */
+.stack.stacked > [data-depth="1"]:hover { transform: translate(15px, 12px) rotate(3deg); }
+.stack.stacked > [data-depth="1"] .icon { transform: none; }
+.stack > .dragging { transition: none !important; cursor: grabbing; box-shadow: var(--shadow-hover); }
+.stack > .flying { box-shadow: var(--shadow-hover); }
+.stack.stacked .board-head .count { display: none; }
+
+/* The pill switching modes, which is also the stack's indicator: the mode
+   showing is named; the others are a badge each,
+   a green check once played. Under the stamp, which is later in the card. */
+.modes {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--tint-pill, var(--surface-2));
+}
+.modes[hidden] { display: none; }
+.board-head .modes { flex: none; }
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 9px 2px 3px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.mode:not(.is-current) { padding-right: 3px; }
+.mode:not(.is-current) .label { display: none; }
+.mode:hover { background: var(--hover); color: var(--text); }
+.mode:active { transform: scale(0.92); }
+.mode .badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+}
+.mode .badge svg {
+  display: none;
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mode .label { overflow: hidden; text-overflow: ellipsis; }
+.mode.is-done { color: var(--done); }
+.mode.is-done .badge { border-color: var(--done); background: var(--done); color: var(--on-done); }
+.mode.is-done .badge svg { display: block; }
+.mode.is-current {
+  background: var(--hover);
+  color: var(--text);
+}
+/* A light ring, so an unplayed mode's badge shows on the chip. */
+.mode.is-current:not(.is-done) .badge { border-color: var(--mode-ring); }
+.mode.is-current:hover { background: color-mix(in oklab, var(--text) 12%, transparent); }
+/* With one mode showing, the pill just names it. */
+.stack:not(.stacked) .mode { cursor: default; }
+.stack:not(.stacked) .mode:active { transform: none; }
+.stack:not(.stacked) .mode.is-current:hover { background: var(--hover); }
+.play::after { content: " \2192"; display: inline-block; transition: transform 0.15s ease; }
+.card:hover .play::after { transform: translateX(3px); }
+
+.boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.board-head button.count {
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.board-head button.count:hover { background: var(--surface-2); color: var(--text); }
+.board-head .count.fresh { animation: count-fresh 1.6s ease both; }
+.board.entering { animation: board-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 60ms); }
+.board.entering li {
+  animation: row-in 0.3s ease both;
+  animation-delay: calc(var(--i) * 60ms + 100ms + var(--r, 0) * 35ms);
+}
+.ranks li.fresh .row { animation: row-fresh 1.6s ease both; }
+
+/* Its data-game is the shown game's, like its card's and board's. */
+dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--text);
+  box-shadow: var(--shadow-hover);
+}
+dialog::backdrop { background: rgba(10, 12, 16, 0.5); }
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(640px, calc(100dvh - 32px));
+}
+dialog[open] { animation: dialog-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+dialog[open]::backdrop { animation: fade-in 0.22s ease; }
+dialog.closing { animation: dialog-out 0.15s ease forwards; }
+dialog.closing::backdrop { animation: fade-out 0.15s ease forwards; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--tint-border);
+}
+.dialog-head h3 { margin: 0; font-size: 1rem; flex: 1; }
+.close, .back {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.close:hover, .back:hover { background: var(--surface-2); color: var(--text); }
+.back[hidden] { display: none; }
+.dialog-body { padding: 16px; overflow-y: auto; }
+.dialog-body .ranks { padding: 0; }
+.back {
+  margin-right: -4px;
+  font-size: 1.5rem;
+}
+.dialog-body .note { margin: 0 0 8px; }
+.message {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tint-pill, var(--surface-2));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message .mention {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.message code { background: var(--border); }
+.message .spoiler {
+  padding: 0 2px;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.message .spoiler:hover { background: var(--muted); }
+/* Hidden, not just transparent: emoji ignore `color`. */
+.message .spoiler:not(.revealed) > span { visibility: hidden; }
+.message .spoiler.revealed { background: var(--border); cursor: auto; }
+
+/* A co-op game's prompt for the servers to invite others from. */
+.invite[hidden] { display: none; }
+.invite .servers {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.invite .check-row { background: var(--tint-pill, var(--surface-2)); }
+.invite .check-row:hover { background: var(--border); }
+.invite-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.invite-foot .note { margin: 0; }
+
+.site-foot {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.site-foot a { color: var(--accent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.site-foot a:hover { text-decoration: underline; }
+code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9em;
+}
+
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(4px) scale(0.97); } }
+@keyframes board-in { from { opacity: 0; transform: translate(var(--dx, 0), 10px); } }
+@keyframes row-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes row-fresh {
+  from { opacity: 0; transform: translateX(-6px); background-color: var(--accent-soft); }
+  25% { opacity: 1; transform: none; background-color: var(--accent-soft); }
+}
+@keyframes ring { 20% { transform: rotate(14deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
+@keyframes stamp {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(2); }
+  60% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(0.95); }
+}
+@keyframes card-done {
+  from { box-shadow: var(--shadow), 0 0 0 0 var(--done-soft); border-color: var(--done); }
+  50% { box-shadow: var(--shadow), 0 0 0 8px var(--done-soft); border-color: var(--done); }
+}
+@keyframes streak-up { from { scale: 0.4; } 60% { scale: 1.2; } }

@@ -2,8 +2,8 @@
 
 The numbers behind `/stats`. The server does all the maths and sends finished
 numbers (`GET /api/stats/{people,group,player,game}`, in
-`src/launcher/api/stats.py`); the page (`src/launcher/templates/stats/`) words
-and draws them.
+`src/launcher/api/stats.py`); the page (`frontend/src/lib/stats/`) words
+and draws them. `replies.ts` there describes the replies.
 
 | Module | Holds |
 |---|---|
@@ -55,11 +55,11 @@ The server sends a `kind`; the page has a table of what to write for each.
 
 | To add | On the server | On the page |
 |---|---|---|
-| An award | A function in `awards.py`, listed in `_AWARDS` | `AWARDS` in `group.js` |
-| A record | A function in `records.py`, called in `records()` | `RECORDS` in `parts.js` |
-| A kind of game panel | A model and `Stats` field in `src/games/models.py`; reading and comparing in `panel.py` | `PANELS` in `game.js` |
+| An award | A function in `awards.py`, listed in `_AWARDS` | `Award` in `replies.ts`; `AWARDS` and `line` in `group/AwardFact.svelte` |
+| A record | A function in `records.py`, called in `records()` | `GameRecord` in `replies.ts`; `RECORD_TITLES` and `recordValue()` in `stats.svelte.ts` |
+| A kind of game panel | A model and `Stats` field in `src/games/models.py`; reading and comparing in `panel.py` | `Inside` in `replies.ts`; a component for its body, used in `game/Inside.svelte` |
 
-The page's files share one function scope, so they use each other's names
-freely. Build markup with `` html`…` `` (`html.js`), which escapes what's put
-into it, and panels from `parts.js`. Jinja reads these files: no `{{`, `{%` or
-`{#`.
+Once a kind is in `replies.ts`, `npm run check` points at whatever doesn't
+handle it yet. Build panels from the components in `parts/`. What a page is
+drawn from is one `Stats` (`stats.svelte.ts`, from `getStats()`): the reply
+showing, who is compared, and how to write names, scores and days.

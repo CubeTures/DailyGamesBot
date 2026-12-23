@@ -90,7 +90,7 @@ def build(
 
 
 def _game_day(game: Game, now: datetime) -> date:
-    """Like currentGameDay() in app.js: a "local" reset is the viewer's."""
+    """Like gameDay() in src/games/game_day.js: a "local" reset is the viewer's."""
     if game.reset.zone_name:
         return game.reset.day_at(now)
     return (now - timedelta(minutes=game.reset.minutes)).date()

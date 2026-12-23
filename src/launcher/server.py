@@ -2,7 +2,8 @@
 
 A page is only sent for a working token, from the /play link's ?token= or the
 cookie set when it was opened; anyone else gets a page telling them to run
-/play.
+/play. The pages' scripts and styles, which are the same for everyone, are
+sent to anyone.
 """
 
 import json
@@ -18,7 +19,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 from src.games.registry import GAMES_BY_NAME
 from src.launcher.api import GET_ROUTES, POST_ROUTES, answer
 from src.launcher.api.common import error
-from src.launcher.build import TOKEN_PLACEHOLDER, Pages, render_locked, write_pages
+from src.launcher.pages import TOKEN_PLACEHOLDER, Site, load_site, render_locked
 from src.proxy.capture import ENTER_PATH, TOKEN_COOKIE, token_cookie
 from src.settings import LAUNCHER_PORT
 from src.store import players
@@ -28,11 +29,14 @@ _STATS_PATHS = {"/stats", "/stats/"}
 # /join/<game>?to=PATH: a co-op game's "join them" link (see the bot's
 # announcer.join_url).
 _JOIN_PREFIX = "/join/"
+# Files with a hash of their contents in their name.
+_IMMUTABLE_PREFIX = "/_app/immutable/"
+_IMMUTABLE = "public, max-age=31536000, immutable"
 
 
 class _LauncherRequestHandler(BaseHTTPRequestHandler):
-    def __init__(self, *args: Any, pages: Pages, **kwargs: Any) -> None:
-        self.pages = pages
+    def __init__(self, *args: Any, site: Site, **kwargs: Any) -> None:
+        self.site = site
         super().__init__(*args, **kwargs)
 
     def do_GET(self) -> None:
@@ -42,9 +46,17 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
         if route is not None:
             self._send_json(*answer(route, params))
         elif url.path in _LAUNCHER_PATHS:
-            self._send_page(self.pages.launcher, params.get("token"))
+            self._send_page(self.site.launcher, params.get("token"))
         elif url.path in _STATS_PATHS:
-            self._send_page(self.pages.stats, params.get("token"))
+            self._send_page(self.site.stats, params.get("token"))
+        elif (asset := self.site.assets.get(url.path)) is not None:
+            immutable = url.path.startswith(_IMMUTABLE_PREFIX)
+            self._send(
+                200,
+                asset.content_type,
+                asset.body,
+                cache_control=_IMMUTABLE if immutable else "no-store",
+            )
         elif url.path.startswith(_JOIN_PREFIX):
             self._join(url.path.removeprefix(_JOIN_PREFIX), params.get("to", ""))
         else:
@@ -83,7 +95,7 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
         if game is None:
             self._send_json(*error(404, "not found"))
         elif token is None or players.discord_id_for(token) is None:
-            self._send_page(self.pages.launcher, None)
+            self._send_page(self.site.launcher, None)
         else:
             location = (
                 f"{game.local_origin}{ENTER_PATH}?token={quote(token)}"
@@ -112,10 +124,11 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
         content_type: str,
         body: bytes,
         set_cookie: str | None = None,
+        cache_control: str = "no-store",
     ) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         self.send_header("Content-Length", str(len(body)))
         if set_cookie:
             self.send_header("Set-Cookie", set_cookie)
@@ -125,9 +138,9 @@ class _LauncherRequestHandler(BaseHTTPRequestHandler):
 
 @contextmanager
 def serve_launcher(port: int = LAUNCHER_PORT) -> Generator[None]:
-    """Regenerate the launcher and stats pages and serve them in a background
-    thread, for the proxy to pass requests on to."""
-    handler = partial(_LauncherRequestHandler, pages=write_pages())
+    """Serve the launcher and stats pages in a background thread, for the proxy
+    to pass requests on to."""
+    handler = partial(_LauncherRequestHandler, site=load_site())
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     Thread(target=server.serve_forever, daemon=True).start()
     try:

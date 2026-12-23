@@ -1,5 +1,5 @@
 """The group page's awards for a period, worded by the page (AWARDS in
-group.js). To add one, write a function here and list it in _AWARDS."""
+AwardFact.svelte). To add one, write a function here and list it in _AWARDS."""
 
 from collections.abc import Callable
 from dataclasses import dataclass

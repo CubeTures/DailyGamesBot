@@ -7,9 +7,10 @@
 
 ## P1
 
-- Tailwind
-- Some frontend framework?
 - Don't reinvent the wheel, use outside libraries where it makes sense and reduces lines of code and maintenance complexity
+- Tailwind
+- Include times for the statistics where notably missing
+	- Head to head calculations; ties basically shouldn't exist
 - More unit tests
 - More e2e tests, but for the site not for games
 

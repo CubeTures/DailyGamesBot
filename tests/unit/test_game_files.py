@@ -1,5 +1,6 @@
 """Checks on every game in games/ that loading it can't make."""
 
+import json
 import re
 from pathlib import Path
 
@@ -7,11 +8,13 @@ import pytest
 
 from src.games.loader import ConfigError, load_game
 from src.games.registry import GAMES_BY_NAME
-from src.launcher.build import TEMPLATES_DIR
+from src.settings import REPO_ROOT
 
-_MARKDOWN_JS = (TEMPLATES_DIR / "discord-markdown.js").read_text()
-_SHORTCODES_JS = _MARKDOWN_JS.split("var SHORTCODES = {", 1)[1].split("};", 1)[0]
-SHORTCODES = set(re.findall(r'(\w+): "', _SHORTCODES_JS))
+SHORTCODES: set[str] = set(
+    json.loads(
+        (REPO_ROOT / "frontend/src/lib/shared/shortcodes.json").read_text("utf-8")
+    )
+)
 
 
 @pytest.mark.parametrize("name", sorted(GAMES_BY_NAME))
@@ -19,7 +22,7 @@ def test_the_launcher_knows_every_shortcode_in_a_template(name: str) -> None:
     game = GAMES_BY_NAME[name]
     text = (game.announcement_template or "") + (game.started_template or "")
     used = set(re.findall(r":([a-z][a-z0-9_]*):", text))
-    assert used <= SHORTCODES, "add them to SHORTCODES in discord-markdown.js"
+    assert used <= SHORTCODES, "add them to frontend/src/lib/shared/shortcodes.json"
 
 
 def test_a_stats_panel_must_read_a_reported_field(tmp_path: Path) -> None:

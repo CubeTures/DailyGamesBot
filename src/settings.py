@@ -10,7 +10,8 @@ from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GAMES_DIR = REPO_ROOT / "games"
-LAUNCHER_DIR = REPO_ROOT / "launcher"
+# The launcher and stats pages, built by `npm run build` in frontend/.
+FRONTEND_BUILD_DIR = REPO_ROOT / "frontend" / "build"
 
 load_dotenv(REPO_ROOT / ".env")
 

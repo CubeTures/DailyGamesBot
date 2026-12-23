@@ -8,7 +8,7 @@ import pytest
 from playwright.sync_api import Page, Route, expect
 
 from src.games.registry import GAMES_BY_NAME
-from src.launcher.build import full_title
+from src.launcher.pages import full_title
 from src.store import guilds, hidden_games, invites, players, subscriptions
 from tests.site import seed
 from tests.site.conftest import Site
@@ -301,20 +301,7 @@ def test_switching_modes(site: Site) -> None:
     expect_front("Checkout")
 
 
-@pytest.mark.parametrize(
-    "motion",
-    [
-        True,
-        pytest.param(
-            False,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="mode-stack.js leaves focus on the card behind when"
-                " the player prefers reduced motion",
-            ),
-        ),
-    ],
-)
+@pytest.mark.parametrize("motion", [True, False])
 def test_the_arrow_keys_keep_switching_modes(site: Site, motion: bool) -> None:
     page = site.visit(motion=motion)
     stack = Launcher(page).card_stack("costcodle")

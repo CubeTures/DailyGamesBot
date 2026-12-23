@@ -16,7 +16,13 @@ from src.games.models import (
 from src.proxy.capture import RESULT_PATH, SCRIPT_PATH, START_PATH
 
 _RUNTIME_JS = (Path(__file__).parent / "runtime.js").read_text()
-_GAME_DAY_JS = (Path(__file__).parents[2] / "games" / "game_day.js").read_text()
+# A module for the site's pages; pasted into the runtime, it exports nothing.
+_GAME_DAY_JS = re.sub(
+    r"^export ",
+    "",
+    (Path(__file__).parents[2] / "games" / "game_day.js").read_text(),
+    flags=re.MULTILINE,
+)
 _HEAD_TAG_RE = re.compile(rb"<head\b[^>]*>", re.IGNORECASE)
 _HTML_TAG_RE = re.compile(rb"<html\b[^>]*>", re.IGNORECASE)
 _SCRIPT_TAG = f'<script src="{SCRIPT_PATH}"></script>'.encode()

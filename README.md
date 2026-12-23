@@ -5,7 +5,7 @@ Friends...) through a
 local proxy that captures your result, and have a Discord bot post everyone's
 scores.
 
-![Logo](src/launcher/templates/favicon.png)
+![Logo](frontend/static/favicon.png)
 
 ## Commands
 
@@ -50,16 +50,18 @@ pull request.
 
 ```sh
 uv sync
+(cd frontend && npm ci && npm run build)   # the website; needs Node 22.17 or later
 cp .env.example .env   # and fill it in
 uv run python3 -m src
 ```
 
-Or with Docker: `docker compose up --build`. To deploy it behind a
+Or with Docker, which needs neither uv nor Node: `docker compose up --build`. To deploy it behind a
 Cloudflare Tunnel, see [SETUP.md](SETUP.md).
 
 ## Upgrading
 
-Stop the bot, get the new version and start it again. It upgrades its database
+Stop the bot, get the new version, build the website again if you don't use
+Docker (as in Setup) and start it. It upgrades its database
 by itself, after copying it to `results.before-<version>.db` in the same folder
 (`data/`). To go back to the old version, put that copy back as `results.db`.
 

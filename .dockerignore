@@ -9,7 +9,9 @@
 .pre-commit-config.yaml
 README.md
 data
-launcher
+frontend/node_modules
+frontend/.svelte-kit
+frontend/build
 .playwright-mcp
 .claude
 tests/e2e/.solutions

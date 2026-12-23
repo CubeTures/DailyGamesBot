@@ -1,63 +1,74 @@
-"""The generated pages' scripts, run in Node without a browser."""
+"""What the server fills into the built pages."""
 
+import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from src.launcher import build
-from src.settings import REPO_ROOT
-
-STATS_JS = REPO_ROOT / "src/launcher/templates/stats"
-
-pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+from src.games.models import Game
+from src.launcher import pages
 
 
-def _node(*args: str, script: str) -> str:
-    done = subprocess.run(
-        ["node", *args, "-"], input=script, capture_output=True, text=True, timeout=30
+def _game(name: str, **config: Any) -> Game:
+    return Game.model_validate(
+        {"name": name, "origin": "https://example.com", **config}
     )
-    assert done.returncode == 0, done.stderr
-    return done.stdout
 
 
-def _run(files: list[str], body: str) -> str:
-    """What `body` prints, run after some of the stats page's files."""
-    return _node(script="\n".join([*(_read(f) for f in files), body])).strip()
+@pytest.fixture(autouse=True)
+def games(monkeypatch: pytest.MonkeyPatch) -> None:
+    games = [
+        _game("zeta", title="Zeta", mode="Classic"),
+        _game("zetafast", title="Zeta Fast", mode="Speed", mode_of="zeta"),
+        _game("solo", title="Solo", description="</script><script>alert(1)"),
+        _game("both", title="Both", coop=True),
+    ]
+    monkeypatch.setattr(pages, "GAMES_BY_NAME", {game.name: game for game in games})
 
 
-def _read(name: str) -> str:
-    return (STATS_JS / f"{name}.js").read_text()
+def _boot(html: str) -> dict[str, Any]:
+    match = re.search(
+        r'<script id="dgb-boot" type="application/json">(.*?)</script>', html
+    )
+    assert match
+    return json.loads(match.group(1))
 
 
-def test_the_pages_scripts_parse(
+def test_full_title() -> None:
+    assert pages.full_title(pages.GAMES_BY_NAME["zeta"]) == "Zeta Classic"
+    assert pages.full_title(pages.GAMES_BY_NAME["zetafast"]) == "Zeta Speed"
+    assert pages.full_title(pages.GAMES_BY_NAME["solo"]) == "Solo"
+
+
+def test_modes_share_a_stack_and_a_title() -> None:
+    boot = _boot(pages.boot_html())
+    assert boot["stacks"] == [["both"], ["solo"], ["zeta", "zetafast"]]
+    fast = boot["games"]["zetafast"]
+    assert (fast["title"], fast["fullTitle"], fast["mode"]) == (
+        "Zeta",
+        "Zeta Speed",
+        "Speed",
+    )
+
+
+def test_coop_games_are_left_out_of_the_stats() -> None:
+    games = _boot(pages.boot_html())["games"]
+    assert games["both"]["stats"] is None
+    assert games["solo"]["stats"] == {"scoreSuffix": "", "scoreIsPar": False}
+
+
+def test_a_config_cannot_end_the_script_its_in() -> None:
+    html = pages.boot_html()
+    assert html.count("</script>") == 1
+    solo = _boot(html)["games"]["solo"]
+    assert solo["description"] == "</script><script>alert(1)"
+
+
+def test_pages_that_are_not_built_say_how(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(build, "LAUNCHER_DIR", tmp_path)
-    build.write_pages()
-    pages = sorted(tmp_path.glob("*.html"))
-    assert [page.name for page in pages] == ["index.html", "stats.html"]
-    for page in pages:
-        scripts = re.findall(r"<script>(.*?)</script>", page.read_text(), re.S)
-        assert scripts
-        for script in scripts:
-            _node("--check", script=script)
-
-
-def test_whatever_goes_into_markup_is_escaped() -> None:
-    body = """
-      const name = `<img src=x onerror="alert('1')">&`;
-      console.log(String(html`<b title="${name}">${[name, html`<i>${1}</i>`]}${null}${false}</b>`));
-    """
-    escaped = "&#60;img src=x onerror=&#34;alert(&#39;1&#39;)&#34;&#62;&#38;"
-    assert _run(["html"], body) == f'<b title="{escaped}">{escaped}<i>1</i></b>'
-
-
-def test_places_are_worded_past_ten() -> None:
-    body = (
-        "console.log([1, 2, 3, 4, 11, 12, 13, 21, 22, 103, 111].map(ordinal).join(' '))"
-    )
-    expected = "1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 103rd 111th"
-    assert _run(["text"], body) == expected
+    monkeypatch.setattr(pages, "FRONTEND_BUILD_DIR", tmp_path)
+    with pytest.raises(SystemExit, match="npm run build"):
+        pages.load_site()
