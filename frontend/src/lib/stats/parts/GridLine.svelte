@@ -12,5 +12,17 @@
 	let { left, right, y, label, even = false }: Props = $props();
 </script>
 
-<line class={['grid', { even }]} x1={left} x2={right} y1={y} y2={y} />
-<text x={left - 8} y={y + 4} text-anchor="end">{label}</text>
+<line
+	class={["grid", { even }]}
+	x1={left}
+	x2={right}
+	y1={y}
+	y2={y}
+/>
+<text
+	x={left - 8}
+	y={y + 4}
+	text-anchor="end"
+>
+	{label}
+</text>

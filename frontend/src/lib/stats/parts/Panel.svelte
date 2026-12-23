@@ -6,10 +6,10 @@ at the right of its head, `more` is the button opening a long list, and `cls` is
 `title` it has no head.
 -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import { getStats } from '../stats.svelte.ts';
-	import { plural } from '../text.ts';
-	import InfoButton from './InfoButton.svelte';
+	import type { Snippet } from "svelte";
+	import { getStats } from "../stats.svelte.ts";
+	import { plural } from "../text.ts";
+	import InfoButton from "./InfoButton.svelte";
 
 	interface Props {
 		title?: string | Snippet;
@@ -22,17 +22,21 @@ at the right of its head, `more` is the button opening a long list, and `cls` is
 		cls?: string;
 		children: Snippet;
 	}
-	let { title, game, info, note, tools, more, cls, children }: Props = $props();
+	let { title, game, info, note, tools, more, cls, children }: Props =
+		$props();
 
 	const stats = getStats();
 	const open = $derived(more && stats.isOpen(more.list));
 </script>
 
-<section class={['board', 'panel', cls]} data-game={game}>
+<section
+	class={["board", "panel", cls]}
+	data-game={game}
+>
 	{#if title}
 		<div class="board-head">
 			<h3>
-				{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}{#if info}<InfoButton
+				{#if typeof title === "string"}{title}{:else}{@render title()}{/if}{#if info}<InfoButton
 						text={info}
 					/>{/if}
 			</h3>
@@ -48,8 +52,11 @@ at the right of its head, `more` is the button opening a long list, and `cls` is
 				class="see-all"
 				aria-expanded={open}
 				onclick={() => stats.toggleOpen(more.list)}
-				>{open ? 'Show fewer' : 'See all ' + plural(more.total, more.what)}</button
 			>
+				{open
+					? "Show fewer"
+					: "See all " + plural(more.total, more.what)}
+			</button>
 		</div>
 	{/if}
 </section>

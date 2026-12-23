@@ -9,19 +9,22 @@ Ways to switch: the pill (ModePill; the mode showing goes on to the next), a
 click on the item peeking out behind, the arrow keys on the pill, and dragging
 the front item away.
 -->
-<script lang="ts" module>
+<script
+	lang="ts"
+	module
+>
 	/** What an item puts on its outermost element. */
 	export interface StackItem {
-		'data-depth': '0' | '1' | 'none';
-		'aria-hidden': boolean;
+		"data-depth": "0" | "1" | "none";
+		"aria-hidden": boolean;
 		class: { dragging: boolean; flying: boolean };
 	}
 </script>
 
 <script lang="ts">
-	import { flushSync, onMount, type Snippet } from 'svelte';
-	import { prefersReducedMotion } from 'svelte/motion';
-	import { getLauncher } from './launcher.svelte.ts';
+	import { flushSync, onMount, type Snippet } from "svelte";
+	import { prefersReducedMotion } from "svelte/motion";
+	import { getLauncher } from "./launcher.svelte.ts";
 
 	interface Props {
 		/** The game the others are modes of. */
@@ -43,17 +46,24 @@ the front item away.
 	// While shuffling, what's behind isn't yet the mode after the front one.
 	let shuffled = $state<string | null>(null);
 	const behind = $derived(
-		!stacked ? null : shuffled && shuffled !== front && modes.includes(shuffled) ? shuffled : after(1)
+		!stacked
+			? null
+			: shuffled && shuffled !== front && modes.includes(shuffled)
+				? shuffled
+				: after(1)
 	);
 
 	/** The mode `step` places on from the front one. */
 	function after(step: 1 | -1): string {
-		return modes[(modes.indexOf(front!) + step + modes.length) % modes.length]!;
+		return modes[
+			(modes.indexOf(front!) + step + modes.length) % modes.length
+		]!;
 	}
 
 	function element(game: string | undefined): HTMLElement | undefined {
 		return [...stack.children].find(
-			(node): node is HTMLElement => node instanceof HTMLElement && node.dataset.game === game
+			(node): node is HTMLElement =>
+				node instanceof HTMLElement && node.dataset.game === game
 		);
 	}
 
@@ -65,37 +75,42 @@ the front item away.
 	function settle(leaving: HTMLElement): void {
 		animation = null;
 		flying = null;
-		leaving.style.transition = '';
+		leaving.style.transition = "";
 	}
 
 	function shuffle(game: string, direction: 1 | -1): (() => void) | null {
 		const leaving = element(front);
 		const coming = element(game);
-		if (!modes.includes(game) || !leaving || !coming || leaving === coming) return null;
-		const hasFocus = stack.contains(document.activeElement?.closest('.mode') ?? null);
+		if (!modes.includes(game) || !leaving || !coming || leaving === coming)
+			return null;
+		const hasFocus = stack.contains(
+			document.activeElement?.closest(".mode") ?? null
+		);
 		// Focus follows a switch made from the pill.
 		const focus = () => {
 			if (!hasFocus) return;
-			coming.querySelector<HTMLElement>('.mode[aria-selected="true"]')?.focus({
-				preventScroll: true
-			});
+			coming
+				.querySelector<HTMLElement>('.mode[aria-selected="true"]')
+				?.focus({
+					preventScroll: true,
+				});
 		};
 		const start = getComputedStyle(leaving).transform;
 		animation?.cancel();
 		shuffled = null;
 		dragging = null;
-		leaving.style.transform = '';
+		leaving.style.transform = "";
 		if (prefersReducedMotion.current) return focus;
 
 		// Set dressing: whatever was behind becomes the mode picked.
-		if (coming.dataset.depth !== '1') {
-			coming.style.transition = 'none';
+		if (coming.dataset.depth !== "1") {
+			coming.style.transition = "none";
 			shuffled = game;
 			flushSync();
 			void coming.offsetWidth;
-			coming.style.transition = '';
+			coming.style.transition = "";
 		}
-		leaving.style.transition = 'none';
+		leaving.style.transition = "none";
 		shuffled = front!;
 		flying = front!;
 		return () => {
@@ -103,10 +118,19 @@ the front item away.
 			const out = `translate(${-direction * 70}%, -18px) rotate(${-direction * 10}deg)`;
 			const flight = leaving.animate(
 				[
-					{ transform: start, zIndex: 3, easing: 'cubic-bezier(0.3, 0.6, 0.35, 1)' },
+					{
+						transform: start,
+						zIndex: 3,
+						easing: "cubic-bezier(0.3, 0.6, 0.35, 1)",
+					},
 					{ transform: out, zIndex: 3, offset: 0.44 },
-					{ transform: out, zIndex: 0, offset: 0.45, easing: 'cubic-bezier(0.25, 0.9, 0.3, 1.05)' },
-					{ transform: end, zIndex: 0 }
+					{
+						transform: out,
+						zIndex: 0,
+						offset: 0.45,
+						easing: "cubic-bezier(0.25, 0.9, 0.3, 1.05)",
+					},
+					{ transform: end, zIndex: 0 },
 				],
 				{ duration: 620 }
 			);
@@ -136,9 +160,10 @@ the front item away.
 			launcher.pickMode(group, game, 1);
 		};
 		if (dragged) return stop(e);
-		const depth = e.target.closest<HTMLElement>('[data-depth]')?.dataset.depth;
-		if (depth === '1') return pick(after(1));
-		const mode = e.target.closest<HTMLElement>('.mode')?.dataset.mode;
+		const depth =
+			e.target.closest<HTMLElement>("[data-depth]")?.dataset.depth;
+		if (depth === "1") return pick(after(1));
+		const mode = e.target.closest<HTMLElement>(".mode")?.dataset.mode;
 		if (mode) pick(mode === front ? after(1) : mode);
 	}
 
@@ -148,8 +173,14 @@ the front item away.
 	}
 
 	function onkeydown(e: KeyboardEvent): void {
-		if (!stacked || !(e.target instanceof Element) || !e.target.closest('.modes')) return;
-		const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : null;
+		if (
+			!stacked ||
+			!(e.target instanceof Element) ||
+			!e.target.closest(".modes")
+		)
+			return;
+		const step =
+			e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : null;
 		if (!step) return;
 		e.preventDefault();
 		launcher.pickMode(group, after(step), step);
@@ -157,15 +188,26 @@ the front item away.
 
 	// ---------- Dragging ----------
 
-	let drag: { node: HTMLElement; pointer: number; x: number; dx: number } | null = null;
+	let drag: {
+		node: HTMLElement;
+		pointer: number;
+		x: number;
+		dx: number;
+	} | null = null;
 	let dragging = $state<string | null>(null);
 	// Set until the click that ends a drag has come.
 	let dragged = false;
 
 	function onpointerdown(e: PointerEvent): void {
-		if (!stacked || !draggable || e.button !== 0 || !(e.target instanceof Element)) return;
+		if (
+			!stacked ||
+			!draggable ||
+			e.button !== 0 ||
+			!(e.target instanceof Element)
+		)
+			return;
 		const node = e.target.closest<HTMLElement>("[data-depth='0']");
-		if (!node || e.target.closest('.modes, .ping, .icon-btn')) return;
+		if (!node || e.target.closest(".modes, .ping, .icon-btn")) return;
 		drag = { node, pointer: e.pointerId, x: e.clientX, dx: 0 };
 	}
 
@@ -200,18 +242,22 @@ the front item away.
 			launcher.pickMode(group, after(step), step);
 		} else {
 			dragging = null;
-			node.style.transform = '';
+			node.style.transform = "";
 		}
 	}
 </script>
 
-<svelte:window {onpointermove} onpointerup={onpointerend} onpointercancel={onpointerend} />
+<svelte:window
+	{onpointermove}
+	onpointerup={onpointerend}
+	onpointercancel={onpointerend}
+/>
 
 <!-- Its items hold the controls; this only hears of what happens to them. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	bind:this={stack}
-	class={['stack', { stacked }]}
+	class={["stack", { stacked }]}
 	data-group={group}
 	hidden={!modes.length}
 	{onclickcapture}
@@ -221,9 +267,9 @@ the front item away.
 >
 	{#each games as game (game)}
 		{@render item(game, {
-			'data-depth': game === front ? '0' : game === behind ? '1' : 'none',
-			'aria-hidden': game !== front,
-			class: { dragging: game === dragging, flying: game === flying }
+			"data-depth": game === front ? "0" : game === behind ? "1" : "none",
+			"aria-hidden": game !== front,
+			class: { dragging: game === dragging, flying: game === flying },
 		})}
 	{/each}
 </div>

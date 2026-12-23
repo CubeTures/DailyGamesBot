@@ -1,14 +1,14 @@
 // Renders announcement text as Discord would show it.
 
 // Discord shortcodes the announcement templates use; any others show as typed.
-import SHORTCODES from './shortcodes.json';
+import SHORTCODES from "./shortcodes.json";
 
 const HTML_ESCAPES: Record<string, string> = {
-	'&': '&amp;',
-	'<': '&lt;',
-	'>': '&gt;',
-	'"': '&quot;',
-	"'": '&#39;'
+	"&": "&amp;",
+	"<": "&lt;",
+	">": "&gt;",
+	'"': "&quot;",
+	"'": "&#39;",
 };
 
 function escapeHtml(text: string): string {
@@ -33,7 +33,10 @@ export function discordHtml(
 ): string {
 	// Escaped characters are set aside so no rule below matches them.
 	const escaped: string[] = [];
-	text = text.replace(/\\([^\w\s])/g, (_, c: string) => `\uE000${escaped.push(c) - 1}\uE001`);
+	text = text.replace(
+		/\\([^\w\s])/g,
+		(_, c: string) => `\uE000${escaped.push(c) - 1}\uE001`
+	);
 	// Links too, so their URLs aren't read as markdown or shortcodes; their
 	// text still is. <> around a URL keeps Discord from previewing it.
 	const links: string[] = [];
@@ -44,19 +47,23 @@ export function discordHtml(
 	);
 	return escapeHtml(text)
 		.replace(/&lt;@!?(\d+)&gt;/g, (_, id: string) => mention(nameForId(id)))
-		.replace(/&lt;@&amp;([\w-]+)&gt;/g, (_, role: string) => mention(nameForRole(role)))
+		.replace(/&lt;@&amp;([\w-]+)&gt;/g, (_, role: string) =>
+			mention(nameForRole(role))
+		)
 		.replace(
 			/:([a-z0-9_+-]+):/g,
-			(match, code: string) => (SHORTCODES as Record<string, string>)[code] ?? match
+			(match, code: string) =>
+				(SHORTCODES as Record<string, string>)[code] ?? match
 		)
-		.replace(/`([^`\n]+)`/g, '<code>$1</code>')
-		.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-		.replace(/__([^_\n]+)__/g, '<u>$1</u>')
+		.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+		.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+		.replace(/__([^_\n]+)__/g, "<u>$1</u>")
 		.replace(
 			/\*([^*\n]+)\*|\b_([^_\n]+)_\b/g,
-			(_, starred?: string, underscored?: string) => `<em>${starred ?? underscored}</em>`
+			(_, starred?: string, underscored?: string) =>
+				`<em>${starred ?? underscored}</em>`
 		)
-		.replace(/~~([^~\n]+)~~/g, '<s>$1</s>')
+		.replace(/~~([^~\n]+)~~/g, "<s>$1</s>")
 		.replace(
 			/\|\|([\s\S]+?)\|\|/g,
 			'<span class="spoiler" role="button" tabindex="0" title="Reveal spoiler"><span>$1</span></span>'
@@ -64,7 +71,9 @@ export function discordHtml(
 		.replace(
 			/\uE002(\d+)\uE003([^\uE004]*)\uE004/g,
 			(_, i: string, label: string) =>
-				`<a href="${escapeHtml(links[+i] ?? '')}" target="_blank" rel="noopener">${label}</a>`
+				`<a href="${escapeHtml(links[+i] ?? "")}" target="_blank" rel="noopener">${label}</a>`
 		)
-		.replace(/\uE000(\d+)\uE001/g, (_, i: string) => escapeHtml(escaped[+i] ?? ''));
+		.replace(/\uE000(\d+)\uE001/g, (_, i: string) =>
+			escapeHtml(escaped[+i] ?? "")
+		);
 }

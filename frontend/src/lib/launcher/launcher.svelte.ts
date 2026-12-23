@@ -1,26 +1,31 @@
 // What the launcher shows, and what its controls do.
-import { goto } from '$app/navigation';
-import { createContext, flushSync } from 'svelte';
-import { getJson, postJson } from '#lib/shared/api.ts';
-import { boot, type Game } from '#lib/shared/boot.ts';
-import { playerName } from '#lib/shared/format.ts';
-import { gameDay, isoDate } from '#lib/shared/game-day.ts';
-import { recall, recallJson, remember, rememberJson } from '#lib/shared/storage.ts';
-import { addDays, dayTitle, parseDay, type Day } from './days.ts';
+import { goto } from "$app/navigation";
+import { createContext, flushSync } from "svelte";
+import { getJson, postJson } from "#lib/shared/api.ts";
+import { boot, type Game } from "#lib/shared/boot.ts";
+import { playerName } from "#lib/shared/format.ts";
+import { gameDay, isoDate } from "#lib/shared/game-day.ts";
+import {
+	recall,
+	recallJson,
+	remember,
+	rememberJson,
+} from "#lib/shared/storage.ts";
+import { addDays, dayTitle, parseDay, type Day } from "./days.ts";
 import {
 	groupByGame,
 	playerCount,
 	rank,
 	visibleRanks,
 	type ByGame,
-	type Result
-} from './results.ts';
+	type Result,
+} from "./results.ts";
 
 const REFRESH_MS = 30_000;
 /** In place of a server's ID: every server the viewer is in. */
-export const ALL_SERVERS = 'all';
+export const ALL_SERVERS = "all";
 // What a click in edit mode goes through.
-const HIDE_CYCLE = ['shown', 'card', 'all'] as const;
+const HIDE_CYCLE = ["shown", "card", "all"] as const;
 
 export type HideLevel = (typeof HIDE_CYCLE)[number];
 
@@ -60,9 +65,9 @@ export interface BoardGroup {
 }
 
 export type DialogContent = { game: Game; title: string } & (
-	| { view: 'announcement'; result: Result; back?: () => void }
-	| { view: 'everyone'; ranked: Result[]; focus?: string }
-	| { view: 'invite' }
+	| { view: "announcement"; result: Result; back?: () => void }
+	| { view: "everyone"; ranked: Result[]; focus?: string }
+	| { view: "invite" }
 );
 
 interface Streak {
@@ -88,13 +93,13 @@ export function gameNamed(name: string): Game {
 			title: name,
 			fullTitle: name,
 			mode: null,
-			description: '',
+			description: "",
 			icon: null,
-			url: '',
+			url: "",
 			coop: false,
 			higherWins: false,
 			reset: { minutes: 0, timezone: null },
-			stats: null
+			stats: null,
 		}
 	);
 }
@@ -122,8 +127,8 @@ export class Launcher {
 	async start(): Promise<void> {
 		// Left over from when the page kept the token (and before it, the
 		// Discord ID) itself.
-		localStorage.removeItem('token');
-		localStorage.removeItem('discord_id');
+		localStorage.removeItem("token");
+		localStorage.removeItem("discord_id");
 		// The scoreboard waits for the viewer's ID: it marks their rows, and
 		// whether they've played tomorrow's games decides the day it opens on.
 		try {
@@ -131,7 +136,7 @@ export class Launcher {
 				discord_id: string;
 				guilds: Server[];
 				primary_guild: string | null;
-			}>('/api/me');
+			}>("/api/me");
 			this.viewer = me.discord_id;
 			this.setUpServers(me.guilds, me.primary_guild);
 			this.loadPings();
@@ -156,7 +161,7 @@ export class Launcher {
 	private setUpServers(servers: Server[], primary: string | null): void {
 		this.servers = servers;
 		const ids = servers.map((s) => s.id);
-		const last = recall('guild');
+		const last = recall("guild");
 		const options = servers.length > 1 ? [...ids, ALL_SERVERS] : ids;
 		this.server =
 			last !== null && options.includes(last)
@@ -169,7 +174,7 @@ export class Launcher {
 
 	pickServer(server: string): void {
 		this.server = server;
-		remember('guild', server);
+		remember("guild", server);
 		this.shown = null;
 		this.latest = null;
 		this.boards = null;
@@ -182,7 +187,7 @@ export class Launcher {
 	// game that resets in another time zone shows on the board of its puzzle's
 	// date, which may be the viewer's tomorrow or yesterday.
 
-	today = $state<Day>('');
+	today = $state<Day>("");
 	/** The game day of each game's current puzzle. */
 	gameDays = $state.raw<Record<string, Day>>({});
 	// The latest day the viewer has a result on if that's ahead of today
@@ -193,16 +198,25 @@ export class Launcher {
 	viewDay = $state<Day | null>(null);
 
 	/** Where the scoreboard opens, and where the button back goes. */
-	home = $derived(this.homeDay !== null && this.homeDay >= this.today ? this.homeDay : this.today);
+	home = $derived(
+		this.homeDay !== null && this.homeDay >= this.today
+			? this.homeDay
+			: this.today
+	);
 	shownDay = $derived(this.viewDay ?? this.home);
 	/** The last day with a puzzle out: tomorrow while some game is on it. */
 	lastDay = $derived(
-		Object.values(this.gameDays).reduce((a, b) => (b > a ? b : a), this.today)
+		Object.values(this.gameDays).reduce(
+			(a, b) => (b > a ? b : a),
+			this.today
+		)
 	);
 	// Until the home day is known, don't flash today's title before moving on
 	// to tomorrow's.
 	title = $derived(
-		this.viewDay || this.homeDay ? dayTitle(this.shownDay, this.today) : "Today's scores"
+		this.viewDay || this.homeDay
+			? dayTitle(this.shownDay, this.today)
+			: "Today's scores"
 	);
 	/** Goes up as the scoreboard moves to another day. */
 	moves = $state(0);
@@ -217,7 +231,9 @@ export class Launcher {
 
 	private readClock(): void {
 		this.today = isoDate(new Date());
-		this.gameDays = Object.fromEntries(games.map((g) => [g.name, gameDay(g.reset)]));
+		this.gameDays = Object.fromEntries(
+			games.map((g) => [g.name, gameDay(g.reset)])
+		);
 	}
 
 	// Kept in the address as #day=YYYY-MM-DD, so it can be linked.
@@ -227,7 +243,7 @@ export class Launcher {
 
 	private writeAddress(): void {
 		const url = new URL(location.href);
-		url.hash = this.viewDay ? `day=${this.viewDay}` : '';
+		url.hash = this.viewDay ? `day=${this.viewDay}` : "";
 		goto(url, { shallow: true, replace: true });
 	}
 
@@ -268,7 +284,10 @@ export class Launcher {
 	private sawCards = false;
 
 	private fetchResults(day: Day): Promise<Result[]> {
-		return getJson('/api/results', { day, ...(this.server && { guild: this.server }) });
+		return getJson("/api/results", {
+			day,
+			...(this.server && { guild: this.server }),
+		});
 	}
 
 	// A card's "done" is for its game's current puzzle, whatever day the
@@ -282,8 +301,12 @@ export class Launcher {
 		const days = [...new Set([today, ...Object.values(gameDays)])];
 		let byDay: Record<Day, ByGame>;
 		try {
-			const lists = await Promise.all(days.map((day) => this.fetchResults(day)));
-			byDay = Object.fromEntries(days.map((day, i) => [day, groupByGame(lists[i]!)]));
+			const lists = await Promise.all(
+				days.map((day) => this.fetchResults(day))
+			);
+			byDay = Object.fromEntries(
+				days.map((day, i) => [day, groupByGame(lists[i]!)])
+			);
 		} catch {
 			return; // Next time, then.
 		}
@@ -291,23 +314,33 @@ export class Launcher {
 		this.loadStreaks();
 
 		this.homeDay = days
-			.filter((day) => day > today && Object.values(byDay[day]!).some((r) => this.hasMine(r)))
+			.filter(
+				(day) =>
+					day > today &&
+					Object.values(byDay[day]!).some((r) => this.hasMine(r))
+			)
 			.reduce((a, b) => (b > a ? b : a), today);
 		if (this.viewDay === this.homeDay) {
 			this.viewDay = null;
 			this.writeAddress();
 		}
-		if (!this.viewDay && this.movedTo !== this.home) this.move(this.movedTo ?? this.home);
+		if (!this.viewDay && this.movedTo !== this.home)
+			this.move(this.movedTo ?? this.home);
 		// The viewer has switched servers since: its own refresh draws the boards.
 		if (server !== this.server) return;
 		const results = byDay[this.shownDay];
 		if (results) this.showResults(results, this.shownDay);
 	}
 
-	private setMine(byDay: Record<Day, ByGame>, gameDays: Record<string, Day>): void {
+	private setMine(
+		byDay: Record<Day, ByGame>,
+		gameDays: Record<string, Day>
+	): void {
 		const mine: Record<string, Result> = {};
 		for (const [game, day] of Object.entries(gameDays)) {
-			const result = byDay[day]?.[game]?.find((r) => r.discord_id === this.viewer);
+			const result = byDay[day]?.[game]?.find(
+				(r) => r.discord_id === this.viewer
+			);
 			if (result) mine[game] = result;
 		}
 		// Celebrate a result that arrives while the page is open.
@@ -354,12 +387,14 @@ export class Launcher {
 
 	private emptyText(day: Day): string {
 		// Without a server, there are only the viewer's own results.
-		if (!this.server) return "Run /play in a Discord server to see its players' scores here.";
-		if (day === this.today) return 'Nobody has finished a game yet today. Be the first!';
+		if (!this.server)
+			return "Run /play in a Discord server to see its players' scores here.";
+		if (day === this.today)
+			return "Nobody has finished a game yet today. Be the first!";
 		if (day > this.today) {
 			return "Nobody has finished one of tomorrow's games yet. Be the first!";
 		}
-		return 'Nobody finished a game that day.';
+		return "Nobody finished a game that day.";
 	}
 
 	private drawBoards(): void {
@@ -369,24 +404,33 @@ export class Launcher {
 		// A game's modes sort together, in their order.
 		const place = (game: string) => stackOf.get(game)?.indexOf(game) ?? 0;
 		const names = played
-			.filter((game) => this.hidden[game] !== 'all')
+			.filter((game) => this.hidden[game] !== "all")
 			.sort(
 				(a, b) =>
-					gameNamed(a).title.localeCompare(gameNamed(b).title) || place(a) - place(b)
+					gameNamed(a).title.localeCompare(gameNamed(b).title) ||
+					place(a) - place(b)
 			);
 		const before = this.shown;
 		this.shown = new Set();
 		if (!names.length) {
-			this.boards = played.length ? "Only games you've hidden have scores." : empty;
+			this.boards = played.length
+				? "Only games you've hidden have scores."
+				: empty;
 			return;
 		}
 		const groups: BoardGroup[] = [];
 		for (const [index, name] of names.entries()) {
 			const group = stackOf.get(name)?.[0] ?? name;
 			if (groups.at(-1)?.name !== group) {
-				groups.push({ name: group, isStack: stackOf.has(name), boards: [] });
+				groups.push({
+					name: group,
+					isStack: stackOf.has(name),
+					boards: [],
+				});
 			}
-			groups.at(-1)!.boards.push(this.board(name, byGame[name]!, index, before));
+			groups
+				.at(-1)!
+				.boards.push(this.board(name, byGame[name]!, index, before));
 		}
 		this.boards = groups;
 	}
@@ -416,7 +460,7 @@ export class Launcher {
 			entering,
 			hiddenNew: cut.some((row) => row.isNew),
 			hiddenPrimary: cut.filter(({ result }) => result.in_primary).length,
-			hasMine: this.hasMine(results)
+			hasMine: this.hasMine(results),
 		};
 	}
 
@@ -438,13 +482,13 @@ export class Launcher {
 	showAnnouncement(result: Result, back?: () => void): void {
 		const game = gameNamed(result.game);
 		const title = `${game.fullTitle} · ${playerName(result.discord_id, result.name)}`;
-		this.dialog = { view: 'announcement', game, title, result, back };
+		this.dialog = { view: "announcement", game, title, result, back };
 	}
 
 	/** Coming back from a player's announcement, `focus` is them. */
 	showEveryone(game: Game, ranked: Result[], focus?: string): void {
 		const title = `${game.fullTitle} · ${playerCount(ranked.length)}`;
-		this.dialog = { view: 'everyone', game, title, ranked, focus };
+		this.dialog = { view: "everyone", game, title, ranked, focus };
 	}
 
 	// ---------- Streaks ----------
@@ -460,23 +504,34 @@ export class Launcher {
 	 * ended the day before (playing today keeps it going). A single day isn't a
 	 * streak yet.
 	 */
-	streak(game: string): { days: number; state: 'live' | 'pending' } | null {
+	streak(game: string): { days: number; state: "live" | "pending" } | null {
 		const streak = this.streaks[game];
 		const current = this.gameDays[game]!;
 		if (!streak || streak.days < 2) return null;
-		if (streak.last_day === current) return { days: streak.days, state: 'live' };
-		if (streak.last_day === addDays(current, -1)) return { days: streak.days, state: 'pending' };
+		if (streak.last_day === current)
+			return { days: streak.days, state: "live" };
+		if (streak.last_day === addDays(current, -1))
+			return { days: streak.days, state: "pending" };
 		return null;
 	}
 
 	private async loadStreaks(): Promise<void> {
 		try {
-			const { streaks } = await getJson<{ streaks: Record<string, Streak> }>('/api/streaks');
-			const live = () => games.map((g) => g.name).filter((g) => this.streak(g)?.state === 'live');
+			const { streaks } = await getJson<{
+				streaks: Record<string, Streak>;
+			}>("/api/streaks");
+			const live = () =>
+				games
+					.map((g) => g.name)
+					.filter((g) => this.streak(g)?.state === "live");
 			const before = new Set(live());
 			this.streaks = streaks;
 			this.streakUp = new Set(
-				live().filter((g) => this.streakUp.has(g) || (this.sawStreaks && !before.has(g)))
+				live().filter(
+					(g) =>
+						this.streakUp.has(g) ||
+						(this.sawStreaks && !before.has(g))
+				)
 			);
 			this.sawStreaks = true;
 		} catch {
@@ -494,7 +549,9 @@ export class Launcher {
 	private async loadPings(): Promise<void> {
 		if (!boot.rolesEnabled) return;
 		try {
-			const { games } = await getJson<{ games: string[] }>('/api/subscriptions');
+			const { games } = await getJson<{ games: string[] }>(
+				"/api/subscriptions"
+			);
 			this.pings = new Set(games);
 		} catch {
 			// There are no bells, then.
@@ -510,7 +567,7 @@ export class Launcher {
 		};
 		set(subscribed);
 		try {
-			await postJson('/api/subscriptions', { game, subscribed });
+			await postJson("/api/subscriptions", { game, subscribed });
 		} catch {
 			set(!subscribed);
 		}
@@ -523,16 +580,22 @@ export class Launcher {
 	// server, and in the browser so hidden cards don't flash on load.
 
 	editing = $state(false);
-	private hidden = $state.raw<Record<string, HideLevel>>(recallJson('hidden_games') ?? {});
+	private hidden = $state.raw<Record<string, HideLevel>>(
+		recallJson("hidden_games") ?? {}
+	);
 
 	hideLevel(game: string): HideLevel {
-		return this.hidden[game] ?? 'shown';
+		return this.hidden[game] ?? "shown";
 	}
 
 	private async loadHidden(): Promise<void> {
 		try {
 			this.setHidden(
-				(await getJson<{ games: Record<string, HideLevel> }>('/api/hidden')).games
+				(
+					await getJson<{ games: Record<string, HideLevel> }>(
+						"/api/hidden"
+					)
+				).games
 			);
 		} catch {
 			// Those the browser remembers, then.
@@ -541,21 +604,24 @@ export class Launcher {
 
 	private setHidden(hidden: Record<string, HideLevel>): void {
 		this.hidden = hidden;
-		rememberJson('hidden_games', hidden);
+		rememberJson("hidden_games", hidden);
 		this.drawBoards();
 	}
 
 	private setHideLevel(game: string, level: HideLevel): void {
 		const { [game]: _, ...others } = this.hidden;
-		this.setHidden(level === 'shown' ? others : { ...others, [game]: level });
+		this.setHidden(
+			level === "shown" ? others : { ...others, [game]: level }
+		);
 	}
 
 	async cycleHidden(game: string): Promise<void> {
 		const from = this.hideLevel(game);
-		const level = HIDE_CYCLE[(HIDE_CYCLE.indexOf(from) + 1) % HIDE_CYCLE.length]!;
+		const level =
+			HIDE_CYCLE[(HIDE_CYCLE.indexOf(from) + 1) % HIDE_CYCLE.length]!;
 		this.setHideLevel(game, level);
 		try {
-			await postJson('/api/hidden', { game, level });
+			await postJson("/api/hidden", { game, level });
 		} catch {
 			this.setHideLevel(game, from);
 		}
@@ -572,7 +638,12 @@ export class Launcher {
 	private async loadInvites(): Promise<void> {
 		if (!boot.rolesEnabled || !this.servers.length) return;
 		try {
-			this.invites = (await getJson<{ games?: Record<string, string[]> }>('/api/invites')).games ?? {};
+			this.invites =
+				(
+					await getJson<{ games?: Record<string, string[]> }>(
+						"/api/invites"
+					)
+				).games ?? {};
 		} catch {
 			// Every server, then.
 		}
@@ -594,7 +665,7 @@ export class Launcher {
 		const before = this.invites;
 		this.invites = { ...before, [game]: servers };
 		try {
-			await postJson('/api/invites', { game, guilds: servers });
+			await postJson("/api/invites", { game, guilds: servers });
 		} catch {
 			this.invites = before;
 		}
@@ -603,7 +674,9 @@ export class Launcher {
 	// ---------- Stacks of modes ----------
 
 	/** The mode on top of each stack, by group, as last picked in this browser. */
-	private tops = $state.raw<Record<string, string>>(recallJson('stack_tops') ?? {});
+	private tops = $state.raw<Record<string, string>>(
+		recallJson("stack_tops") ?? {}
+	);
 
 	/** The one of `modes` on top. */
 	top(group: string, modes: string[]): string | undefined {
@@ -623,7 +696,7 @@ export class Launcher {
 			.filter((stack) => stack.group === group)
 			.map((stack) => stack.shuffle(game, direction));
 		this.tops = { ...this.tops, [group]: game };
-		rememberJson('stack_tops', this.tops);
+		rememberJson("stack_tops", this.tops);
 		flushSync();
 		for (const play of shuffles) play?.();
 	}

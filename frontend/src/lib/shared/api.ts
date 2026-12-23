@@ -1,4 +1,4 @@
-import { token } from './boot.ts';
+import { token } from "./boot.ts";
 
 export class ApiError extends Error {
 	constructor(readonly status: number) {
@@ -14,16 +14,21 @@ async function read<T>(response: Response): Promise<T> {
 	return response.json();
 }
 
-export async function getJson<T>(path: string, params: Record<string, string> = {}): Promise<T> {
-	return read(await fetch(`${path}?${new URLSearchParams({ token, ...params })}`));
+export async function getJson<T>(
+	path: string,
+	params: Record<string, string> = {}
+): Promise<T> {
+	return read(
+		await fetch(`${path}?${new URLSearchParams({ token, ...params })}`)
+	);
 }
 
 export async function postJson(path: string, body: object): Promise<void> {
 	await read(
 		await fetch(path, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ token, ...body })
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ token, ...body }),
 		})
 	);
 }
@@ -33,6 +38,6 @@ export async function postJson(path: string, body: object): Promise<void> {
 // cookie the proxy reads when a game reports a result.
 export function gameLink(url: string): string {
 	const link = new URL(url);
-	link.searchParams.set('token', token);
+	link.searchParams.set("token", token);
 	return link.toString();
 }

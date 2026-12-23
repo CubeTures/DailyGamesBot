@@ -19,7 +19,7 @@ export function remember(key: string, value: string): void {
 
 export function recallJson<T>(key: string): T | null {
 	try {
-		return JSON.parse(recall(key) ?? 'null');
+		return JSON.parse(recall(key) ?? "null");
 	} catch {
 		return null;
 	}

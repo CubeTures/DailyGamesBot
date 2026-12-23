@@ -43,11 +43,16 @@ export interface Meetings {
 }
 
 /** A group record (src/stats/records.py). */
-export type GameRecord = { player: string; day?: number; live?: boolean; met?: number } & (
-	| { kind: 'best'; value: { score: number } }
-	| { kind: 'fastest'; value: { time: number } }
-	| { kind: 'streak'; value: { days: number } }
-	| { kind: 'champion'; value: { share: number } }
+export type GameRecord = {
+	player: string;
+	day?: number;
+	live?: boolean;
+	met?: number;
+} & (
+	| { kind: "best"; value: { score: number } }
+	| { kind: "fastest"; value: { time: number } }
+	| { kind: "streak"; value: { days: number } }
+	| { kind: "champion"; value: { share: number } }
 );
 
 export interface StandingsRow {
@@ -82,18 +87,23 @@ interface Empty extends Envelope {
 // ---------- The group ----------
 
 /** An award (src/stats/awards.py). */
-export type Award = { player?: string; game?: string; day?: number; result?: Result } & (
-	| { kind: 'best'; result: Result; percent: number }
-	| { kind: 'improved'; player: string; points: number }
-	| { kind: 'upset'; result: Result; other: Result }
-	| { kind: 'photo'; other: string; seconds: number }
-	| { kind: 'allrounder'; games: number }
-	| { kind: 'fullest'; game: string; players: number; winner: string }
+export type Award = {
+	player?: string;
+	game?: string;
+	day?: number;
+	result?: Result;
+} & (
+	| { kind: "best"; result: Result; percent: number }
+	| { kind: "improved"; player: string; points: number }
+	| { kind: "upset"; result: Result; other: Result }
+	| { kind: "photo"; other: string; seconds: number }
+	| { kind: "allrounder"; games: number }
+	| { kind: "fullest"; game: string; players: number; winner: string }
 );
 
 export interface GroupRow extends StandingsRow {
 	/** Since the period before. */
-	moved: number | 'new' | null;
+	moved: number | "new" | null;
 	met: number;
 }
 
@@ -114,7 +124,7 @@ export interface Champion {
 }
 
 export interface GroupReply extends Envelope {
-	page: 'group';
+	page: "group";
 	period: { from: number; to: number; back: number; most_back: number };
 	players: number;
 	finished: number;
@@ -122,7 +132,11 @@ export interface GroupReply extends Envelope {
 	standings: Standings<GroupRow>;
 	chart: { start: number; cut: boolean; lines: ChartLine[] };
 	champions: Champion[];
-	turnout: { from: number; to: number; rows: { player: string; days: Record<number, number> }[] };
+	turnout: {
+		from: number;
+		to: number;
+		rows: { player: string; days: Record<number, number> }[];
+	};
 	matrix: {
 		players: string[];
 		all: number;
@@ -173,7 +187,9 @@ export interface PlayerPage extends Envelope {
 	/** Puzzles by hour of the day; null on anyone else's page. */
 	hours: number[] | null;
 }
-export type PlayerReply = { page: 'player' } & (PlayerPage | (Empty & { player: string }));
+export type PlayerReply = { page: "player" } & (
+	PlayerPage | (Empty & { player: string })
+);
 
 // ---------- A game ----------
 
@@ -204,12 +220,12 @@ export interface Puzzle {
 /** What happened inside a game (src/stats/panel.py). */
 export type Inside = { title: string; results: number } & (
 	| {
-			kind: 'split';
+			kind: "split";
 			parts: { label: string; color: string }[];
 			mine: number[];
 			rest: number[];
 	  }
-	| { kind: 'rounds'; rounds: { name: string; me: number; all: number }[] }
+	| { kind: "rounds"; rounds: { name: string; me: number; all: number }[] }
 );
 
 /** A result with a score, in the chart over time. */
@@ -241,6 +257,8 @@ export interface GamePage extends Envelope {
 	records: GameRecord[];
 	toughest: { day: number; players: number; best: Result } | null;
 }
-export type GameReply = { page: 'game' } & (GamePage | (Empty & { game: string }));
+export type GameReply = { page: "game" } & (
+	GamePage | (Empty & { game: string })
+);
 
 export type Reply = GroupReply | PlayerReply | GameReply;

@@ -15,12 +15,16 @@
 		class="control"
 		aria-label="Previous {unit}"
 		disabled={back >= most}
-		onclick={() => onstep(back + 1)}>‹</button
-	><button
+		onclick={() => onstep(back + 1)}
+	>
+		‹
+	</button><button
 		type="button"
 		class="control"
 		aria-label="Next {unit}"
 		disabled={back <= 0}
-		onclick={() => onstep(back - 1)}>›</button
+		onclick={() => onstep(back - 1)}
 	>
+		›
+	</button>
 </span>

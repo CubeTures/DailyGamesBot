@@ -32,8 +32,12 @@ interface Boot {
 	rolesEnabled: boolean;
 }
 
-export const boot: Boot = JSON.parse(document.getElementById('dgb-boot')!.textContent!);
+export const boot: Boot = JSON.parse(
+	document.getElementById("dgb-boot")!.textContent!
+);
 
 // The server only sends a page for a working token. It stands for the
 // player's Discord ID until an admin resets it (say, after a leak).
-export const token = document.querySelector<HTMLMetaElement>('meta[name="dgb-token"]')!.content;
+export const token = document.querySelector<HTMLMetaElement>(
+	'meta[name="dgb-token"]'
+)!.content;

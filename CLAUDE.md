@@ -19,6 +19,8 @@ uv run alembic revision --autogenerate -m "..."  # migration for a changed model
 docker compose up --build        # everything, in Docker
 npm run dev                      # in frontend/, beside src.proxy: the pages with hot reload
 npm run check                    # in frontend/: types and Svelte's checks
+npm run format                   # in frontend/: format with Prettier (format:check only checks)
+npm run lint                     # in frontend/: ESLint
 npm test                         # in frontend/: unit tests of the pages' logic
 uv run pytest                    # offline unit and site tests + every game has a driver
 uv run pytest tests/site         # the launcher and stats pages, in Chrome
@@ -51,8 +53,8 @@ or the capture runtime changed, run that game's live tests
 (`uv run pytest -m live -k <game>`); see `tests/README.md`.
 
 If the launcher or stats pages (`frontend/`) or their server (`src/launcher/`)
-changed, run `npm run check`, `npm test` and `npm run build` in `frontend/`,
-then `uv run pytest tests/site`, with screenshots recorded on the commit before the
+changed, run `npm run format`, `npm run lint`, `npm run check`, `npm test` and
+`npm run build` in `frontend/`, then `uv run pytest tests/site`, with screenshots recorded on the commit before the
 change (`--update-screenshots`) so it also compares how they look.
 
 Pyright runs in strict mode against `src/` and `tests/`, so every function

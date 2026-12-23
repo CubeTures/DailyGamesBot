@@ -1,8 +1,8 @@
 <!-- @component Whose scores to show, and of which day. -->
 <script lang="ts">
-	import { serverName } from '#lib/shared/format.ts';
-	import { addDays, parseDay } from './days.ts';
-	import { ALL_SERVERS, getLauncher } from './launcher.svelte.ts';
+	import { serverName } from "#lib/shared/format.ts";
+	import { addDays, parseDay } from "./days.ts";
+	import { ALL_SERVERS, getLauncher } from "./launcher.svelte.ts";
 
 	const launcher = getLauncher();
 
@@ -35,8 +35,10 @@
 		type="button"
 		class="control"
 		aria-label="Previous day"
-		onclick={() => launcher.setViewDay(addDays(launcher.shownDay, -1))}>‹</button
+		onclick={() => launcher.setViewDay(addDays(launcher.shownDay, -1))}
 	>
+		‹
+	</button>
 	<input
 		class="control"
 		type="date"
@@ -50,11 +52,18 @@
 		class="control"
 		aria-label="Next day"
 		disabled={launcher.shownDay >= launcher.lastDay}
-		onclick={() => launcher.setViewDay(addDays(launcher.shownDay, 1))}>›</button
+		onclick={() => launcher.setViewDay(addDays(launcher.shownDay, 1))}
 	>
+		›
+	</button>
 	{#if launcher.viewDay}
-		<button type="button" class="control" id="day-today" onclick={() => launcher.setViewDay(null)}
-			>{launcher.home === launcher.today ? 'Today' : 'Tomorrow'}</button
+		<button
+			type="button"
+			class="control"
+			id="day-today"
+			onclick={() => launcher.setViewDay(null)}
 		>
+			{launcher.home === launcher.today ? "Today" : "Tomorrow"}
+		</button>
 	{/if}
 </div>

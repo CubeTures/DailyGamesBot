@@ -1,7 +1,7 @@
 <!-- @component How results divide into a few kinds: the subject's, and everyone else's. -->
 <script lang="ts">
-	import Legend from '../parts/Legend.svelte';
-	import Name from '../parts/Name.svelte';
+	import Legend from "../parts/Legend.svelte";
+	import Name from "../parts/Name.svelte";
 
 	interface Props {
 		parts: { label: string; color: string }[];
@@ -14,7 +14,7 @@
 	// A color of the game's own, or the name of one of the page's shades.
 	const colored = $derived(
 		parts.map(({ label, color }) =>
-			color.startsWith('#') ? { label, color } : { label, cls: color }
+			color.startsWith("#") ? { label, color } : { label, cls: color }
 		)
 	);
 </script>
@@ -28,8 +28,10 @@
 					class={cls}
 					style:flex={share}
 					style:--c={color}
-					data-tip="{label}: {Math.round(share)}%">{share >= 12 ? Math.round(share) + '%' : ''}</i
+					data-tip="{label}: {Math.round(share)}%"
 				>
+					{share >= 12 ? Math.round(share) + "%" : ""}
+				</i>
 			{/if}
 		{/each}
 	</div>

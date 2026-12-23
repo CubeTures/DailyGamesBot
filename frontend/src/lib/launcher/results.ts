@@ -24,12 +24,14 @@ export function isLost(result: Result): boolean {
 }
 
 export function hasScore(result: Result): boolean {
-	return typeof result.data.score === 'number';
+	return typeof result.data.score === "number";
 }
 
 /** Just the number: players know each game's scale, so no "/6". */
 export function formatScore(result: Result): string {
-	return isLost(result) || !hasScore(result) ? '–' : String(result.data.score);
+	return isLost(result) || !hasScore(result)
+		? "–"
+		: String(result.data.score);
 }
 
 // Lower is better unless `higherWins`; outright losses sort last, then no
@@ -57,7 +59,10 @@ export function rank(results: Result[], higherWins: boolean): Result[] {
  * top ones, with the viewer's own in place of the last if lower. Cutting a
  * single row would save nothing, so that never happens.
  */
-export function visibleRanks(ranked: Result[], viewer: string | null): number[] {
+export function visibleRanks(
+	ranked: Result[],
+	viewer: string | null
+): number[] {
 	if (ranked.length <= BOARD_ROWS + 1) return ranked.map((_, i) => i);
 	const top = Array.from({ length: BOARD_ROWS }, (_, i) => i);
 	const mine = ranked.findIndex((r) => r.discord_id === viewer);
@@ -72,5 +77,5 @@ export function groupByGame(results: Result[]): ByGame {
 }
 
 export function playerCount(n: number): string {
-	return n + (n === 1 ? ' player' : ' players');
+	return n + (n === 1 ? " player" : " players");
 }

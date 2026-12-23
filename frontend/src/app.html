@@ -2,17 +2,24 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/>
+		<link
+			rel="icon"
+			type="image/png"
+			href="/favicon.png"
+		/>
 		<!--DGB_BOOT-->
 		<script>
 			// The /play link's token is in the page and a cookie by now: keep it out
 			// of the address bar, before the router notes the address.
 			(function () {
 				var url = new URL(location.href);
-				if (!url.searchParams.has('token')) return;
-				url.searchParams.delete('token');
-				history.replaceState(null, '', url);
+				if (!url.searchParams.has("token")) return;
+				url.searchParams.delete("token");
+				history.replaceState(null, "", url);
 			})();
 		</script>
 		%sveltekit.head%

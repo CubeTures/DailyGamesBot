@@ -7,13 +7,16 @@
 		cls?: string;
 		color?: string | null;
 	}
-	import Name from './Name.svelte';
+	import Name from "./Name.svelte";
 
 	let { items }: { items: Item[] } = $props();
 </script>
 
 <p class="note legend">
-	{#each items as { label, player, cls, color }, i (i)}<span class={cls} style:--c={color}
-			>{#if player}<Name {player} />{:else}{label}{/if}</span
-		>{/each}
+	{#each items as { label, player, cls, color }, i (i)}<span
+			class={cls}
+			style:--c={color}
+		>
+			{#if player}<Name {player} />{:else}{label}{/if}
+		</span>{/each}
 </p>

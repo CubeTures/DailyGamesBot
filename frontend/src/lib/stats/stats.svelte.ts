@@ -1,11 +1,11 @@
 // What the stats pages show, asking the server for it, and how they write
 // what depends on that. The server does the maths (src/stats/).
-import { createContext, tick } from 'svelte';
-import { innerWidth } from 'svelte/reactivity/window';
-import { ApiError, getJson } from '#lib/shared/api.ts';
-import { boot, type Game } from '#lib/shared/boot.ts';
-import { playerName, serverName } from '#lib/shared/format.ts';
-import { recallJson, rememberJson } from '#lib/shared/storage.ts';
+import { createContext, tick } from "svelte";
+import { innerWidth } from "svelte/reactivity/window";
+import { ApiError, getJson } from "#lib/shared/api.ts";
+import { boot, type Game } from "#lib/shared/boot.ts";
+import { playerName, serverName } from "#lib/shared/format.ts";
+import { recallJson, rememberJson } from "#lib/shared/storage.ts";
 import {
 	everyoneIn,
 	hasAll,
@@ -13,14 +13,21 @@ import {
 	othersIn,
 	pickedPeople,
 	restorePick,
-	type Pick
-} from './pick.ts';
-import type { GameRecord, People, PickableServer, Reply, Result, Scale } from './replies.ts';
-import { count, duration, isWin, plural, signed } from './text.ts';
+	type Pick,
+} from "./pick.ts";
+import type {
+	GameRecord,
+	People,
+	PickableServer,
+	Reply,
+	Result,
+	Scale,
+} from "./replies.ts";
+import { count, duration, isWin, plural, signed } from "./text.ts";
 
 const DAY_MS = 864e5;
 
-export type PageName = Reply['page'];
+export type PageName = Reply["page"];
 export interface Route {
 	page: PageName;
 	/** A Discord ID or a game's name. */
@@ -29,10 +36,10 @@ export interface Route {
 
 /** What the server is asked for. */
 export interface Asked {
-	period: 'week' | 'month' | 'all';
+	period: "week" | "month" | "all";
 	/** Periods before the current one. */
 	back: number;
-	by: 'share' | 'elo';
+	by: "share" | "elo";
 	/** The game whose matrix shows, or '' for all. */
 	matrix: string;
 	versus: string;
@@ -51,12 +58,14 @@ export interface Look {
 }
 
 /** The games the stats pages cover, by name. */
-export const GAMES: Record<string, Game & { stats: NonNullable<Game['stats']> }> =
-	Object.fromEntries(
-		Object.values(boot.games).flatMap((game) =>
-			game.stats ? [[game.name, { ...game, stats: game.stats }]] : []
-		)
-	);
+export const GAMES: Record<
+	string,
+	Game & { stats: NonNullable<Game["stats"]> }
+> = Object.fromEntries(
+	Object.values(boot.games).flatMap((game) =>
+		game.stats ? [[game.name, { ...game, stats: game.stats }]] : []
+	)
+);
 
 export function titleOf(game: string): string {
 	return GAMES[game]!.fullTitle;
@@ -65,15 +74,22 @@ export function titleOf(game: string): string {
 /** #group, #player-<Discord ID> or #game-<name>. */
 function routeIn(hash: string): Route {
 	const [, page, id] = /^#(player|game)-(\w+)$/.exec(hash) ?? [];
-	if (page === 'player' || (page === 'game' && Object.hasOwn(GAMES, id!))) return { page, id: id! };
-	return { page: 'group', id: '' };
+	if (page === "player" || (page === "game" && Object.hasOwn(GAMES, id!)))
+		return { page, id: id! };
+	return { page: "group", id: "" };
 }
 
 export class Stats {
 	/** Who can be picked. null until the server has said. */
 	private people = $state.raw<People | null>(null);
 	private route = $state.raw<Route>(routeIn(location.hash));
-	private asked: Asked = { period: 'month', back: 0, by: 'share', matrix: '', versus: '' };
+	private asked: Asked = {
+		period: "month",
+		back: 0,
+		by: "share",
+		matrix: "",
+		versus: "",
+	};
 
 	/**
 	 * The page showing, with what it was asked for. null while loading; the
@@ -81,7 +97,13 @@ export class Stats {
 	 */
 	shown = $state.raw<{ reply: Reply; asked: Asked } | null>(null);
 	error = $state<string | null>(null);
-	look = $state.raw<Look>({ open: '', sort: 'played', month: 0, day: null, rival: null });
+	look = $state.raw<Look>({
+		open: "",
+		sort: "played",
+		month: 0,
+		day: null,
+		rival: null,
+	});
 
 	/** Phones get fewer columns and lines, not smaller ones. */
 	phone = $derived((innerWidth.current ?? 0) <= 600);
@@ -92,10 +114,14 @@ export class Stats {
 
 	async start(): Promise<void> {
 		try {
-			const people = await getJson<People>('/api/stats/people');
+			const people = await getJson<People>("/api/stats/people");
 			// The primary server first.
-			people.servers.sort((a, b) => Number(b.id === people.primary) - Number(a.id === people.primary));
-			this.pick = restorePick(recallJson('stats_pick'), people);
+			people.servers.sort(
+				(a, b) =>
+					Number(b.id === people.primary) -
+					Number(a.id === people.primary)
+			);
+			this.pick = restorePick(recallJson("stats_pick"), people);
 			this.people = people;
 		} catch (e) {
 			this.fail(e);
@@ -111,8 +137,14 @@ export class Stats {
 		if (route.page !== this.route.page || route.id !== this.route.id) {
 			this.route = route;
 			this.shown = null;
-			this.asked = { ...this.asked, versus: '' };
-			this.look = { ...this.look, day: null, rival: null, month: 0, open: '' };
+			this.asked = { ...this.asked, versus: "" };
+			this.look = {
+				...this.look,
+				day: null,
+				rival: null,
+				month: 0,
+				open: "",
+			};
 		}
 		this.load();
 	}
@@ -130,22 +162,26 @@ export class Stats {
 		const request = ++this.requests;
 		const { asked } = this;
 		const params: Record<string, string> = {
-			tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-			guilds: this.pick.guilds.join(','),
-			people: [this.me, ...this.pick.people].join(',')
+			tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+			guilds: this.pick.guilds.join(","),
+			people: [this.me, ...this.pick.people].join(","),
 		};
-		if (page === 'group') {
+		if (page === "group") {
 			const { period, back, by, matrix } = asked;
 			Object.assign(params, { period, back: String(back), by, matrix });
-		} else if (page === 'player') params.id = id;
+		} else if (page === "player") params.id = id;
 		else Object.assign(params, { game: id, versus: asked.versus });
 		this.error = null;
 		try {
-			const reply = { page, ...(await getJson<object>(`/api/stats/${page}`, params)) } as Reply;
+			const reply = {
+				page,
+				...(await getJson<object>(`/api/stats/${page}`, params)),
+			} as Reply;
 			if (request !== this.requests) return;
 			const moved = !this.shown;
 			// It may not go back as far as asked.
-			if (reply.page === 'group') this.asked = { ...asked, back: reply.period.back };
+			if (reply.page === "group")
+				this.asked = { ...asked, back: reply.period.back };
 			this.shown = { reply, asked: this.asked };
 			if (!moved) return;
 			await tick();
@@ -169,20 +205,29 @@ export class Stats {
 		if (!this.people) return [];
 		const { page, id } = this.route;
 		return [
-			{ page: 'group', href: '#group', label: 'Group' },
+			{ page: "group", href: "#group", label: "Group" },
 			{
-				page: 'player',
-				href: '#player-' + this.me,
-				label: page === 'player' && !this.isMe(id) ? 'Players' : 'You'
+				page: "player",
+				href: "#player-" + this.me,
+				label: page === "player" && !this.isMe(id) ? "Players" : "You",
 			},
-			{ page: 'game', href: '#game-' + (page === 'game' ? id : this.people.favourite), label: 'Games' }
+			{
+				page: "game",
+				href: "#game-" + (page === "game" ? id : this.people.favourite),
+				label: "Games",
+			},
 		].map((link) => ({ ...link, current: link.page === page }));
 	});
 
 	title = $derived.by(() => {
-		if (!this.shown) return 'Daily Games stats';
+		if (!this.shown) return "Daily Games stats";
 		const { page, id } = this.route;
-		const title = page === 'group' ? 'Group' : page === 'player' ? this.nameOf(id) : titleOf(id);
+		const title =
+			page === "group"
+				? "Group"
+				: page === "player"
+					? this.nameOf(id)
+					: titleOf(id);
 		return `${title} – Daily Games stats`;
 	});
 
@@ -197,16 +242,23 @@ export class Stats {
 		return this.look.open === list;
 	}
 	toggleOpen(list: string): void {
-		this.look = { ...this.look, open: this.isOpen(list) ? '' : list };
+		this.look = { ...this.look, open: this.isOpen(list) ? "" : list };
 	}
 
 	/**
 	 * For a long list that shows its first `n` rows and the viewer's own until
 	 * it's opened, or all if that would save only a row or two.
 	 */
-	shorten<Row>(list: string, rows: Row[], n: number, playerOf?: (row: Row) => string): Row[] {
+	shorten<Row>(
+		list: string,
+		rows: Row[],
+		n: number,
+		playerOf?: (row: Row) => string
+	): Row[] {
 		if (this.isOpen(list) || rows.length <= n + 2) return rows;
-		return rows.filter((row, i) => i < n || (playerOf && this.isMe(playerOf(row))));
+		return rows.filter(
+			(row, i) => i < n || (playerOf && this.isMe(playerOf(row)))
+		);
 	}
 
 	// ---------- Who is compared ----------
@@ -214,29 +266,36 @@ export class Stats {
 	// saved in the browser.
 
 	private pick = $state.raw<Pick>({ guilds: [], people: [] });
-	picked = $derived(this.people ? pickedPeople(this.pick, this.people) : new Set<string>());
+	picked = $derived(
+		this.people ? pickedPeople(this.pick, this.people) : new Set<string>()
+	);
 
 	get servers(): PickableServer[] {
 		return this.people?.servers ?? [];
 	}
 	/** The viewer. */
 	get me(): string {
-		return this.people?.me ?? '';
+		return this.people?.me ?? "";
 	}
-	primaryServer = $derived(this.servers.find((s) => s.id === this.people?.primary));
+	primaryServer = $derived(
+		this.servers.find((s) => s.id === this.people?.primary)
+	);
 	/** The server picked with nobody else, if the pick is one. */
 	pickedServer = $derived(
 		this.servers.find((s) => {
 			const others = this.othersIn(s);
-			return others.length === this.picked.size - 1 && hasAll(this.picked, others);
+			return (
+				others.length === this.picked.size - 1 &&
+				hasAll(this.picked, others)
+			);
 		})
 	);
 	pickName = $derived.by(() => {
 		if (this.pickedServer) return serverName(this.pickedServer);
-		if (this.picked.size === 1) return 'Just you';
+		if (this.picked.size === 1) return "Just you";
 		return this.picked.size === everyoneIn(this.servers, this.me).size
-			? 'All your servers'
-			: count(this.picked.size) + ' people';
+			? "All your servers"
+			: count(this.picked.size) + " people";
 	});
 
 	othersIn(server: PickableServer): string[] {
@@ -248,7 +307,7 @@ export class Stats {
 
 	private setPick(picked: ReadonlySet<string>, whole: string[]): void {
 		this.pick = makePick(picked, whole, this.people!);
-		rememberJson('stats_pick', this.pick);
+		rememberJson("stats_pick", this.pick);
 		this.load();
 	}
 	pickOnly(servers: PickableServer[]): void {
@@ -264,14 +323,21 @@ export class Stats {
 			else picked.delete(id);
 		}
 		const { guilds } = this.pick;
-		this.setPick(picked, on ? [...guilds, server.id] : guilds.filter((id) => id !== server.id));
+		this.setPick(
+			picked,
+			on
+				? [...guilds, server.id]
+				: guilds.filter((id) => id !== server.id)
+		);
 	}
 	togglePerson(id: string, on: boolean): void {
 		const picked = new Set(this.picked);
 		if (on) picked.add(id);
 		else picked.delete(id);
 		// Ticking the last of a server picks the server.
-		const theirs = on ? this.servers.filter((s) => s.members.includes(id)) : [];
+		const theirs = on
+			? this.servers.filter((s) => s.members.includes(id))
+			: [];
 		this.setPick(picked, [...this.pick.guilds, ...theirs.map((s) => s.id)]);
 	}
 
@@ -281,15 +347,16 @@ export class Stats {
 		return id === this.me;
 	}
 	nameOf(id: string): string {
-		return this.isMe(id) ? 'You' : playerName(id, this.people?.names[id]);
+		return this.isMe(id) ? "You" : playerName(id, this.people?.names[id]);
 	}
 	/** The same, mid-sentence. */
 	nameInSentence(id: string): string {
-		return this.isMe(id) ? 'you' : this.nameOf(id);
+		return this.isMe(id) ? "you" : this.nameOf(id);
 	}
 	/** Sorts by name, the viewer first. */
 	byName = (a: string, b: string): number =>
-		Number(this.isMe(b)) - Number(this.isMe(a)) || this.nameOf(a).localeCompare(this.nameOf(b));
+		Number(this.isMe(b)) - Number(this.isMe(a)) ||
+		this.nameOf(a).localeCompare(this.nameOf(b));
 
 	// Whether there's anyone from outside the primary server to tell its
 	// players from.
@@ -297,7 +364,10 @@ export class Stats {
 		const { primaryServer, picked } = this;
 		if (!primaryServer) return false;
 		const reply = this.shown?.reply;
-		const listed = [...picked, ...(reply?.page === 'player' ? [reply.player] : [])];
+		const listed = [
+			...picked,
+			...(reply?.page === "player" ? [reply.player] : []),
+		];
 		return listed.some((id) => !primaryServer.members.includes(id));
 	});
 
@@ -307,8 +377,10 @@ export class Stats {
 	 * are others.
 	 */
 	whoClass(id: string): string {
-		if (this.isMe(id)) return 'me';
-		return this.mixed && this.primaryServer?.members.includes(id) ? 'primary' : '';
+		if (this.isMe(id)) return "me";
+		return this.mixed && this.primaryServer?.members.includes(id)
+			? "primary"
+			: "";
 	}
 
 	// ---------- Writing scores ----------
@@ -323,29 +395,31 @@ export class Stats {
 
 	/** A score of `game`, or an average of some. */
 	formatScore(game: string, n: number | null): string {
-		if (n === null) return '–';
+		if (n === null) return "–";
 		const { scoreIsPar, scoreSuffix } = GAMES[game]!.stats;
 		const tenths = Math.round(n * 10) / 10;
-		if (scoreIsPar) return n === 0 ? 'par' : signed(tenths);
+		if (scoreIsPar) return n === 0 ? "par" : signed(tenths);
 		const { step, top } = this.scaleOf(game);
 		const shown = step < 1 || top <= 10 ? tenths : Math.round(n);
-		return (shown < 0 ? '−' + Math.abs(shown) : count(shown)) + scoreSuffix;
+		return (shown < 0 ? "−" + Math.abs(shown) : count(shown)) + scoreSuffix;
 	}
 	/** A loss is "–", as on the launcher. */
 	resultScore(result: Result): string {
-		return isWin(result) ? this.formatScore(result.game, result.score) : '–';
+		return isWin(result)
+			? this.formatScore(result.game, result.score)
+			: "–";
 	}
 	/** A game's group record. */
 	recordValue(record: GameRecord, game: string): string {
 		switch (record.kind) {
-			case 'best':
+			case "best":
 				return this.formatScore(game, record.value.score);
-			case 'fastest':
+			case "fastest":
 				return duration(record.value.time);
-			case 'streak':
-				return plural(record.value.days, 'day');
-			case 'champion':
-				return record.value.share + '% beaten';
+			case "streak":
+				return plural(record.value.days, "day");
+			case "champion":
+				return record.value.share + "% beaten";
 		}
 	}
 
@@ -356,22 +430,27 @@ export class Stats {
 	}
 	/** The other way round. */
 	dayOf(date: Date): number {
-		return Math.round((date.getTime() - Date.parse(this.shown!.reply.first)) / DAY_MS);
+		return Math.round(
+			(date.getTime() - Date.parse(this.shown!.reply.first)) / DAY_MS
+		);
 	}
 	formatDay(day: number): string {
 		const { today } = this.shown!.reply;
-		if (day === today) return 'Today';
+		if (day === today) return "Today";
 		const date = this.utcDate(day);
-		const thisYear = date.getUTCFullYear() === this.utcDate(today).getUTCFullYear();
-		return date.toLocaleDateString('en-US', {
-			month: 'short',
-			day: 'numeric',
-			year: thisYear ? undefined : 'numeric',
-			timeZone: 'UTC'
+		const thisYear =
+			date.getUTCFullYear() === this.utcDate(today).getUTCFullYear();
+		return date.toLocaleDateString("en-US", {
+			month: "short",
+			day: "numeric",
+			year: thisYear ? undefined : "numeric",
+			timeZone: "UTC",
 		});
 	}
 	formatDays(from: number, to: number): string {
-		return from === to ? this.formatDay(from) : `${this.formatDay(from)} – ${this.formatDay(to)}`;
+		return from === to
+			? this.formatDay(from)
+			: `${this.formatDay(from)} – ${this.formatDay(to)}`;
 	}
 
 	// ---------- Pointing at things ----------
@@ -380,11 +459,11 @@ export class Stats {
 	lit = $state<string | null>(null);
 }
 
-export const RECORD_TITLES: Record<GameRecord['kind'], string> = {
-	best: 'Best score',
-	fastest: 'Fastest',
-	streak: 'Longest streak',
-	champion: 'Champion'
+export const RECORD_TITLES: Record<GameRecord["kind"], string> = {
+	best: "Best score",
+	fastest: "Fastest",
+	streak: "Longest streak",
+	champion: "Champion",
 };
 
 export const [getStats, setStats] = createContext<Stats>();

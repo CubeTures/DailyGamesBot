@@ -1,13 +1,13 @@
 <!-- @component The subject's scores over time, and whoever they're compared with. -->
 <script lang="ts">
-	import { linePath, widthOf, type Point } from '../chart.ts';
-	import GridLine from '../parts/GridLine.svelte';
-	import Legend from '../parts/Legend.svelte';
-	import Panel from '../parts/Panel.svelte';
-	import PlayerDropdown from '../parts/PlayerDropdown.svelte';
-	import type { GamePage, Win } from '../replies.ts';
-	import { GAMES, getStats } from '../stats.svelte.ts';
-	import { clamp, duration, mean, median } from '../text.ts';
+	import { linePath, widthOf, type Point } from "../chart.ts";
+	import GridLine from "../parts/GridLine.svelte";
+	import Legend from "../parts/Legend.svelte";
+	import Panel from "../parts/Panel.svelte";
+	import PlayerDropdown from "../parts/PlayerDropdown.svelte";
+	import type { GamePage, Win } from "../replies.ts";
+	import { GAMES, getStats } from "../stats.svelte.ts";
+	import { clamp, duration, mean, median } from "../text.ts";
 
 	let { reply }: { reply: GamePage } = $props();
 
@@ -22,7 +22,7 @@
 	/** How many results each point of the line covers. */
 	const smoothing = $derived(results.length > 100 ? 28 : 7);
 	const height = $derived(
-		inside?.kind === 'rounds' && stats.wide ? 330 : stats.phone ? 240 : 210
+		inside?.kind === "rounds" && stats.wide ? 330 : stats.phone ? 240 : 210
 	);
 	let width = $state(0);
 
@@ -39,7 +39,8 @@
 		const to = reply.last;
 		const [low, high] = range([...results, ...versus]);
 		const from = Math.min(to - 1, results[0]!.day, versus[0]?.day ?? to);
-		const x = (day: number) => LEFT + ((day - from) / (to - from)) * (width - LEFT - 8);
+		const x = (day: number) =>
+			LEFT + ((day - from) / (to - from)) * (width - LEFT - 8);
 		const y = (score: number) => {
 			const t = clamp((score - low) / (high - low), 0, 1);
 			return 10 + (higherWins ? 1 - t : t) * (height - 40);
@@ -47,22 +48,30 @@
 		const line = (wins: Win[]) =>
 			linePath(
 				wins.map((r, i): Point => {
-					const latest = wins.slice(Math.max(0, i - smoothing + 1), i + 1);
-					return [x(r.day), y(average(latest.map((other) => other.score)))];
+					const latest = wins.slice(
+						Math.max(0, i - smoothing + 1),
+						i + 1
+					);
+					return [
+						x(r.day),
+						y(average(latest.map((other) => other.score))),
+					];
 				})
 			);
 		// Dates along the bottom, at the ends and evenly between if there's room.
 		const between =
-			width < 460 ? [] : [1 / 3, 2 / 3].map((t) => Math.round(from + (to - from) * t));
+			width < 460
+				? []
+				: [1 / 3, 2 / 3].map((t) => Math.round(from + (to - from) * t));
 		const days = [from, ...between, to].map((day) => ({
 			day,
-			anchor: day === to ? 'end' : day === from ? 'start' : 'middle'
+			anchor: day === to ? "end" : day === from ? "start" : "middle",
 		}));
 		return { x, y, line, days, scores: [low, (low + high) / 2, high] };
 	});
 
 	function tip(r: Win): string {
-		const time = r.time === null ? '' : ' in ' + duration(r.time);
+		const time = r.time === null ? "" : " in " + duration(r.time);
 		return `${stats.formatDay(r.day)}: ${stats.resultScore(r)}${time}`;
 	}
 </script>
@@ -71,7 +80,7 @@
 	<PlayerDropdown
 		label="Compare with"
 		players={reply.compare}
-		value={reply.versus ?? ''}
+		value={reply.versus ?? ""}
 		none="Compare with…"
 		onpick={(versus) => stats.ask({ versus })}
 	/>
@@ -80,7 +89,7 @@
 <Panel
 	title="Over time"
 	{game}
-	cls={inside ? undefined : 'wide'}
+	cls={inside ? undefined : "wide"}
 	info="Better is up. Lines are the {few
 		? 'average'
 		: 'median'} of the last {smoothing} results."
@@ -89,7 +98,11 @@
 	{#if results.length < 3}
 		<p>Needs three results.</p>
 	{:else}
-		<svg class="chart" {height} {@attach widthOf((w) => (width = w))}>
+		<svg
+			class="chart"
+			{height}
+			{@attach widthOf((w) => (width = w))}
+		>
 			{#if width}
 				{const { x, y, line, days, scores } = $derived(plot)}
 				{#each scores as score, i (i)}
@@ -101,22 +114,47 @@
 					/>
 				{/each}
 				{#each days as { day, anchor }, i (i)}
-					<text x={x(day)} y={height - 4} text-anchor={anchor}>{stats.formatDay(day)}</text>
+					<text
+						x={x(day)}
+						y={height - 4}
+						text-anchor={anchor}
+					>
+						{stats.formatDay(day)}
+					</text>
 				{/each}
 				{#each results as r, i (i)}
-					<circle class="dot" cx={x(r.day)} cy={y(r.score)} r={results.length > 100 ? 2.5 : 3.5} />
+					<circle
+						class="dot"
+						cx={x(r.day)}
+						cy={y(r.score)}
+						r={results.length > 100 ? 2.5 : 3.5}
+					/>
 				{/each}
-				{#if versus.length}<path class="ink versus" d={line(versus)} />{/if}
-				<path class="ink mine" d={line(results)} />
+				{#if versus.length}<path
+						class="ink versus"
+						d={line(versus)}
+					/>{/if}
+				<path
+					class="ink mine"
+					d={line(results)}
+				/>
 				{#each results as r, i (i)}
-					<circle class="hit" cx={x(r.day)} cy={y(r.score)} r="10" data-tip={tip(r)} />
+					<circle
+						class="hit"
+						cx={x(r.day)}
+						cy={y(r.score)}
+						r="10"
+						data-tip={tip(r)}
+					/>
 				{/each}
 			{/if}
 		</svg>
 		<Legend
 			items={[
-				{ cls: 'mine', player: subject },
-				...(versus.length ? [{ cls: 'versus', player: reply.versus! }] : [])
+				{ cls: "mine", player: subject },
+				...(versus.length
+					? [{ cls: "versus", player: reply.versus! }]
+					: []),
 			]}
 		/>
 	{/if}

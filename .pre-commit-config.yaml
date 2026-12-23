@@ -24,6 +24,22 @@ repos:
         files: ^(games/|src/games/)
         pass_filenames: false
 
+      # Rewrites what isn't formatted, which fails the commit; needs `npm ci`
+      # in frontend/.
+      - id: prettier
+        name: prettier
+        entry: npm --prefix frontend run format
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+
+      - id: eslint
+        name: eslint
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+
       # Types and Svelte's own checks; needs `npm ci` in frontend/.
       - id: svelte-check
         name: svelte-check

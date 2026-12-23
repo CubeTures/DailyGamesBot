@@ -1,6 +1,6 @@
 <!-- @component A page's title, with details below it and controls at its right. -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import type { Snippet } from "svelte";
 
 	interface Props {
 		title: Snippet;

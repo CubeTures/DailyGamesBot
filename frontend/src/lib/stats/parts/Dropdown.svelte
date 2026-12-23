@@ -8,7 +8,12 @@
 	let { label, options, value, onpick }: Props = $props();
 </script>
 
-<select class="control" aria-label={label} {value} onchange={(e) => onpick(e.currentTarget.value)}>
+<select
+	class="control"
+	aria-label={label}
+	{value}
+	onchange={(e) => onpick(e.currentTarget.value)}
+>
 	{#each options as [option, text] (option)}
 		<option value={option}>{text}</option>
 	{/each}
