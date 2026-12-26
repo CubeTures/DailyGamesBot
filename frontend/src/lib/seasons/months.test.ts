@@ -41,3 +41,12 @@ test.each(MONTHS)("%s has about half the cards decorated", (month) => {
 	expect(places.length).toBeGreaterThanOrEqual(10);
 	expect(places.length).toBeLessThanOrEqual(11);
 });
+
+test.each(MONTHS)("%s has particles for both themes", (month) => {
+	const { particles } = files[`./months/${month}.ts`]!;
+	for (const dark of [false, true]) {
+		const spec = particles(dark);
+		expect(spec.n).toBeGreaterThan(0);
+		expect(JSON.stringify(spec)).not.toMatch(/undefined|NaN|null|\[object/);
+	}
+});

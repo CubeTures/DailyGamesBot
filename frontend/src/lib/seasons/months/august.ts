@@ -123,4 +123,5 @@ export default {
 			at(0, 0, sunflower(16), 0.72) + at(14, 0, sunflower(8), 0.6)
 		),
 	},
+	particles: () => ({ kind: "firefly", n: 20 }),
 } satisfies Month;

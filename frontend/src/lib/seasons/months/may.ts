@@ -345,4 +345,15 @@ export default {
 		12: corner("right:2px;top:1px", daisyChain()),
 		18: perch(66, nest()),
 	},
+	particles: () => ({
+		kind: "drift",
+		n: 14,
+		speed: 17,
+		sway: 46,
+		spin: 0.7,
+		flutter: true,
+		sprites: ["#f7bcd0", "#f0c3d2", "#f4a9c4"].map((c) =>
+			svg(14, 12, p("M7 11C1 9 0 3 4 1L7 3L10 1C14 3 13 9 7 11Z", c))
+		),
+	}),
 } satisfies Month;

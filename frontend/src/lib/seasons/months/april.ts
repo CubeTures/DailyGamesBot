@@ -161,4 +161,5 @@ export default {
 		14: perch(28, frog()),
 		15: corner("right:3px;top:3px", rainbow()),
 	},
+	particles: () => ({ kind: "rain", n: 55 }),
 } satisfies Month;

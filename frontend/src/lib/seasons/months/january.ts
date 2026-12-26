@@ -237,4 +237,13 @@ export default {
 		),
 	},
 	caps: { places: [1, 15], draw: snowCap },
+	particles: (dark) => ({
+		kind: "drift",
+		n: 46,
+		speed: 26,
+		sway: 26,
+		sprites: [1.6, 2.3, 3].map((r) =>
+			svg(8, 8, dot(4, 4, r, dark ? "#a9bfd8" : "#a3c0de"))
+		),
+	}),
 } satisfies Month;

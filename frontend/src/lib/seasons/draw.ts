@@ -2,6 +2,8 @@
 // strings end up as innerHTML (art.ts), so nothing a player or a game is
 // called may go in one.
 
+import type { Particles } from "./particles/spec.ts";
+
 /** What's on a card. It's drawn around the point that `where`, as CSS, puts it at. */
 export interface Ornament {
 	where: string;
@@ -22,6 +24,8 @@ export interface Month {
 	cards: Record<number, Ornament>;
 	/** Drawn along the whole top edge of some more. */
 	caps?: { places: number[]; draw: (width: number, place: number) => string };
+	/** Behind the page, all over it. */
+	particles: (dark: boolean) => Particles;
 }
 
 /** As high as a strip is, unless it says. */

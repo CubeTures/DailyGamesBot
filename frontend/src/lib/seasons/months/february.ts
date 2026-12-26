@@ -179,4 +179,17 @@ export default {
 		14: corner("right:14px;top:4px", at(0, 0, letter(), 0.95, 10)),
 		17: perch(30, `<g transform="scale(-1 1)">${lovebird("#e08a9c")}</g>`),
 	},
+	particles: () => ({
+		kind: "drift",
+		n: 16,
+		speed: -34,
+		sway: 22,
+		sprites: (
+			[
+				["#f2a3b3", "#ea91a4"],
+				["#e8899d", "#dd7a90"],
+				["#f7c3cd", "#f2b3c0"],
+			] as const
+		).map(([c, d]) => svg(20, 20, at(10, 11, heart(c, d)))),
+	}),
 } satisfies Month;

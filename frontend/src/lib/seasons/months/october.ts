@@ -208,4 +208,9 @@ export default {
 		11: perch(74, at(0, 0, candyCorn()) + at(16, 0, candyCorn(), 0.8, 10)),
 		12: perch(66, at(0, 0, candyCorn(), 1, -6)),
 	},
+	particles: (dark) => ({
+		kind: "bat",
+		n: 11,
+		sprite: svg(40, 20, at(20, 10, bat(dark ? "#8d77ad" : "#5f4b7a"))),
+	}),
 } satisfies Month;

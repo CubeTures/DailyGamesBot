@@ -99,6 +99,7 @@ class Season:
         self.symbol = page.locator('[data-season="symbol"]')
         self.footer = page.locator('[data-season="footer"]')
         self.cards = page.locator('[data-season="card"]')
+        self.particles = page.locator('[data-season="particles"] canvas')
 
 
 class Stats:

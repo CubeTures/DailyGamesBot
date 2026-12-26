@@ -113,7 +113,10 @@ needs full type annotations. Its config is `[tool.pyright]` in
   has a file of drawings per month, made with `draw.ts` (`things.ts` has those
   several months use), `season.svelte.ts` picks and loads the month's,
   `Season.svelte` and `SeasonSymbol.svelte` place them, and `layers.ts` and
-  `seasons.css` move them
+  `seasons.css` move them. `particles/` is the month's particles, run by
+  tsParticles: `kinds.ts` puts each kind in its terms, `shapes.ts` draws what a
+  picture can't be, and `clearings.ts` finds open page for those that appear in
+  place
 - `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), `/announcement`
@@ -215,6 +218,10 @@ needs full type annotations. Its config is `[tool.pyright]` in
   0.03°: browsers snap upright things to whole pixels, so slow movement
   stutters without that. Movement stays small and slow, and what shows only
   for a moment has to be hidden by default, for reduced motion.
+  The particles are on a canvas fixed behind the page, but scroll with it
+  (`scroll.ts` moves them), and tsParticles is loaded only
+  for whoever hasn't asked for less motion. Its packages have to be of one exact
+  version, and its image shape isn't used, as it draws the SVG anew every frame.
 - **Stats pages.** `/stats` (linked from the launcher's header) is a second
   page: `#group`, `#player-DISCORD_ID` and `#game-NAME`. The server does the
   maths and the page only draws. One picker on every page says who is

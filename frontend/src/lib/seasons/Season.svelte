@@ -2,15 +2,19 @@
      the top and a scene along the bottom. (SeasonSymbol.svelte is placed by the page.) -->
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import { MediaQuery } from "svelte/reactivity";
 	import Art from "./Art.svelte";
 	import { FOOTER_HEIGHT, STRIP_HEIGHT } from "./draw.ts";
 	import MonthSwitcher from "./MonthSwitcher.svelte";
+	import Particles from "./Particles.svelte";
 	import { getSeason } from "./season.svelte.ts";
 	import "./seasons.css";
 
 	let { children }: { children: Snippet } = $props();
 
 	const season = getSeason();
+	const dark = new MediaQuery("prefers-color-scheme: dark");
+	const particles = $derived(season.art?.particles(dark.current));
 	// In px, without a scrollbar. The art is redrawn when it changes, but not
 	// with the height: a phone's changes as its toolbar hides.
 	let width = $state(0);
@@ -33,6 +37,7 @@
 		class="season-wash absolute inset-x-0 top-0 -z-2 h-[460px]"
 		aria-hidden="true"
 	></div>
+	{#if particles}<Particles {particles} />{/if}
 	{#if season.art && width}
 		<Art
 			part="strip"

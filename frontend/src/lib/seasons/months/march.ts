@@ -206,4 +206,5 @@ export default {
 		15: perch(30, at(0, 0, crocus("#e9b93c", "#f5d267"))),
 		17: corner("right:12px;top:5px", at(0, 0, shamrock(), 1, 18)),
 	},
+	particles: () => ({ kind: "gust", n: 7 }),
 } satisfies Month;

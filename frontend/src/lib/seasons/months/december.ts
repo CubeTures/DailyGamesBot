@@ -9,6 +9,7 @@ import {
 	line,
 	mist,
 	p,
+	range,
 	strew,
 	svg,
 	swags,
@@ -67,6 +68,14 @@ const bauble = (c: string) =>
 	box(-2, 6, 4, 3, "#d8b659", 0.8) +
 	dot(0, 15, 6.5, c) +
 	line("M-6 15Q0 18 6 15", "#fff9", 1.5);
+
+/** A paper snowflake, as they fall. */
+const flake = (c: string) =>
+	range(
+		6,
+		(i) =>
+			`<g transform="rotate(${i * 60})">${line("M0 0V-10M0 -5L-3 -8M0 -5L3 -8", c, 1.3)}</g>`
+	);
 
 export default {
 	strip: (w) =>
@@ -172,4 +181,14 @@ export default {
 		16: corner("right:9px;top:7px", at(0, 0, holly(), 0.95, 45)),
 		18: corner("right:18px;top:-5px", anim("hang", stocking(), 1)),
 	},
+	particles: (dark) => ({
+		kind: "drift",
+		n: 16,
+		speed: 15,
+		sway: 30,
+		spin: 0.35,
+		sprites: (dark ? ["#9cc5bb", "#d3b46f"] : ["#8fb5ac", "#c9a860"]).map(
+			(c) => svg(26, 26, at(13, 13, flake(c), 1.05))
+		),
+	}),
 } satisfies Month;

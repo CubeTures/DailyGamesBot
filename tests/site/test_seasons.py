@@ -1,6 +1,6 @@
 """The launcher's look for each month."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, cast
 
 import pytest
@@ -215,3 +215,87 @@ def test_hiding_games_does_not_leave_the_page_bare(site: Site) -> None:
     assert _decorated(season) == editing
     # Nor does a stack, whose cards move about.
     assert launcher.card_stack("costcodle").locator(season.cards).count() == 0
+
+
+# How many pixels particles are drawn on, and how many of those are on a card.
+DRAWN = """(canvas) => {
+    const { width, height } = canvas;
+    const pen = new OffscreenCanvas(width, height).getContext("2d");
+    const count = () => {
+        const { data } = pen.getImageData(0, 0, width, height);
+        return data.filter((alpha, i) => i % 4 === 3 && alpha).length;
+    };
+    pen.drawImage(canvas, 0, 0);
+    const all = count();
+    pen.globalCompositeOperation = "destination-in";
+    pen.beginPath();
+    for (const card of document.querySelectorAll("main .paper")) {
+        const box = card.getBoundingClientRect();
+        pen.rect(box.x, box.y, box.width, box.height);
+    }
+    pen.fill();
+    return [all, count()];
+}"""
+
+
+def _particles(page: Page, season: Season) -> tuple[int, int]:
+    """Those on the page once there are some, and those on cards."""
+    for _ in range(50):
+        if season.particles.count():
+            drawn, on_cards = season.particles.evaluate(DRAWN)
+            if drawn:
+                return drawn, on_cards
+        page.wait_for_timeout(100)
+    raise AssertionError("no particles were drawn")
+
+
+@every_month
+def test_a_month_has_particles(site: Site, month: str) -> None:
+    page = site.visit(now=_noon(month), motion=True)
+    season = _drawn(page, month)
+    _particles(page, season)
+
+
+def test_doodles_keep_off_the_cards(site: Site) -> None:
+    page = site.visit(now=_noon("september"), motion=True)
+    season = _drawn(page, "september")
+    for _ in range(4):
+        _, on_cards = _particles(page, season)
+        assert on_cards == 0
+        page.wait_for_timeout(500)
+
+
+def test_particles_are_only_for_who_wants_motion(site: Site) -> None:
+    page = site.visit()
+    season = _drawn(page, "march")
+    page.wait_for_timeout(500)
+    expect(season.particles).to_have_count(0)
+    page.emulate_media(reduced_motion="no-preference")
+    expect(season.particles).to_have_count(1)
+    # Drawn anew for the theme, in place of what was there.
+    page.emulate_media(reduced_motion="no-preference", color_scheme="dark")
+    _particles(page, season)
+    expect(season.particles).to_have_count(1)
+    page.emulate_media(reduced_motion="reduce")
+    expect(season.particles).to_have_count(0)
+
+
+def test_particles_scroll_with_the_page(site: Site) -> None:
+    page = site.visit(now=_noon("september"), motion=True)
+    season = _drawn(page, "september")
+    _particles(page, season)
+    top = """(canvas) => {
+        const { width, height } = canvas;
+        const pen = new OffscreenCanvas(width, height).getContext("2d");
+        pen.drawImage(canvas, 0, 0);
+        const { data } = pen.getImageData(0, 0, width, height);
+        const first = data.findIndex((alpha, i) => i % 4 === 3 && alpha);
+        return Math.floor(first / 4 / width);
+    }"""
+    # Nothing more is sketched meanwhile.
+    page.clock.pause_at(_noon("september") + timedelta(minutes=1))
+    before = season.particles.evaluate(top)
+    by = min(100, before - 10)
+    page.evaluate("(by) => scrollTo(0, by)", by)
+    page.clock.run_for(50)
+    assert abs(season.particles.evaluate(top) - (before - by)) <= 3

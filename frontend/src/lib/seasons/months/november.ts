@@ -194,4 +194,15 @@ export default {
 		11: perch(70, at(0, 0, pie(), 1.1)),
 		15: perch(40, at(0, 0, acorn()) + at(-11, 0, acorn(), 0.8, -12)),
 	},
+	particles: () => ({
+		kind: "drift",
+		n: 15,
+		speed: 26,
+		sway: 52,
+		spin: 0.9,
+		flutter: true,
+		sprites: Array.from({ length: 12 }, (_, i) =>
+			svg(26, 26, at(13, 20, leafy(i), 0.9))
+		),
+	}),
 } satisfies Month;

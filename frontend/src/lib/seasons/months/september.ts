@@ -82,6 +82,18 @@ const crayon = (c: string, d: string) =>
 	box(-10, -4, 2, 8, d) +
 	box(3, -4, 2, 8, d);
 
+/** Sketched on the page, in a 24px square each. */
+const DOODLES = [
+	"M4 16L12 2L20 16M7.500 11H16.500",
+	"M12 20C-4 8 6 -1 12 6C18 -1 28 8 12 20Z",
+	"M8 2V22M16 2V22M1 8.500H23M1 15.500H23",
+	"M12 1L15 9H23L16.500 14L19 22L12 17L5 22L7.500 14L1 9H9Z",
+	"M2 12Q2 3 11 3Q20 3 20 12Q20 19 13 19Q7 19 7 13Q7 8 12 8Q16 8 15 13",
+	"M3 8H15M9 2V14M3 20H15M19 5L23 9M23 5L19 9",
+	"M3 21L17 7L21 3L22 8L8 22ZM17 7L21 11",
+	"M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12M8 9V10M16 9V10M7 15Q12 20 17 15",
+];
+
 export default {
 	strip: (w) =>
 		svg(
@@ -221,4 +233,10 @@ export default {
 				at(-22, 3, crayon("#ef7f5a", "#d9694f"), 0.9, 8)
 		),
 	},
+	particles: () => ({
+		kind: "doodle",
+		n: 7,
+		shapes: DOODLES,
+		colors: ["#5b7fc0", "#6a7284", "#c0687c"],
+	}),
 } satisfies Month;

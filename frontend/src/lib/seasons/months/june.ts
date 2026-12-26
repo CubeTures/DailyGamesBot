@@ -189,4 +189,5 @@ export default {
 			at(0, 0, butterfly("#6fa6dc", "#a3c8ec"), 1, -20)
 		),
 	},
+	particles: () => ({ kind: "bubble", n: 16 }),
 } satisfies Month;

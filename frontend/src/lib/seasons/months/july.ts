@@ -114,4 +114,13 @@ export default {
 		18: corner("right:12px;bottom:8px", at(0, 0, starfish(), 1, -8)),
 		5: perch(70, beachBall()),
 	},
+	particles: () => ({
+		kind: "firework",
+		n: 4,
+		colors: [
+			["#e8604f", "#f0b93f"],
+			["#3f8fc4", "#7cc4dc"],
+			["#e39a2f", "#e8604f"],
+		],
+	}),
 } satisfies Month;
