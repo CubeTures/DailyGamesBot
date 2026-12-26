@@ -1,5 +1,6 @@
-<!-- @component Dresses the page in it for the month: its colors, a strip along
-     the top and a scene along the bottom. (SeasonSymbol.svelte is placed by the page.) -->
+<!-- @component Dresses the page in it for the month: its colors and particles, and
+     with `scenery` a strip along the top and a scene along the bottom.
+     (SeasonSymbol.svelte is placed by the page.) -->
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { MediaQuery } from "svelte/reactivity";
@@ -10,7 +11,10 @@
 	import { getSeason } from "./season.svelte.ts";
 	import "./seasons.css";
 
-	let { children }: { children: Snippet } = $props();
+	let {
+		scenery = false,
+		children,
+	}: { scenery?: boolean; children: Snippet } = $props();
 
 	const season = getSeason();
 	const dark = new MediaQuery("prefers-color-scheme: dark");
@@ -30,7 +34,10 @@
 <!-- Isolated, so what's behind the page's content is still above its color. The
      padding is room for the scene, beyond what Page.svelte leaves. -->
 <div
-	class="relative isolate min-h-dvh pb-[86px] max-sm:pb-[102px]"
+	class={[
+		"relative isolate min-h-dvh",
+		scenery && "pb-[86px] max-sm:pb-[102px]",
+	]}
 	bind:clientWidth={width}
 >
 	<div
@@ -38,7 +45,7 @@
 		aria-hidden="true"
 	></div>
 	{#if particles}<Particles {particles} />{/if}
-	{#if season.art && width}
+	{#if scenery && season.art && width}
 		<Art
 			part="strip"
 			class="absolute inset-x-0 top-0 -z-1 overflow-clip"
@@ -54,5 +61,5 @@
 		/>
 	{/if}
 	{@render children()}
-	<MonthSwitcher />
+	{#if import.meta.env.DEV}<MonthSwitcher />{/if}
 </div>

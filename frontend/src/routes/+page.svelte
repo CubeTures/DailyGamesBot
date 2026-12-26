@@ -25,7 +25,7 @@
 <svelte:head><title>Daily Games</title></svelte:head>
 <svelte:window onhashchange={() => launcher.readAddress()} />
 
-<Season>
+<Season scenery>
 	<Page>
 		<PageHead
 			tagline="Play today's puzzles. We'll tell the group how you did."

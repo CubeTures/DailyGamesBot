@@ -211,6 +211,9 @@ needs full type annotations. Its config is `[tool.pyright]` in
   About half the cards get a decoration, by their place among the games the
   viewer hasn't hidden (`places.ts`); stacks, and the card right under the
   symbol on a narrow page, go without.
+  The stats page has only the colors and particles: the rest is `Season`'s
+  `scenery`, which it leaves out.
+  With `npm run dev`, a dropdown in the corner tries out other months.
   Each month's drawings load as a chunk of their own; if that fails, the page
   goes without. They're strings of SVG set as `innerHTML` by `Art.svelte`, so
   never put a player's or game's name in one. Their classes (`a-*`) and colors

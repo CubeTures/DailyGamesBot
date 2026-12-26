@@ -16,7 +16,7 @@ export class SeasonState {
 	/** The cards are in two columns, or more: see the grid in Games.svelte. */
 	private twoColumns = new MediaQuery("min-width: 640px");
 
-	/** TEMPORARY: picked in MonthSwitcher.svelte, in place of today's. */
+	/** Picked in MonthSwitcher.svelte, in place of today's. */
 	preview = $state<MonthName | null>(null);
 	month = $derived.by(() => this.preview ?? monthOf(this.today()));
 	/** null until it has loaded, or if it can't be: the page does without. */

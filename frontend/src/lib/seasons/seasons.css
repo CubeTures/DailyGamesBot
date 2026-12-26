@@ -55,6 +55,7 @@
 [data-month] {
 	/* Darker in light than the theme's, to keep 4.5:1 on the washes. */
 	--color-muted: light-dark(#5a6170, #8d93a1);
+	--color-primary: light-dark(#a52d22, #ff8a80);
 	--snow: light-dark(#fff, #d5e0ee);
 	--snow-edge: light-dark(#c6d8ea, #9fb2c8);
 	--web: light-dark(#8b8398, #a79db8);

@@ -11,7 +11,7 @@ from playwright.sync_api import Page, expect
 
 from tests.site import seed
 from tests.site.conftest import DESKTOP, PHONE, Site
-from tests.site.pages import Launcher, Season
+from tests.site.pages import Launcher, Season, Stats
 
 MONTHS = [
     "january",
@@ -95,6 +95,22 @@ def test_a_month_can_be_read(
     seed.crowd()
     page = site.visit(now=_noon(month), theme=theme, size=PHONE)
     _drawn(page, month)
+    _expect_readable(page)
+
+
+@every_month
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_stats_can_be_read_in_any_month(
+    site: Site, month: str, theme: Literal["light", "dark"]
+) -> None:
+    seed.crowd()
+    page = site.visit(path="/stats", now=_noon(month), theme=theme, size=PHONE)
+    expect(Season(page).root).to_have_attribute("data-month", month)
+    expect(Stats(page).title).to_contain_text("The Regulars")
+    _expect_readable(page)
+
+
+def _expect_readable(page: Page) -> None:
     # Axe passes over text on a gradient or a drawing, so this is on a plain page
     # as strong as the wash is at its top.
     page.add_style_tag(
@@ -256,9 +272,22 @@ def test_a_month_has_particles(site: Site, month: str) -> None:
     _particles(page, season)
 
 
-def test_doodles_keep_off_the_cards(site: Site) -> None:
-    page = site.visit(now=_noon("september"), motion=True)
-    season = _drawn(page, "september")
+def test_the_stats_have_the_colors_and_particles_alone(site: Site) -> None:
+    seed.crowd()
+    page = site.visit(path="/stats", now=_noon("april"), motion=True)
+    season = Season(page)
+    expect(season.root).to_have_attribute("data-month", "april")
+    _particles(page, season)
+    for part in (season.strip, season.symbol, season.footer, season.cards):
+        expect(part).to_have_count(0)
+
+
+@pytest.mark.parametrize("path", ["/", "/stats"])
+def test_doodles_keep_off_the_cards(site: Site, path: str) -> None:
+    seed.crowd()
+    page = site.visit(path=path, now=_noon("september"), motion=True)
+    season = Season(page)
+    expect(page.locator("main .paper:visible").first).to_be_visible()
     for _ in range(4):
         _, on_cards = _particles(page, season)
         assert on_cards == 0

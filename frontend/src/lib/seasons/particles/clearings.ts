@@ -30,7 +30,10 @@ export interface AppearingOptions extends ISourceOptions {
 /** What's on the page: its text, cards and scenery. */
 const BUSY = [
 	"main .paper",
-	"main > header > div > *",
+	"main header > *",
+	"main nav",
+	"main > a",
+	"#picker",
 	"main h2",
 	"main h2 ~ *",
 	"main > footer",

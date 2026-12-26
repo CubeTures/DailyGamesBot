@@ -1,5 +1,4 @@
-<!-- @component TEMPORARY, for trying the months out. To remove it, delete this
-     file, its use in Season.svelte and `preview` in season.svelte.ts. -->
+<!-- @component For trying the months out. Only `npm run dev` has it. -->
 <script lang="ts">
 	import { field } from "#lib/shared/control.ts";
 	import { MONTHS } from "./months.ts";
