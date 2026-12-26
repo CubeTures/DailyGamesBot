@@ -2,18 +2,20 @@
 	lang="ts"
 	module
 >
+	import Target from "@lucide/svelte/icons/target";
+	import TrendingUp from "@lucide/svelte/icons/trending-up";
 	import type { Award } from "../replies.ts";
 
 	type Kind = Award["kind"];
 
 	// By the `kind` the server gives (src/stats/awards.py); what each says is
 	// in `line` below. `mark` stands in for a game's icon.
-	const AWARDS: Record<Kind, { title: string; mark?: string }> = {
+	const AWARDS: Record<Kind, { title: string; mark?: typeof Target }> = {
 		best: { title: "Best result" },
-		improved: { title: "Most improved", mark: "▲" },
+		improved: { title: "Most improved", mark: TrendingUp },
 		upset: { title: "Biggest upset" },
 		photo: { title: "Photo finish" },
-		allrounder: { title: "All-rounder", mark: "◎" },
+		allrounder: { title: "All-rounder", mark: Target },
 		fullest: { title: "Fullest puzzle" },
 	};
 </script>

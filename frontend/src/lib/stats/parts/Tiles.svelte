@@ -16,9 +16,9 @@
 >
 	{#each items as [label, value, detail] (label)}
 		<div>
-			<dt class="text-[0.85rem] text-muted">{label}</dt>
-			<dd class="text-[1.7rem] leading-tight font-bold">{value}</dd>
-			<dd class="text-[0.82rem] text-muted empty:hidden">{detail}</dd>
+			<dt class="text-base text-muted">{label}</dt>
+			<dd class="text-2xl leading-tight font-bold">{value}</dd>
+			<dd class="text-sm text-muted empty:hidden">{detail}</dd>
 		</div>
 	{/each}
 </dl>

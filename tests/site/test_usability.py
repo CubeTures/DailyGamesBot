@@ -15,7 +15,7 @@ from playwright.sync_api import Locator, Page, Route, expect
 
 from src.store import guilds, players
 from tests.site import seed
-from tests.site.conftest import PHONE, Site
+from tests.site.conftest import DESKTOP, PHONE, Site
 from tests.site.pages import Launcher, Stats, expect_pressed
 from tests.site.seed import ANN, ME, REGULARS, TODAY, join, play
 
@@ -125,6 +125,21 @@ def test_fits_any_screen(site: Site, path: str) -> None:
         page.set_viewport_size({"width": width, "height": 800})
         page.wait_for_timeout(50)
         assert page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+@pytest.mark.parametrize("path", ["/", *STATS])
+def test_names_that_fit_are_not_cut_short(site: Site, path: str) -> None:
+    """Firefox ends a name in "…" if anything in it sticks out, even unseen."""
+    seed.crowd()
+    page = site.visit(path=path)
+    for size in (DESKTOP, PHONE):
+        page.set_viewport_size({"width": size[0], "height": size[1]})
+        page.wait_for_timeout(50)
+        cut = page.evaluate("""() => [...document.querySelectorAll("main *")]
+            .filter((el) => getComputedStyle(el).textOverflow === "ellipsis"
+                && el.tagName !== "SELECT" && el.scrollWidth > el.clientWidth)
+            .map((el) => el.textContent.trim())""")
+        assert cut == []
 
 
 def test_nothing_moves_for_who_asked_for_less_motion(site: Site) -> None:

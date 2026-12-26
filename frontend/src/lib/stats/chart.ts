@@ -2,7 +2,7 @@
 import { line } from "d3-shape";
 
 /** Looks shared by the charts' SVG: what's written on them, and their lines. */
-export const CHART_TEXT = "text-[12px] max-sm:text-[13px]";
+export const CHART_TEXT = "text-xs max-sm:text-sm";
 export const CHART_LINE =
 	"fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round] max-sm:stroke-[2.5]";
 

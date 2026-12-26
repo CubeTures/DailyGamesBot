@@ -7,6 +7,7 @@ look as in ranks.ts.
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import type { ClassValue } from "svelte/elements";
+	import { lift } from "./control.ts";
 	import type { Who } from "./ranks.ts";
 
 	interface Props {
@@ -37,22 +38,17 @@ look as in ranks.ts.
 	}: Props = $props();
 
 	const row = $derived([
-		"grid w-full items-center rounded-[9px] px-2.5 py-[7px] text-left text-[0.92rem] transition duration-150 focus-visible:-outline-offset-2 data-who:bg-who-soft data-who:font-semibold data-who:text-who",
+		"group/row grid min-h-9.5 w-full items-center gap-2.5 rounded-row px-2.5 py-1 text-left text-md focus-visible:-outline-offset-2 data-who:bg-who-soft data-who:font-semibold data-who:text-who max-sm:min-h-10",
 		columns,
 		cls,
 	]);
-	const WHO_POINTED =
-		"data-who:hover:bg-[color-mix(in_oklab,var(--who)_16%,var(--color-surface))]";
 	const LIT =
 		"bg-hover data-who:bg-[color-mix(in_oklab,var(--who)_16%,var(--color-surface))]!";
-	// Lifts like a slip of the board's paper, in its tint.
-	const LIFTED =
-		"group/row hover:bg-[color-mix(in_oklab,var(--tint,var(--color-muted))_13%,var(--color-surface))] not-data-who:hover:[background-image:var(--sheen),var(--grain)] hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tint,var(--color-muted))_28%,transparent),var(--card-shadow)] active:scale-98 data-who:hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--who)_35%,transparent),var(--card-shadow)]";
 </script>
 
 {#if href !== undefined}
 	<a
-		class={[row, "hover:bg-hover", WHO_POINTED, lit && LIT]}
+		class={[row, lift, lit && LIT]}
 		data-who={who}
 		data-line={line}
 		{href}
@@ -62,7 +58,7 @@ look as in ranks.ts.
 {:else if onclick}
 	<button
 		type="button"
-		class={[row, LIFTED, WHO_POINTED]}
+		class={[row, lift]}
 		data-who={who}
 		{title}
 		{tabindex}

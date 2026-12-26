@@ -16,7 +16,7 @@
 
 <div
 	class={[
-		"inline-flex gap-0.5 rounded-[10px] bg-line p-[3px]",
+		"inline-flex gap-0.5 rounded-lg bg-line p-[3px]",
 		grow && "max-sm:flex-1 max-sm:*:flex-1",
 	]}
 	role="group"
@@ -25,7 +25,7 @@
 	{#each options as [option, text] (option)}
 		<button
 			type="button"
-			class="rounded-lg px-3 py-1 text-[0.85rem] whitespace-nowrap aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:shadow-card max-sm:min-h-[38px] max-sm:text-[0.88rem]"
+			class="h-6.5 rounded-sm px-3 text-base whitespace-nowrap transition-colors duration-150 not-aria-pressed:hover:bg-hover aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:shadow-card max-sm:h-8.5"
 			aria-pressed={option === value}
 			onclick={() => onpick(option)}
 		>

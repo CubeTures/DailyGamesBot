@@ -17,8 +17,8 @@ function escapeHtml(text: string): string {
 
 // Its markup's looks, by what Tailwind finds in this file.
 const MENTION = "rounded-sm bg-accent-soft px-[3px] font-semibold text-accent";
-const CODE = "rounded-md bg-line px-1.5 py-px font-mono text-[0.9em]";
-const LINK = "text-accent underline";
+const CODE = "rounded-sm bg-line px-1.5 py-px font-mono text-[0.9em]";
+const LINK = "font-semibold text-accent hover:underline";
 // Hidden, not just transparent, until it's revealed: emoji ignore `color`.
 const SPOILER =
 	"cursor-pointer rounded-sm box-decoration-clone bg-line-strong px-0.5 transition-colors duration-150 not-data-revealed:hover:bg-muted not-data-revealed:*:invisible data-revealed:cursor-auto data-revealed:bg-line";

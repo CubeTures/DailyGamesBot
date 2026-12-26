@@ -1,5 +1,7 @@
 <!-- @component Whose scores to show, and of which day. -->
 <script lang="ts">
+	import ChevronLeft from "@lucide/svelte/icons/chevron-left";
+	import ChevronRight from "@lucide/svelte/icons/chevron-right";
 	import Button from "#lib/shared/Button.svelte";
 	import { field } from "#lib/shared/control.ts";
 	import Dropdown from "#lib/shared/Dropdown.svelte";
@@ -22,7 +24,7 @@
 <div class="flex items-center gap-1.5 max-sm:w-full">
 	{#if launcher.servers.length > 1}
 		<Dropdown
-			class="max-w-[14em] max-sm:min-w-0! max-sm:flex-1"
+			class="max-w-[13em] max-sm:max-w-none max-sm:min-w-0 max-sm:flex-1"
 			label="Show scores for server"
 			title="Whose scores to show"
 			options={[
@@ -40,7 +42,7 @@
 		aria-label="Previous day"
 		onclick={() => launcher.setViewDay(addDays(launcher.shownDay, -1))}
 	>
-		‹
+		<ChevronLeft />
 	</Button>
 	<input
 		class={[field, "cursor-text max-sm:min-w-0! max-sm:flex-1"]}
@@ -55,7 +57,7 @@
 		disabled={launcher.shownDay >= launcher.lastDay}
 		onclick={() => launcher.setViewDay(addDays(launcher.shownDay, 1))}
 	>
-		›
+		<ChevronRight />
 	</Button>
 	{#if launcher.viewDay}
 		<Button

@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { mean, median } from "d3-array";
 	import { scaleLinear } from "d3-scale";
+	import Empty from "#lib/shared/Empty.svelte";
 	import {
 		CHART_LINE,
 		CHART_TEXT,
@@ -103,7 +104,7 @@
 	{tools}
 >
 	{#if results.length < 3}
-		<p>Needs three results.</p>
+		<Empty inside>Needs three results.</Empty>
 	{:else}
 		<svg
 			class="block w-full overflow-visible"

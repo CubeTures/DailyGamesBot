@@ -25,14 +25,15 @@
 
 <div
 	class={[
-		"flex items-center gap-2.5 border-b border-tint-line px-4 py-3.5",
+		// As high with a button in it as without.
+		"flex min-h-14 items-center gap-2.5 border-b border-tint-line px-4 py-1.5 max-sm:flex-wrap",
 		cls,
 	]}
 >
 	{@render before?.()}
 	<svelte:element
 		this={`h${level}`}
-		class="flex-1 text-[1rem] font-bold"
+		class="min-w-0 flex-1 text-lg font-bold"
 		id={titleId}
 	>
 		{#if typeof title === "string"}{title}{:else}{@render title()}{/if}

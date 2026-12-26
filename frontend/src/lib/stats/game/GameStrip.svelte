@@ -15,7 +15,7 @@
 </script>
 
 <nav
-	class="-mt-2 mb-6 flex gap-1.5 overflow-x-auto p-1"
+	class="-mx-2 -mt-2 mb-4 flex gap-1.5 overflow-x-auto p-1"
 	aria-label="Games"
 	{@attach scrollToCurrent}
 >

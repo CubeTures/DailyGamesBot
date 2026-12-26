@@ -56,16 +56,15 @@ itself. Without a `title` it has no head.
 		<BoardHead
 			title={heading}
 			level={2}
-			class="min-h-[58px] max-sm:flex-wrap max-sm:px-3.5 max-sm:py-2.5"
 		>
-			{#if note}<span class="text-[0.8rem] text-muted">{note}</span>{/if}
+			{#if note}<span class="text-sm text-muted">{note}</span>{/if}
 			{@render tools?.()}
 		</BoardHead>
 	{/if}
 	<div
 		class={[
 			"in-data-halves:flex in-data-halves:flex-1 in-data-halves:flex-col",
-			!flush && "p-4 max-sm:p-3.5",
+			!flush && "p-4",
 		]}
 	>
 		{@render children()}

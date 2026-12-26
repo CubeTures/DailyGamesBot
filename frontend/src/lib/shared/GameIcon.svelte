@@ -1,22 +1,23 @@
 <script lang="ts">
+	import type { Component } from "svelte";
 	import type { ClassValue } from "svelte/elements";
 	import type { Game } from "./boot.ts";
 
 	interface Props {
-		/** A game's icon, or a character that stands in for one. */
+		/** A game's icon, or an icon that stands in for one. */
 		game?: Game;
-		mark?: string;
+		mark?: Component<{ class?: string }>;
 		size?: "small" | "strip" | "medium" | "card" | "large";
 		class?: ClassValue;
 	}
-	let { game, mark, size = "card", class: cls }: Props = $props();
+	let { game, mark: Mark, size = "card", class: cls }: Props = $props();
 
 	const SIZES = {
-		small: "size-7 rounded-[7px] text-[0.9rem]",
-		strip: "size-[34px] rounded-lg text-[1.1rem]",
-		medium: "size-10 rounded-[10px] text-[1.1rem]",
-		card: "size-13 rounded-xl text-[1.4rem]",
-		large: "size-18 rounded-xl text-[1.4rem] max-sm:size-14",
+		small: "size-7 rounded-lg text-base",
+		strip: "size-[34px] rounded-lg text-lg",
+		medium: "size-10 rounded-row text-lg",
+		card: "size-13 rounded-xl text-xl",
+		large: "size-18 rounded-xl text-xl max-sm:size-14",
 	};
 </script>
 
@@ -35,6 +36,6 @@
 		]}
 		aria-hidden="true"
 	>
-		{mark ?? game?.title.charAt(0)}
+		{#if Mark}<Mark class="size-5" />{:else}{game?.title.charAt(0)}{/if}
 	</span>
 {/if}

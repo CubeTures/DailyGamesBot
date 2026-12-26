@@ -35,15 +35,14 @@ green check once played. ModeStack hears the clicks and keys.
 			class={[
 				// Easier to hit than it looks.
 				"relative after:absolute after:-inset-x-px after:-inset-y-1",
-				"inline-flex min-w-0 items-center gap-[5px] rounded-full py-0.5 pl-[3px] text-[0.78rem] leading-[1.4] font-medium whitespace-nowrap transition duration-150",
-				current ? "bg-hover pr-[9px]" : "pr-[3px]",
+				"inline-flex min-w-0 items-center gap-[5px] rounded-full py-0.5 pl-[3px] text-xs leading-[1.4] font-medium whitespace-nowrap transition duration-150",
+				current ? "bg-surface pr-[9px] shadow-card" : "pr-[3px]",
 				current ? "text-ink" : done ? "text-done" : "text-muted",
 				// With one mode showing, the pill just names it.
 				modes.length > 1
 					? "hover:text-ink active:scale-92"
 					: "cursor-default!",
-				modes.length > 1 &&
-					(current ? "hover:bg-ink/12" : "hover:bg-hover"),
+				modes.length > 1 && !current && "hover:bg-hover",
 			]}
 			data-mode={mode}
 			role="tab"
@@ -52,15 +51,12 @@ green check once played. ModeStack hears the clicks and keys.
 			title={label}
 			aria-label={label}
 		>
-			<!-- A light ring, so an unplayed mode's badge shows on the chip. -->
 			<span
 				class={[
 					"grid size-[15px] flex-none place-items-center rounded-full border-2",
 					done
 						? "border-done bg-done text-on-done"
-						: current
-							? "border-mode-ring"
-							: "border-line-strong",
+						: "border-line-strong",
 				]}
 			>
 				{#if done}<Check class="size-[9px] stroke-4" />{/if}

@@ -24,8 +24,9 @@ A player's name in their color, as a link to their page if it's a `link`.
 {#if link}<a
 		class={[
 			LOOK,
-			// Easier to hit than the letters are.
-			"relative after:absolute after:-inset-1 hover:underline",
+			// Easier to hit than the letters are, but no further right: Firefox
+			// would cut the name short with a "…" where it can be truncated.
+			"relative after:absolute after:-inset-y-1 after:right-0 after:-left-2 hover:underline",
 		]}
 		data-who={who}
 		href="#player-{player}"

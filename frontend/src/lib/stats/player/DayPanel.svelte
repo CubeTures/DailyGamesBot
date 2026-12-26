@@ -32,7 +32,7 @@
 		{#each sorted as result, i (i)}
 			<li>
 				<RankRow
-					columns="grid-cols-[28px_minmax(0,1fr)_auto_4.6em_70px] gap-3 max-sm:grid-cols-[28px_minmax(0,1fr)_auto_4.4em]"
+					columns="grid-cols-[28px_minmax(0,1fr)_auto_4.6em_70px] max-sm:grid-cols-[28px_minmax(0,1fr)_auto_4.4em]"
 					href="#game-{result.game}"
 				>
 					<GameIcon
@@ -41,18 +41,18 @@
 					/>
 					<span class={nameCell}>{titleOf(result.game)}</span>
 					<span class={scoreCell}>{stats.resultScore(result)}</span>
-					<span class="text-[0.85rem] whitespace-nowrap text-muted">
+					<span class="text-base whitespace-nowrap text-muted">
 						{placeOf(result)}
 					</span>
 					<span
-						class="h-1.5 rounded-[3px] bg-[color-mix(in_oklab,var(--color-accent)_18%,var(--color-surface))] max-sm:hidden"
+						class="h-1.5 rounded-sm bg-[color-mix(in_oklab,var(--color-accent)_18%,var(--color-surface))] max-sm:hidden"
 						data-tip="Better than {Math.min(
 							99,
 							result.percent
 						)}% of {their} own results, ties counting half"
 					>
 						<i
-							class="block h-full rounded-[3px] bg-accent"
+							class="block h-full rounded-sm bg-accent"
 							style:width="{result.percent}%"
 						></i>
 					</span>

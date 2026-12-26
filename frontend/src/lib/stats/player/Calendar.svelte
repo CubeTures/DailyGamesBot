@@ -17,7 +17,7 @@
 
 	const DAY =
 		"relative grid h-[58px] items-end justify-items-center rounded-lg border pb-1";
-	const DATE = "absolute top-px left-[5px] text-[0.72rem] text-muted";
+	const DATE = "absolute top-px left-[5px] text-xs text-muted";
 
 	const stats = getStats();
 	// The month shown, counting back from the latest.
@@ -58,7 +58,7 @@
 >
 	<div class="grid grid-cols-7 gap-1">
 		{#each WEEKDAYS as name (name)}<span
-				class="text-center text-[0.78rem] text-muted"
+				class="text-center text-xs text-muted"
 			>
 				{name}
 			</span>{/each}
@@ -92,7 +92,7 @@
 					<b
 						aria-hidden="true"
 						class={[
-							"grid size-9 place-items-center rounded-full border-done mask-(--ink-mask) text-[0.95rem] font-extrabold text-done",
+							"grid size-9 place-items-center rounded-full border-done mask-(--ink-mask) text-md font-extrabold text-done",
 							firsts ? "border-5 border-double" : "border-2",
 						]}
 						style:rotate="{((day * 37) % 23) - 11}deg"

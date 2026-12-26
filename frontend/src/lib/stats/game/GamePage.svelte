@@ -4,13 +4,14 @@ A game's page (src/stats/game.py). Its charts follow the `subject`: the viewer,
 or whoever leads until they've played it.
 -->
 <script lang="ts">
+	import Empty from "#lib/shared/Empty.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
 	import PlayButton from "#lib/shared/PlayButton.svelte";
 	import { scoreCell, timeCell } from "#lib/shared/ranks.ts";
 	import FormBars from "../parts/FormBars.svelte";
 	import Halves from "../parts/Halves.svelte";
 	import Name from "../parts/Name.svelte";
-	import PageHead from "../parts/PageHead.svelte";
+	import PageHead from "#lib/shared/PageHead.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import Standings from "../parts/Standings.svelte";
 	import Tiles from "../parts/Tiles.svelte";
@@ -26,7 +27,7 @@ or whoever leads until they've played it.
 
 	let { reply }: { reply: GameReply } = $props();
 
-	const TODAY_NOTE = "text-[0.88rem] text-muted";
+	const TODAY_NOTE = "text-base text-muted";
 
 	const stats = getStats();
 	const name = $derived(reply.game);
@@ -50,7 +51,7 @@ or whoever leads until they've played it.
 	<p class="grid justify-items-end max-sm:justify-items-start">
 		{#if today}
 			<small class={TODAY_NOTE}>Today</small>
-			<b class="text-[1.9rem] leading-[1.15]">
+			<b class="text-2xl leading-[1.15]">
 				{stats.resultScore(today)}
 			</b>
 			<small class={TODAY_NOTE}>
@@ -94,7 +95,7 @@ or whoever leads until they've played it.
 />
 {#if !page}
 	<Panel game={name}>
-		<p>Nobody picked has played {titleOf(name)} yet.</p>
+		<Empty inside>Nobody picked has played {titleOf(name)} yet.</Empty>
 	</Panel>
 {:else}
 	{const { mine, others, subject } = $derived(page)}
@@ -148,7 +149,7 @@ or whoever leads until they've played it.
 		<Standings
 			table={page.standings}
 			{cells}
-			columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto_auto] gap-2.5 max-sm:grid-cols-[1.8rem_minmax(0,1fr)_auto_auto]"
+			columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto_auto] max-sm:grid-cols-[1.8rem_minmax(0,1fr)_auto_auto]"
 			game={name}
 			info={"Ranked by rivals beaten: how often each player beats someone on the same puzzle." +
 				(stats.phone ? "" : " The bars are their last seven results.")}

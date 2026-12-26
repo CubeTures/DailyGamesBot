@@ -11,7 +11,7 @@
 	let { items }: { items: Item[] } = $props();
 </script>
 
-<p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-muted">
+<p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
 	{#each items as { label, player, color }, i (i)}
 		<span
 			class="before:mr-1.5 before:inline-block before:size-[9px] before:rounded-xs before:bg-(--c) before:content-['']"

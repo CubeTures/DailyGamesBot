@@ -4,8 +4,11 @@ Shows a player's announcement, a game's full scoreboard, or a co-op game's
 invite prompt: launcher.dialog.
 -->
 <script lang="ts">
+	import ChevronLeft from "@lucide/svelte/icons/chevron-left";
+	import X from "@lucide/svelte/icons/x";
 	import BoardHead from "#lib/shared/BoardHead.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
+	import IconButton from "#lib/shared/IconButton.svelte";
 	import Announcement from "./Announcement.svelte";
 	import BoardRow from "./BoardRow.svelte";
 	import InviteForm from "./InviteForm.svelte";
@@ -16,9 +19,6 @@ invite prompt: launcher.dialog.
 	const back = $derived(
 		content?.view === "announcement" ? content.back : undefined
 	);
-
-	const HEAD_BUTTON =
-		"size-8 flex-none rounded-lg leading-none text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink";
 
 	let dialog: HTMLDialogElement;
 	let body: HTMLElement;
@@ -79,28 +79,26 @@ invite prompt: launcher.dialog.
 	>
 		{#snippet before()}
 			{#if back}
-				<button
-					class={[HEAD_BUTTON, "-mr-1 text-[1.5rem]"]}
-					type="button"
+				<IconButton
+					class="-ml-2"
 					aria-label="Back to all scores"
 					onclick={back}
 				>
-					‹
-				</button>
+					<ChevronLeft />
+				</IconButton>
 			{/if}
 			{#if content}<GameIcon
 					game={content.game}
 					size="small"
 				/>{/if}
 		{/snippet}
-		<button
-			class={[HEAD_BUTTON, "text-[1.3rem]"]}
-			type="button"
+		<IconButton
+			class="-mr-2"
 			aria-label="Close"
 			onclick={close}
 		>
-			×
-		</button>
+			<X />
+		</IconButton>
 	</BoardHead>
 	<div
 		class="overflow-y-auto p-4"
@@ -111,7 +109,7 @@ invite prompt: launcher.dialog.
 				<Announcement result={content.result} />
 			{:else if content?.view === "everyone"}
 				{const { game, ranked } = $derived(content)}
-				<ol>
+				<ol class="-m-2.5">
 					{#each ranked as result, rank (result.discord_id)}
 						<BoardRow
 							{result}

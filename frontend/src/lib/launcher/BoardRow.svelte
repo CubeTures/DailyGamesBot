@@ -32,7 +32,7 @@
 
 	// Leans towards the pointer on a row that opens something.
 	const LEAN = "transition-transform duration-200 ease-spring";
-	const medalCell = `${LEAN} text-[1.05rem] group-hover/row:scale-115 group-hover/row:-rotate-12`;
+	const medalCell = `${LEAN} text-lg leading-none group-hover/row:scale-115 group-hover/row:-rotate-12`;
 
 	const launcher = getLauncher();
 	const lost = $derived(isLost(result));
@@ -72,7 +72,7 @@
 	data-player={result.discord_id}
 >
 	<RankRow
-		columns="grid-cols-[2rem_1fr_auto_auto] gap-2"
+		columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto]"
 		who={isMe ? "me" : result.in_primary ? "primary" : undefined}
 		title="Show the Discord announcement"
 		onclick={result.announcement ? onopen : undefined}

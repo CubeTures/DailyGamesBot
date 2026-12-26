@@ -12,7 +12,7 @@
 		subject,
 	}: { game: string; puzzles: Puzzle[]; subject: string } = $props();
 
-	const NOTE = "text-[0.85rem] text-muted";
+	const NOTE = "text-base text-muted";
 	const PLACE = "min-w-[4.6em] text-right max-sm:min-w-0";
 
 	const stats = getStats();
@@ -34,12 +34,12 @@
 		what: "puzzle",
 	}}
 >
-	<ol class="divide-y divide-line py-1.5">
+	<ol class="divide-y divide-tint-line py-1.5">
 		{#each rows as { day, players, top, theirs }, i (i)}
 			{const first = $derived(!!theirs && isFirst(theirs))}
 			<li
 				class={[
-					"grid min-h-11 grid-cols-[5.2em_minmax(0,1fr)_auto] items-center gap-3 px-4 py-1 max-sm:grid-cols-[3.4em_minmax(0,1fr)_auto] max-sm:gap-2 max-sm:px-3.5 max-sm:py-1.5",
+					"grid min-h-11 grid-cols-[5.2em_minmax(0,1fr)_auto] items-center gap-3 px-4 py-1 max-sm:grid-cols-[3.4em_minmax(0,1fr)_auto] max-sm:gap-2 max-sm:py-1.5",
 					first && "bg-accent-soft",
 				]}
 			>

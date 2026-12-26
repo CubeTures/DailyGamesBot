@@ -103,7 +103,9 @@ needs full type annotations. Its config is `[tool.pyright]` in
   anything both pages use there. Styling is Tailwind utilities in the markup;
   `src/routes/layout.css` has the theme (colors, animations, breakpoints) and
   the little that utilities can't say, such as `paper`, the tinted surface of
-  cards and boards. Libraries: icons are
+  cards and boards. Use its text sizes and corners rather than `text-[...]` or
+  `rounded-[...]`, and `shared/control.ts` for buttons, fields, links and rows.
+  Blue is winning and orange losing; red only ever means the primary server. Libraries: icons are
   Lucide's (`@lucide/svelte/icons/<name>`), date maths is `Temporal`
   (`temporal-polyfill`), chart maths d3's (the SVG is ours), and the icons'
   colors come from `colorthief`

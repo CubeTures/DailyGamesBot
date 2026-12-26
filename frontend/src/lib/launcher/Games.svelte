@@ -17,10 +17,10 @@
 </script>
 
 <section>
-	<div class="mb-4 flex items-baseline gap-3">
-		<h2 class="text-[1.15rem] font-bold tracking-[-0.01em]">Games</h2>
+	<div class="mb-4 flex items-center gap-3">
+		<h2 class="text-xl font-bold tracking-[-0.01em]">Games</h2>
 		{#if launcher.editing}
-			<span class="flex-1 animate-fade-in text-[0.8rem] text-muted">
+			<span class="flex-1 animate-fade-in text-sm text-muted">
 				Click a game once to hide its card, twice to hide its scores
 				too, and again to show it.
 			</span>

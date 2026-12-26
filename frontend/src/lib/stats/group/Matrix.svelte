@@ -1,6 +1,7 @@
 <!-- @component Who beats whom. -->
 <script lang="ts">
 	import Dropdown from "#lib/shared/Dropdown.svelte";
+	import Empty from "#lib/shared/Empty.svelte";
 	import NameHeader from "../parts/NameHeader.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import type { GroupReply } from "../replies.ts";
@@ -15,7 +16,7 @@
 
 	/** As tall as a thumb needs on a phone, where the columns are even. */
 	const CELL =
-		"h-9 min-w-[52px] rounded-md p-px text-center tabular-nums max-sm:h-[42px] max-sm:min-w-0 max-sm:text-[0.95rem]";
+		"h-9 min-w-[52px] rounded-sm p-px text-center tabular-nums max-sm:h-[42px] max-sm:min-w-0 max-sm:text-md";
 
 	const stats = getStats();
 	const shown = $derived(
@@ -82,18 +83,18 @@
 	{tools}
 >
 	{#if shown.length < 2}
-		<p>Too few meetings{game ? " in this game" : ""}.</p>
+		<Empty inside>Too few meetings{game ? " in this game" : ""}.</Empty>
 	{:else}
 		<div class="overflow-x-auto">
 			<table
-				class="w-full border-separate border-spacing-0.5 text-[0.88rem] max-sm:table-fixed"
+				class="w-full border-separate border-spacing-0.5 text-base max-sm:table-fixed"
 			>
 				<thead>
 					<tr>
 						<td class="max-sm:w-[7em]"></td>
 						{#each shown as id (id)}
 							<th
-								class="max-w-[70px] truncate rounded-md px-1 py-1.5 text-[0.8rem] font-semibold data-who:bg-[color-mix(in_oklab,var(--who)_11%,var(--color-surface))] data-who:text-who max-sm:h-[104px] max-sm:max-w-none max-sm:px-0 max-sm:py-1 max-sm:align-bottom"
+								class="max-w-[70px] truncate rounded-sm px-1 py-1.5 text-sm font-semibold data-who:bg-[color-mix(in_oklab,var(--who)_11%,var(--color-surface))] data-who:text-who max-sm:h-[104px] max-sm:max-w-none max-sm:px-0 max-sm:py-1 max-sm:align-bottom"
 								data-who={stats.whoIs(id)}
 							>
 								<!-- On its side on a phone. -->

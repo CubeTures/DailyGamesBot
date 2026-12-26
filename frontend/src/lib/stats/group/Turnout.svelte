@@ -55,14 +55,14 @@
 		{@attach scrollToEnd}
 	>
 		<table
-			class="w-full border-separate border-spacing-0 text-[0.88rem] max-sm:table-fixed"
+			class="w-full border-separate border-spacing-0 text-base max-sm:table-fixed"
 		>
 			<thead>
 				<tr>
 					<td class="max-sm:w-[7.2em]"></td>
 					{#each days as day (day)}
 						<th
-							class="h-5 px-[1.5px] text-left text-[0.76rem] font-normal whitespace-nowrap text-muted"
+							class="h-5 px-[1.5px] text-left text-xs font-normal whitespace-nowrap text-muted"
 						>
 							{#if isMonday(day)}<span class="block w-0">
 									{stats.formatDay(day)}

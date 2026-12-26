@@ -1,5 +1,7 @@
 <!-- @component A player's rivals, and their record against the one picked, game by game. -->
 <script lang="ts">
+	import { lift, link } from "#lib/shared/control.ts";
+	import Empty from "#lib/shared/Empty.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
 	import { COLORS } from "../chart.ts";
 	import Legend from "../parts/Legend.svelte";
@@ -44,7 +46,9 @@
 		title="Head to head"
 		wide
 	>
-		<p>Nobody has met {stats.nameInSentence(player)} five times yet.</p>
+		<Empty inside>
+			Nobody has met {stats.nameInSentence(player)} five times yet.
+		</Empty>
 	</Panel>
 {:else}
 	<Panel
@@ -52,7 +56,7 @@
 		info="The dots are the last five meetings. Pick a rival to compare game by game."
 		tools={duels.length > 11 ? rivalPicker : undefined}
 	>
-		<div>
+		<div class="-m-2.5 mb-0">
 			{#each rivals as duel (duel.player)}
 				{const who = $derived(stats.whoIs(duel.player))}
 				{const picked = $derived(duel === chosen)}
@@ -60,7 +64,8 @@
 				<button
 					type="button"
 					class={[
-						"grid w-full items-center gap-3 rounded-[9px] px-2.5 py-2 text-left text-[0.92rem] max-sm:grid-cols-[minmax(0,1fr)_auto_auto] max-sm:gap-y-1.5 max-sm:py-[9px]",
+						lift,
+						"grid min-h-9.5 w-full items-center gap-2.5 rounded-row px-2.5 py-1 text-left text-md max-sm:grid-cols-[minmax(0,1fr)_auto_auto] max-sm:gap-y-1.5 max-sm:py-[9px]",
 						duels[0]!.met >= 1000
 							? "grid-cols-[minmax(0,7.5em)_52px_minmax(30px,1fr)_6.6em]"
 							: "grid-cols-[minmax(0,8em)_52px_minmax(40px,1fr)_4.6em]",
@@ -68,7 +73,7 @@
 							? "bg-who-soft font-semibold text-who aria-pressed:shadow-[inset_0_0_0_2px_var(--who)]"
 							: picked
 								? "bg-accent-soft"
-								: "hover:bg-hover",
+								: "",
 					]}
 					data-who={who}
 					aria-pressed={picked}
@@ -104,9 +109,9 @@
 	{#snippet title()}{#if mine}You{:else}<Name {player} />{/if} and {#if stats.isMe(chosen.player)}you{:else}<Name
 				player={chosen.player}
 			/>{/if}{/snippet}
-	{#snippet link()}
+	{#snippet theirPage()}
 		<a
-			class="py-1 text-[0.85rem] font-semibold whitespace-nowrap text-accent"
+			class={[link, "text-base whitespace-nowrap"]}
 			href="#player-{chosen.player}"
 		>
 			See {stats.isMe(chosen.player) ? "your" : "their"} page
@@ -114,7 +119,7 @@
 	{/snippet}
 	<Panel
 		{title}
-		tools={link}
+		tools={theirPage}
 		more={{
 			list: "duel",
 			total: chosen.games.length,
@@ -122,13 +127,13 @@
 			what: "game",
 		}}
 	>
-		<p class="mb-3 text-[1.05rem] font-semibold">
+		<p class="mb-3 text-lg font-semibold">
 			{mine ? "You" : "They"}{verb}{wonLost(chosen)}{ties}.
 		</p>
 		<div>
 			{#each games as record (record.game)}
 				<div
-					class="grid grid-cols-[28px_minmax(0,9.6em)_minmax(40px,1fr)_4.6em] items-center gap-3 py-1 text-[0.92rem] max-sm:grid-cols-[28px_minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:py-[7px]"
+					class="grid grid-cols-[28px_minmax(0,9.6em)_minmax(40px,1fr)_4.6em] items-center gap-3 py-1 text-md max-sm:grid-cols-[28px_minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:py-[7px]"
 				>
 					<GameIcon
 						class="max-sm:row-span-2"

@@ -23,7 +23,7 @@
 		type="button"
 		{...attributes}
 		class={[
-			"block w-full rounded-[9px] px-2.5 py-[7px] text-[0.85rem] font-semibold transition-colors duration-150 hover:bg-current/7 focus-visible:-outline-offset-2 active:bg-current/12",
+			"block w-full rounded-row px-2.5 py-[7px] text-base font-semibold transition-colors duration-150 hover:bg-current/7 focus-visible:-outline-offset-2 active:bg-current/12",
 			hasPrimary ? "text-primary" : "text-accent",
 			fresh && "animate-fresh",
 		]}

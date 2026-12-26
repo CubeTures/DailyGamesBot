@@ -1,10 +1,12 @@
 <!-- @component The group page (src/stats/group.py). -->
 <script lang="ts">
+	import ArrowDown from "@lucide/svelte/icons/arrow-down";
+	import ArrowUp from "@lucide/svelte/icons/arrow-up";
 	import Pill from "#lib/shared/Pill.svelte";
 	import { scoreCell, timeCell } from "#lib/shared/ranks.ts";
 	import Halves from "../parts/Halves.svelte";
 	import Panel from "../parts/Panel.svelte";
-	import PageHead from "../parts/PageHead.svelte";
+	import PageHead from "#lib/shared/PageHead.svelte";
 	import Segmented from "../parts/Segmented.svelte";
 	import Standings from "../parts/Standings.svelte";
 	import Stepper from "../parts/Stepper.svelte";
@@ -31,7 +33,7 @@
 
 	/** Places or points since the period before. */
 	const MOVED =
-		"min-w-[2.6em] text-right text-[0.78rem] font-semibold text-muted tabular-nums";
+		"min-w-[2.6em] text-right text-xs font-semibold text-muted tabular-nums";
 
 	const stats = getStats();
 	const { period } = $derived(reply);
@@ -84,14 +86,19 @@
 		<span
 			class={[
 				MOVED,
-				moved > 0 && "text-done!",
-				moved < 0 && "text-primary!",
+				moved > 0 && "text-accent!",
+				moved < 0 && "text-fire-ink!",
 			]}
 			data-tip="{moved
 				? measure.moved
 				: 'No change'} since the period before"
 		>
-			{moved ? (moved > 0 ? "▲" : "▼") + Math.abs(moved) : "–"}
+			{#if moved}{const Arrow = $derived(
+					moved > 0 ? ArrowUp : ArrowDown
+				)}<Arrow
+					class="mr-px inline size-3 stroke-3 align-[-1px]"
+					aria-label={moved > 0 ? "up" : "down"}
+				/>{Math.abs(moved)}{:else}–{/if}
 		</span>
 	{/if}
 {/snippet}
@@ -136,7 +143,7 @@
 	<Standings
 		table={reply.standings}
 		{cells}
-		columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto_auto] gap-2.5"
+		columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto_auto]"
 		tools={rankings}
 	/>
 	<RankChart

@@ -7,12 +7,12 @@
 	const CELL =
 		"px-2.5 py-2 whitespace-nowrap tabular-nums max-sm:px-[5px] max-sm:py-[9px]";
 	const LOOKS = {
-		title: "pl-4 text-left max-sm:pl-3.5 max-sm:whitespace-normal",
+		title: "pl-4 text-left max-sm:pl-4 max-sm:whitespace-normal",
 		streak: "text-right max-xs:hidden",
 		/** Left out on a phone. */
 		detail: "text-right max-sm:hidden",
 		number: "text-right",
-		share: "w-[210px] text-right pr-4 max-sm:w-[4.8em] max-sm:pr-3.5",
+		share: "w-[210px] text-right pr-4 max-sm:w-[4.8em] max-sm:pr-4",
 	};
 
 	// `sort` gives what to order by, highest first, where that makes sense.
@@ -48,6 +48,9 @@
 </script>
 
 <script lang="ts">
+	import ArrowDown from "@lucide/svelte/icons/arrow-down";
+	import ArrowUp from "@lucide/svelte/icons/arrow-up";
+	import ArrowUpDown from "@lucide/svelte/icons/arrow-up-down";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
 	import FormBars from "../parts/FormBars.svelte";
 	import Panel from "../parts/Panel.svelte";
@@ -77,7 +80,7 @@
 		<!-- On a phone, usual and best are under the game's name, so nothing
 		     scrolls. -->
 		<table
-			class="w-full min-w-[720px] border-separate border-spacing-0 text-[0.88rem] max-sm:min-w-0"
+			class="w-full min-w-[720px] border-separate border-spacing-0 text-base max-sm:min-w-0"
 		>
 			<thead>
 				<tr>
@@ -86,7 +89,7 @@
 							class={[
 								CELL,
 								look,
-								"text-[0.82rem] max-sm:text-[0.78rem] max-sm:whitespace-normal",
+								"text-sm max-sm:text-xs max-sm:whitespace-normal",
 								key === sorted
 									? "font-bold text-ink"
 									: "font-medium text-muted",
@@ -100,23 +103,25 @@
 							{#if sort || key === "title"}
 								<button
 									type="button"
-									class="py-1 hover:text-ink"
+									class="inline-flex items-center gap-1 py-1 hover:text-ink"
 									onclick={() =>
 										(stats.look = {
 											...stats.look,
 											sort: key,
 										})}
 								>
-									{title}&nbsp;<span
-										class="opacity-70"
-										aria-hidden="true"
-									>
-										{key !== sorted
-											? "↕"
+									{const Arrow = $derived(
+										key !== sorted
+											? ArrowUpDown
 											: sort
-												? "↓"
-												: "↑"}
-									</span>
+												? ArrowDown
+												: ArrowUp
+									)}{title}<Arrow
+										class={[
+											"size-3 flex-none opacity-70",
+											key !== sorted && "max-sm:hidden",
+										]}
+									/>
 								</button>
 							{:else}{title}{/if}
 						</th>
@@ -131,7 +136,7 @@
 					{const best = $derived(
 						row.best ? stats.resultScore(row.best) : "–"
 					)}
-					<tr class="*:border-t *:border-line">
+					<tr class="*:border-t *:border-tint-line">
 						<td class={[CELL, LOOKS.title]}>
 							<a
 								class="flex items-center gap-2.5 font-semibold hover:underline"
@@ -143,7 +148,7 @@
 								/>
 								<span class="max-sm:leading-tight">
 									{titleOf(row.game)}<small
-										class="block text-[0.78rem] font-normal text-muted sm:hidden"
+										class="block text-xs font-normal text-muted sm:hidden"
 									>
 										usual {usual}, best {best}
 									</small>
@@ -169,7 +174,7 @@
 						>
 							{#if row.share === null}
 								<span
-									class="text-[0.82rem] text-muted max-sm:whitespace-normal"
+									class="text-sm text-muted max-sm:whitespace-normal"
 								>
 									too few
 								</span>

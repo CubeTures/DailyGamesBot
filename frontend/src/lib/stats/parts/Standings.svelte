@@ -58,7 +58,7 @@ row's name; the server marks those `near` the top or the viewer.
 		{#each rows as row, i (row.player)}
 			{#if row === firstUnranked}
 				<li
-					class="mx-2.5 mt-1.5 mb-0.5 border-t border-line pt-2 text-[0.8rem] text-muted"
+					class="mx-2.5 mt-1.5 mb-0.5 border-t border-tint-line pt-2 text-sm text-muted"
 				>
 					Unranked<InfoButton
 						text="Too few meetings to rank: under {table.least} shared puzzles, or too few rivals"
@@ -80,7 +80,15 @@ row's name; the server marks those `near` the top or the viewer.
 					lit={stats.lit === row.player}
 					line={row.player}
 				>
-					<span class={[rankCell, "text-[0.95rem]"]}>
+					<span
+						class={[
+							rankCell,
+							row.rank &&
+								row.rank <= 3 &&
+								ranked > 1 &&
+								"text-lg leading-none",
+						]}
+					>
 						{row.rank
 							? ranked > 1
 								? medalOrRank(row.rank)

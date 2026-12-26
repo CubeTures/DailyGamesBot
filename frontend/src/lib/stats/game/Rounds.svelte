@@ -17,7 +17,7 @@
 <div>
 	{#each rounds as { name, me, all } (name)}
 		<div
-			class="grid grid-cols-[6em_1fr_3em_2.6em] items-center gap-3 py-1 text-[0.92rem]"
+			class="grid grid-cols-[6em_1fr_3em_2.6em] items-center gap-3 py-1 text-md"
 			data-tip="{stats.nameOf(subject)} {me}%, everyone else {all}%"
 		>
 			<span>{name}</span>
@@ -33,9 +33,9 @@
 			<b class="text-right tabular-nums">{me}%</b>
 			<small
 				class={[
-					"text-right text-[0.83em] tabular-nums",
-					me > all && "text-done",
-					me < all && "text-primary",
+					"text-right text-sm tabular-nums",
+					me > all && "text-accent",
+					me < all && "text-fire-ink",
 				]}
 			>
 				{me === all ? "even" : signed(me - all)}

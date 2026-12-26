@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ArrowRight from "@lucide/svelte/icons/arrow-right";
 	import Eye from "@lucide/svelte/icons/eye";
 	import EyeOff from "@lucide/svelte/icons/eye-off";
 	import Flame from "@lucide/svelte/icons/flame";
@@ -93,7 +94,7 @@
 			]}
 		/>
 		<div class="flex min-w-0 flex-1 flex-col items-start gap-[5px]">
-			<h3 class="text-[1.1rem] font-bold">
+			<h3 class="text-lg font-bold">
 				<!-- Covers the whole card, under its buttons. -->
 				<a
 					class={[
@@ -139,10 +140,10 @@
 		{/if}
 	</div>
 	{#if game.description}
-		<p class="line-clamp-3 text-[0.9rem] text-muted">{game.description}</p>
+		<p class="line-clamp-3 text-base text-muted">{game.description}</p>
 	{/if}
 	<div
-		class="mt-auto flex items-center justify-between border-t border-tint-line pt-3.5 text-[0.9rem] font-semibold"
+		class="mt-auto flex items-center justify-between border-t border-tint-line pt-3.5 text-base font-semibold"
 	>
 		<div class="flex items-center gap-1.5">
 			{#if game.coop}
@@ -176,12 +177,13 @@
 			{/if}
 		</div>
 		{#if launcher.editing}
-			<span class="text-[0.85rem] text-muted">{HIDE_LABELS[level]}</span>
+			<span class="text-base text-muted">{HIDE_LABELS[level]}</span>
 		{:else}
-			<span
-				class="text-accent after:inline-block after:transition-transform after:duration-150 after:content-['_→'] group-hover/card:after:translate-x-[3px]"
-			>
+			<span class="inline-flex items-center gap-1 text-accent">
 				{mine ? "Open" : "Play"}
+				<ArrowRight
+					class="size-4 transition-transform duration-150 group-hover/card:translate-x-[3px]"
+				/>
 			</span>
 		{/if}
 	</div>
@@ -202,10 +204,10 @@
 			<div
 				class="flex flex-col items-center rounded-xl border-6 border-double border-done mask-(--ink-mask) px-5.5 pt-1.5 pb-[5px] leading-[1.05] font-extrabold tracking-[0.12em] whitespace-nowrap text-done uppercase opacity-85"
 			>
-				<b class="text-[2rem]">Cleared</b>
+				<b class="text-2xl">Cleared</b>
 				<!-- A loss has no score to stamp. -->
 				<span
-					class="text-[1.3rem] tracking-[0.08em] tabular-nums empty:hidden"
+					class="text-xl tracking-[0.08em] tabular-nums empty:hidden"
 				>
 					{score === "–" ? "---" : score}
 				</span>

@@ -57,7 +57,7 @@
 			<button
 				type="button"
 				class={[
-					"-mx-1.5 -my-0.5 rounded-md px-1.5 py-0.5 text-[0.8rem] text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink",
+					"-mx-1.5 -my-0.5 rounded-sm px-1.5 py-0.5 text-sm text-muted transition-colors duration-150 hover:bg-hover hover:text-ink",
 					hiddenNew && "animate-fresh",
 				]}
 				title="Show everyone's scores"
@@ -67,7 +67,7 @@
 				{playerCount(ranked.length)}
 			</button>
 		{:else if !(modes && modes.length > 1)}
-			<span class="text-[0.8rem] text-muted">
+			<span class="text-sm text-muted">
 				{playerCount(ranked.length)}
 			</span>
 		{/if}

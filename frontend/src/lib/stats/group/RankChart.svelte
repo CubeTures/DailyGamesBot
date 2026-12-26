@@ -2,6 +2,7 @@
 	import { range } from "d3-array";
 	import { scaleLinear } from "d3-scale";
 	import { innerWidth } from "svelte/reactivity/window";
+	import Empty from "#lib/shared/Empty.svelte";
 	import {
 		CHART_LINE,
 		CHART_TEXT,
@@ -42,7 +43,7 @@
 	const height = $derived(
 		(innerWidth.current ?? 0) <= 760
 			? 300
-			: clamp(reply.standings.rows.length * 35 - 60, 280, 440)
+			: clamp(reply.standings.rows.length * 38 - 60, 280, 440)
 	);
 	let width = $state(0);
 
@@ -100,9 +101,9 @@
 	info={measure.info + drawn}
 >
 	{#if !all.length}
-		<p class="text-muted">Nobody has enough meetings yet.</p>
+		<Empty inside>Nobody has enough meetings yet.</Empty>
 	{:else if !lines.length}
-		<p class="text-muted">Not enough history before this date.</p>
+		<Empty inside>Not enough history before this date.</Empty>
 	{:else}
 		<svg
 			class="block w-full overflow-visible"

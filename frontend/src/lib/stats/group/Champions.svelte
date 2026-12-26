@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { lift, link } from "#lib/shared/control.ts";
+	import Empty from "#lib/shared/Empty.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
 	import Name from "../parts/Name.svelte";
 	import Panel from "../parts/Panel.svelte";
@@ -32,7 +34,10 @@
 		>
 			{#each rows as { game, top, second, mine, rated } (game)}
 				<a
-					class="group flex items-center gap-3 rounded-xl bg-[color-mix(in_oklab,var(--tint,var(--color-muted))_8%,var(--color-surface))] p-2.5"
+					class={[
+						"flex items-center gap-3 rounded-xl bg-[color-mix(in_oklab,var(--tint,var(--color-muted))_8%,var(--color-surface))] p-2.5",
+						lift,
+					]}
 					href="#game-{game}"
 					data-game={game}
 				>
@@ -41,15 +46,13 @@
 						size="medium"
 					/>
 					<span class="grid min-w-0">
-						<small class="text-[0.8rem] text-muted">
+						<small class="text-sm text-muted">
 							{titleOf(game)}
 						</small>
-						<b
-							class="leading-[1.35] wrap-anywhere group-hover:underline"
-						>
+						<b class="leading-[1.35] wrap-anywhere">
 							<Name player={top!.player} />
 						</b>
-						<small class="text-[0.8rem] text-muted">
+						<small class="text-sm text-muted">
 							{#if stats.isMe(top!.player)}{top!.value}% of rivals
 								beaten; <Name player={second} /> is next{:else}{top!
 									.value}% of rivals beaten{mine
@@ -61,10 +64,10 @@
 			{/each}
 		</div>
 		{#if open.length}
-			<p class="mt-3 text-[0.8rem] text-muted">
+			<p class="mt-3 text-sm text-muted">
 				Up for grabs, with too few meetings:
 				{#each open as { game }, i (game)}{i > 0 ? ", " : ""}<a
-						class="underline"
+						class={link}
 						href="#game-{game}"
 					>
 						{titleOf(game)}
@@ -72,6 +75,6 @@
 			</p>
 		{/if}
 	{:else}
-		<p>No game has two ranked players in this period.</p>
+		<Empty inside>No game has two ranked players in this period.</Empty>
 	{/if}
 </Panel>

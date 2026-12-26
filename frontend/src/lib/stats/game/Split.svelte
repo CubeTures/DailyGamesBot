@@ -24,7 +24,7 @@
 			{#if share > 0}
 				<i
 					class={[
-						"flex min-w-[3px] items-center rounded-sm pl-[7px] text-[0.78rem] font-semibold not-italic",
+						"flex min-w-[3px] items-center rounded-sm pl-[7px] text-xs font-semibold not-italic",
 						color === "shade5" ? "text-white" : "text-[#0b0b0b]",
 					]}
 					style:flex={share}
@@ -38,9 +38,9 @@
 	</div>
 {/snippet}
 
-<p class="text-[0.88rem]"><Name player={subject} /></p>
+<p class="text-base"><Name player={subject} /></p>
 {@render bar(mine)}
-<p class="text-[0.88rem]">Everyone else</p>
+<p class="text-base">Everyone else</p>
 {@render bar(rest)}
 <Legend
 	items={parts.map(({ label, color }) => ({ label, color: cssColor(color) }))}

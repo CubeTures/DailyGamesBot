@@ -2,7 +2,7 @@
 <script lang="ts">
 	import Halves from "../parts/Halves.svelte";
 	import Name from "../parts/Name.svelte";
-	import PageHead from "../parts/PageHead.svelte";
+	import PageHead from "#lib/shared/PageHead.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import PlayerDropdown from "../parts/PlayerDropdown.svelte";
 	import RecordBar from "../parts/RecordBar.svelte";
@@ -46,7 +46,7 @@
 		<p
 			class="mt-2.5 grid grid-cols-[minmax(0,auto)_minmax(80px,180px)_auto] items-center justify-start gap-3"
 		>
-			<span class="text-[0.88rem] wrap-anywhere text-muted">
+			<span class="text-base wrap-anywhere text-muted">
 				You against <Name player={id} />
 			</span>
 			<RecordBar record={reply.against} />
@@ -60,7 +60,6 @@
 {#snippet controls()}
 	<PlayerDropdown
 		label="Player"
-		class="max-w-[14em]"
 		players={reply.menu}
 		value={id}
 		onpick={(player) => (location.hash = "player-" + player)}

@@ -30,7 +30,7 @@
 				{/each}
 			</span>
 			<span
-				class="flex h-[1.9em] flex-none justify-center border-t border-line-strong pt-1 text-[0.75rem] whitespace-nowrap text-muted"
+				class="flex h-[1.9em] flex-none justify-center border-t border-line-strong pt-1 text-xs whitespace-nowrap text-muted"
 			>
 				{label}
 			</span>

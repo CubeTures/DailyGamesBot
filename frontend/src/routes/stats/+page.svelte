@@ -1,10 +1,13 @@
 <script lang="ts">
+	import ChevronLeft from "@lucide/svelte/icons/chevron-left";
 	import { onMount } from "svelte";
+	import Button from "#lib/shared/Button.svelte";
+	import Page from "#lib/shared/Page.svelte";
 	import Empty from "#lib/shared/Empty.svelte";
 	import GamePage from "#lib/stats/game/GamePage.svelte";
 	import GroupPage from "#lib/stats/group/GroupPage.svelte";
 	import Name from "#lib/stats/parts/Name.svelte";
-	import PageHead from "#lib/stats/parts/PageHead.svelte";
+	import PageHead from "#lib/shared/PageHead.svelte";
 	import Panel from "#lib/stats/parts/Panel.svelte";
 	import Tooltip from "#lib/stats/parts/Tooltip.svelte";
 	import Picker from "#lib/stats/Picker.svelte";
@@ -21,26 +24,25 @@
 <svelte:head><title>{stats.title}</title></svelte:head>
 <svelte:window onhashchange={() => stats.follow()} />
 
-<main
-	class="mx-auto max-w-[1040px] overflow-x-clip px-6 pt-6 pb-16 max-sm:px-4 max-sm:pb-12"
->
+<Page>
 	<!-- A page load, so the server checks the token. -->
-	<a
-		class="mb-1 inline-block py-1 text-[0.88rem] font-semibold text-muted hover:text-accent"
+	<Button
 		href="/"
+		class="mb-2"
 		data-sveltekit-reload
 	>
-		‹ Daily Games
-	</a>
+		<ChevronLeft />
+		Daily Games
+	</Button>
 	<div
-		class="mb-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-line max-sm:mb-5 max-sm:pb-2.5"
+		class="mb-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-line max-sm:pb-3"
 	>
 		<nav
-			class="flex"
+			class="flex gap-6"
 			aria-label="Pages"
 		>
 			{#each stats.nav as { page, href, label, current } (page)}<a
-					class="-mb-px border-b-2 border-transparent px-4 py-3 font-semibold text-muted hover:text-ink aria-[current]:border-accent aria-[current]:text-accent"
+					class="relative -mb-px border-b-2 border-transparent py-3 font-semibold text-muted transition-colors duration-150 after:absolute after:-inset-x-3 after:inset-y-0 hover:text-ink aria-[current]:border-accent aria-[current]:text-accent"
 					{href}
 					aria-current={current ? "page" : undefined}
 				>
@@ -68,17 +70,17 @@
 					{#snippet title()}<Name player={reply.player} />{/snippet}
 				</PageHead>
 				<Panel>
-					<p>
+					<Empty inside>
 						{stats.isMe(reply.player)
 							? "You haven't"
 							: stats.nameOf(reply.player) + " hasn't"} finished a puzzle
 						yet.
-					</p>
+					</Empty>
 				</Panel>
 			{:else}
 				<PlayerPage {reply} />
 			{/if}
 		{/if}
 	</div>
-</main>
+</Page>
 <Tooltip />

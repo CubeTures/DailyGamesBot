@@ -9,11 +9,11 @@
 </script>
 
 <section class="mt-12">
-	<div class="mb-4 flex items-baseline gap-3 max-sm:flex-wrap">
+	<div class="mb-4 flex items-center gap-3 max-sm:flex-wrap">
 		{#key launcher.title && launcher.moves}
 			<h2
 				class={[
-					"text-[1.15rem] font-bold tracking-[-0.01em]",
+					"text-xl font-bold tracking-[-0.01em]",
 					launcher.moves && "animate-fade-in",
 				]}
 			>

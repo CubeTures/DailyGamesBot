@@ -23,15 +23,15 @@ co-op game. The pick is remembered for each game.
 </script>
 
 <form onsubmit={(e) => e.preventDefault()}>
-	<p class="mb-2 text-[0.8rem] text-muted">
+	<p class="mb-2 text-sm text-muted">
 		Which servers should receive an invite to join you?
 	</p>
 	<fieldset
-		class="mb-3.5 grid gap-1"
+		class="-mx-2.5 mb-3.5 grid"
 		aria-label="Servers to invite"
 	>
 		{#each launcher.servers as server (server.id)}
-			<CheckRow class="bg-tint-pill px-3 py-[9px] hover:bg-line">
+			<CheckRow>
 				<input
 					type="checkbox"
 					value={server.id}
@@ -41,7 +41,7 @@ co-op game. The pick is remembered for each game.
 		{/each}
 	</fieldset>
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<span class="text-[0.8rem] text-muted">Remembered for next time.</span>
+		<span class="text-sm text-muted">Remembered for next time.</span>
 		<PlayButton
 			{game}
 			onclick={play}

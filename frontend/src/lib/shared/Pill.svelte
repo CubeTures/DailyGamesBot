@@ -21,7 +21,7 @@
 <span
 	{...attributes}
 	class={[
-		"inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[0.8rem] font-semibold tracking-normal whitespace-nowrap tabular-nums transition-colors duration-300 has-[svg]:pl-2 [&_svg]:size-3 [&_svg]:stroke-[2.75]",
+		"inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-sm font-semibold tracking-normal whitespace-nowrap tabular-nums transition-colors duration-300 has-[svg]:pl-2 [&_svg]:size-3 [&_svg]:stroke-[2.75]",
 		TONES[tone],
 		cls,
 	]}

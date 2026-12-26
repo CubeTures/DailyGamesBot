@@ -10,7 +10,7 @@ stays put where the table scrolls. -->
 </script>
 
 <th
-	class="max-w-[9.5em] truncate rounded-md py-[3px] pr-3 pl-1.5 text-left font-medium data-who:bg-[color-mix(in_oklab,var(--who)_11%,var(--color-surface))] max-sm:max-w-[7em] sm:max-md:sticky sm:max-md:left-0 sm:max-md:z-1 not-data-who:sm:max-md:bg-tint-surface"
+	class="max-w-[9.5em] truncate rounded-sm py-[3px] pr-3 pl-1.5 text-left font-medium data-who:bg-[color-mix(in_oklab,var(--who)_11%,var(--color-surface))] max-sm:max-w-[7em] sm:max-md:sticky sm:max-md:left-0 sm:max-md:z-1 not-data-who:sm:max-md:bg-tint-surface"
 	data-who={stats.whoIs(player)}
 >
 	<Name

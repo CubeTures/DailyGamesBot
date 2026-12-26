@@ -6,6 +6,27 @@
 /* A phone is up to 600px wide; from 761px panels go side by side (`phone` and
    `wide` in stats.svelte.ts). */
 @theme {
+	/* From a chart's axis to a page's title: 12, 13, 14, 15 (what text is
+	   unless it says), 17, 19 and 28px. */
+	--text-*: initial;
+	--text-xs: 0.75rem;
+	--text-sm: 0.8125rem;
+	--text-base: 0.875rem;
+	--text-md: 0.9375rem;
+	--text-lg: 1.0625rem;
+	--text-xl: 1.1875rem;
+	--text-2xl: 1.75rem;
+	--text-title: clamp(1.75rem, 4vw, 2.25rem);
+
+	/* What's inset gets a smaller corner than what it's in. */
+	--radius-*: initial;
+	--radius-xs: 2px; /* marks in charts */
+	--radius-sm: 4px; /* cells and bars */
+	--radius-lg: 8px; /* buttons and fields */
+	--radius-row: 10px; /* rows, 6px inside a board */
+	--radius-xl: 12px; /* icons, and boxes in a panel */
+	--radius-2xl: 16px; /* cards, boards and dialogs */
+
 	--breakpoint-*: initial;
 	--breakpoint-xs: 361px;
 	--breakpoint-sm: 601px;
@@ -30,7 +51,6 @@
 	--color-done: #1f8a4c;
 	--color-done-soft: rgba(31, 138, 76, 0.12);
 	--color-on-done: #ffffff;
-	--color-mode-ring: #ffffff;
 	--color-fire: #e8590c;
 	/* As text, which needs more contrast. */
 	--color-fire-ink: #b8420a;
@@ -228,7 +248,6 @@
 			--color-done: #4cc47f;
 			--color-done-soft: rgba(76, 196, 127, 0.14);
 			--color-on-done: #0e1014;
-			--color-mode-ring: #b4bac6;
 			--color-fire: #ff8a3d;
 			--color-fire-ink: #ff8a3d;
 			--card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -245,7 +264,7 @@
 	}
 
 	body {
-		@apply bg-page font-sans text-[15px] text-ink antialiased;
+		@apply bg-page font-sans text-md text-ink antialiased;
 	}
 	:where(a, button, input, select):focus-visible {
 		outline: 2px solid var(--color-accent);
@@ -302,6 +321,6 @@
 		var(--tint-pill-base)
 	);
 	border: 1px solid var(--tint-line);
-	border-radius: 16px;
+	border-radius: var(--radius-2xl);
 	background: var(--sheen), var(--grain), var(--tint-surface);
 }

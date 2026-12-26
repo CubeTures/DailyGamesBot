@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Empty from "#lib/shared/Empty.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import type { PlayerPage } from "../replies.ts";
@@ -39,7 +40,7 @@
 						<b class="leading-[1.3] group-hover:underline">
 							{titleOf(game)}
 						</b>{#each records as record (record.kind)}<small
-								class="text-[0.8rem] text-muted"
+								class="text-sm text-muted"
 							>
 								{RECORD_TITLES[record.kind]}
 								<em class="font-semibold text-ink not-italic">
@@ -51,6 +52,6 @@
 			{/each}
 		</div>
 	{:else}
-		<p>None yet.</p>
+		<Empty inside>None yet.</Empty>
 	{/if}
 </Panel>

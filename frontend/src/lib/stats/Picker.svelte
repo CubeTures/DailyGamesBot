@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronDown from "@lucide/svelte/icons/chevron-down";
 	import Button from "#lib/shared/Button.svelte";
 	import CheckRow from "#lib/shared/CheckRow.svelte";
 	import { field } from "#lib/shared/control.ts";
@@ -24,8 +25,8 @@
 	}
 
 	const TEXT_BUTTON =
-		"min-h-8 rounded-lg px-2 text-[0.85rem] font-semibold whitespace-nowrap hover:bg-accent-soft";
-	const ROW = "min-h-9 flex-1 px-2 hover:bg-hover max-sm:min-h-11";
+		"inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-base font-semibold whitespace-nowrap hover:bg-accent-soft";
+	const ROW = "flex-1";
 
 	function onkeydown(e: KeyboardEvent): void {
 		if (e.key !== "Escape" || !open) return;
@@ -49,17 +50,17 @@
 	hidden={!stats.servers.length}
 >
 	<Button
-		class="max-w-[18em] gap-2 font-semibold max-sm:h-11! max-sm:w-full max-sm:max-w-none max-sm:justify-between!"
+		class="max-w-[18em] gap-2 font-semibold max-sm:max-sm:w-full max-sm:max-w-none max-sm:justify-between!"
 		aria-expanded={open}
 		aria-controls="picker-menu"
 		onclick={() => (open = !open)}
 	>
 		<span class="truncate">{stats.pickName}</span>
-		<small class="text-[0.83em]">▾</small>
+		<ChevronDown />
 	</Button>
 	<div
 		id="picker-menu"
-		class="absolute top-full right-0 z-20 w-[330px] rounded-[14px] border border-line-strong bg-surface p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.22)] max-sm:left-0 max-sm:w-auto"
+		class="absolute top-full right-0 z-20 w-[370px] paper p-2.5 shadow-raised max-sm:left-0 max-sm:w-auto"
 		hidden={!open}
 	>
 		<div class="flex gap-2">
@@ -128,22 +129,19 @@
 							aria-label="{n}/{others.length} people in {name}"
 							onclick={() => (folded[server.id] = unfolded)}
 						>
-							<small class="text-[0.83em]">
+							<small class="text-sm">
 								{n}/{others.length}
 							</small>
-							<i
-								aria-hidden="true"
+							<ChevronDown
 								class={[
-									"inline-block not-italic transition-[rotate] duration-150",
+									"size-4 transition-[rotate] duration-150",
 									!unfolded && "-rotate-90",
 								]}
-							>
-								▾
-							</i>
+							/>
 						</button>
 					</div>
 					<div
-						class="pl-5 text-[0.92rem]"
+						class="pl-5 text-md"
 						hidden={!wanted && !unfolded}
 					>
 						{#each people as id (id)}
@@ -165,8 +163,6 @@
 				</section>
 			{/each}
 		</div>
-		<p class="mx-2 mt-2 text-[0.8rem] text-muted">
-			You're always included.
-		</p>
+		<p class="mx-2 mt-2 text-sm text-muted">You're always included.</p>
 	</div>
 </div>
