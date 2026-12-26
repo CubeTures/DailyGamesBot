@@ -6,7 +6,6 @@ import {
 	dot,
 	ground,
 	line,
-	oval,
 	p,
 	perch,
 	range,
@@ -14,51 +13,73 @@ import {
 	svg,
 	type Month,
 } from "../draw.ts";
-import { leaf } from "../things.ts";
+import { blade, leaf } from "../things.ts";
 
+const petals = (n: number, c: string, d: string, turn: number, size = 1) =>
+	range(n, (i) => {
+		return `<g transform="rotate(${turn + (i * 360) / n}) scale(${size})">${
+			p("M0 -5C-4 -9 -3.300 -14.500 0 -18C3.300 -14.500 4 -9 0 -5Z", c) +
+			line("M0 -8V-13.500", d, 0.8)
+		}</g>`;
+	});
 const sunflower = (tall: number) =>
 	(tall
 		? line(`M0 1V${-tall}`, "#5f8a46", 3) +
 			at(0, -tall * 0.35, leaf("#74a056"), 0.8, 60) +
-			at(0, -tall * 0.5, leaf("#74a056"), 0.8, -60)
+			at(0, -tall * 0.5, leaf("#7fae5f"), 0.8, -60)
 		: "") +
 	at(
 		0,
 		-tall - (tall ? 4 : 0),
-		range(14, (i) =>
-			oval(
-				0,
-				-11,
-				2.8,
-				6,
-				i % 2 ? "#f3b52f" : "#f8c94a",
-				`transform="rotate(${i * 25.7})"`
-			)
-		) +
-			dot(0, 0, 7.5, "#6b4426") +
-			dot(0, 0, 4, "#835632")
-	);
-const wheat = () =>
-	line("M0 1Q1 -10 5 -20", "#cf9f42", 1.6) +
-	range(
-		4,
-		(i) =>
-			oval(
-				-1,
-				0,
-				1.8,
-				3.6,
-				"#e2b553",
-				`transform="translate(${1.5 + i * 1.2} ${-10 - i * 3.6}) rotate(-35)"`
+		petals(11, "#eda628", "#cf8515", 16) +
+			petals(11, "#fbcb48", "#eba92c", 0, 0.94) +
+			dot(0, 0, 7.6, "#5e3a20") +
+			range(12, (i) =>
+				dot(0, -6, 0.75, "#9a6637", `transform="rotate(${i * 30})"`)
 			) +
-			oval(
-				1,
+			dot(0, 0, 4.4, "#7d4f2d") +
+			range(7, (i) =>
+				dot(0, -2.8, 0.65, "#b07a45", `transform="rotate(${i * 51.4})"`)
+			) +
+			dot(0, 0, 0.7, "#b07a45")
+	);
+/** Its grains sit in pairs up a stalk that leans over, each with a long hair. */
+const wheat = () =>
+	line("M0 1Q0 -9 3.500 -19", "#c8973a", 1.5) +
+	blade(0, -6, -11, "#d9b45c", 0.9) +
+	at(
+		2.6,
+		-12,
+		line("M0 0V-19", "#c8973a", 0.9) +
+			range(4, (i) =>
+				[-1, 1]
+					.map(
+						(s) =>
+							`<g transform="translate(0 ${-i * 3.7}) scale(${s} 1) rotate(24)">${
+								line(
+									"M1.500 -5L2.200 -11.500",
+									"#dcb65e",
+									0.6
+								) +
+								p(
+									"M0 0.500C-0.600 -3 0.500 -5.500 2 -6.800C3.700 -5 3.600 -1.500 0 0.500Z",
+									s < 0 ? "#edc466" : "#d9a642"
+								)
+							}</g>`
+					)
+					.join("")
+			) +
+			at(
 				0,
-				1.8,
-				3.6,
-				"#d8a644",
-				`transform="translate(${3 + i * 1.2} ${-10 - i * 3.6}) rotate(55)"`
-			)
+				-14,
+				line("M0 -5V-11", "#dcb65e", 0.6) +
+					p(
+						"M0 0.500C-2 -2 -1.600 -5 0 -7C1.600 -5 2 -2 0 0.500Z",
+						"#edc466"
+					)
+			),
+		1,
+		16
 	);
 
 export default {
@@ -123,5 +144,10 @@ export default {
 			at(0, 0, sunflower(16), 0.72) + at(14, 0, sunflower(8), 0.6)
 		),
 	},
-	particles: () => ({ kind: "firefly", n: 20 }),
+	particles: (dark) => ({
+		kind: "firefly",
+		n: 15,
+		glow: dark ? "#ffdf6b" : "#ffb81f",
+		body: dark ? "#94714e" : "#80552f",
+	}),
 } satisfies Month;

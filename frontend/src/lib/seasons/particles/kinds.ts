@@ -1,7 +1,7 @@
 // Each kind of particle in tsParticles' terms: how many, how they move, and which
 // drawing of shapes.ts they have. Those that appear in place come from clearings.ts.
 import type { ISourceOptions } from "@tsparticles/engine";
-import { dot, line, svg } from "../draw.ts";
+import { line, svg } from "../draw.ts";
 import type { Appearing } from "./clearings.ts";
 import type { Particles } from "./spec.ts";
 
@@ -104,35 +104,25 @@ export function kindOf(spec: Particles): Kind {
 				},
 			};
 		}
-		case "firefly": {
-			const glow = svg(
-				22,
-				22,
-				`<defs><radialGradient id="g"><stop stop-color="#f0ad1e"/><stop offset=".2" stop-color="#f4c545" stop-opacity=".69"/><stop offset="1" stop-color="#f4c545" stop-opacity="0"/></radialGradient></defs>` +
-					dot(11, 11, 11, "url(#g)")
-			);
+		case "firefly":
 			return {
 				particles: {
-					...sprites([glow]),
-					...sway(16),
-					opacity: {
-						value: { min: 0, max: 1 },
-						animation: {
-							enable: true,
-							sync: true,
-							startValue: "random",
-							speed: { min: 0.5, max: 0.9 },
+					shape: {
+						type: "firefly",
+						options: {
+							firefly: { glow: spec.glow, body: spec.body },
 						},
 					},
+					// Its light's, so that's out of sight before it leaves.
+					size: { value: 28 },
 					move: {
 						enable: true,
 						direction: "none",
-						speed: { min: speed(6), max: speed(13) },
+						speed: { min: speed(11), max: speed(21) },
 						outModes: "out",
 					},
 				},
 			};
-		}
 		case "bubble":
 			return {
 				particles: {

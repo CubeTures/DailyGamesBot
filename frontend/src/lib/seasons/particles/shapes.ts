@@ -33,6 +33,8 @@ function drawer<State extends object>(
 			pen.scale(pixelRatio, pixelRatio);
 			draw(pen, state, { ...data, seconds });
 			pen.restore();
+			// The engine fills the last path, which is drawn already.
+			pen.beginPath();
 		},
 	};
 }
@@ -102,6 +104,79 @@ const bat = drawer(
 			1 + Math.sin(bat.flap) * 0.18
 		);
 		stamp(pen, data);
+	}
+);
+
+/** Seen from above, it meanders about, and lights up now and then: at once, then
+    dying away. */
+const firefly = drawer(
+	(particle) => ({
+		heading: particle.velocity.angle,
+		phase: between(0, 7),
+		pace: between(0.75, 1.25),
+		size: between(0.65, 1),
+		/** From one flash to the next, in seconds. */
+		every: between(3.2, 5.5),
+	}),
+	(pen, fly, { particle }) => {
+		const { age, phase, pace, size, every } = fly;
+		const { glow, body } = particle.shapeData as unknown as {
+			glow: string;
+			body: string;
+		};
+		const turn =
+			fly.heading +
+			Math.sin(age * 0.45 * pace + phase) * 1.2 +
+			Math.sin(age * 1.1 * pace + phase * 2) * 0.35;
+		particle.velocity.angle = turn;
+		const since = (age + phase * every) % every;
+		const flash =
+			since < 0.35
+				? Math.sin((since / 0.35) * (Math.PI / 2))
+				: Math.max(0, 1 - (since - 0.35) / 2.1) ** 1.6;
+		pen.rotate(turn);
+		pen.scale(size, size);
+		// Its light, about its tail.
+		const r = 13 + flash * 12;
+		const light = pen.createRadialGradient(-3.6, 0, 0, -3.6, 0, r);
+		const strength = (share: number) =>
+			Math.round((0.36 + flash * 0.64) * share * 255)
+				.toString(16)
+				.padStart(2, "0");
+		light.addColorStop(0, glow + strength(0.95));
+		light.addColorStop(0.3, glow + strength(0.55));
+		light.addColorStop(0.65, glow + strength(0.17));
+		light.addColorStop(1, glow + "00");
+		pen.fillStyle = light;
+		pen.beginPath();
+		pen.arc(-3.6, 0, r, 0, TAU);
+		pen.fill();
+		const blob = (
+			x: number,
+			y: number,
+			rx: number,
+			ry: number,
+			color: string,
+			angle = 0
+		) => {
+			pen.fillStyle = color;
+			pen.beginPath();
+			pen.ellipse(x, y, rx, ry, angle, 0, TAU);
+			pen.fill();
+		};
+		// Wings, beating too fast to see but as a shimmer.
+		const beat = 0.5 + Math.sin(age * 34) * 0.16;
+		for (const side of [-1, 1])
+			blob(-1, side * 2.4, 3.2, 1.3, "#fff3c4b3", -side * beat);
+		blob(-3.6, 0, 3, 2.1, glow);
+		if (flash > 0.05) {
+			pen.save();
+			pen.globalAlpha *= flash;
+			blob(-3.7, 0, 2, 1.3, "#fffbe0");
+			pen.restore();
+		}
+		blob(0, 0, 2.2, 1.4, body);
+		blob(2.4, 0, 1.1, 1.1, body);
 	}
 );
 
@@ -295,4 +370,4 @@ const doodle = drawer(
 	}
 );
 
-export const shapes = { sprite, bat, bubble, gust, spark, doodle };
+export const shapes = { sprite, bat, bubble, firefly, gust, spark, doodle };

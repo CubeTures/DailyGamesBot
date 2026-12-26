@@ -111,7 +111,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
   colors come from `colorthief`
 - `frontend/src/lib/seasons/`: the launcher's look for each month: `months/`
   has a file of drawings per month, made with `draw.ts` (`things.ts` has those
-  several months use), `season.svelte.ts` picks and loads the month's,
+  several months use, and `eye()` and `blush()` for faces; everything is lit from
+  the top left), `season.svelte.ts` picks and loads the month's,
   `Season.svelte` and `SeasonSymbol.svelte` place them, and `layers.ts` and
   `seasons.css` move them. `particles/` is the month's particles, run by
   tsParticles: `kinds.ts` puts each kind in its terms, `shapes.ts` draws what a

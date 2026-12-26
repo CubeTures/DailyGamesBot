@@ -60,9 +60,11 @@
 	--web: light-dark(#8b8398, #a79db8);
 	--cloud: light-dark(#fff, #3d5165);
 	--cloud-far: light-dark(#b9cad8, #2a3a4a);
+	--cloud-edge: light-dark(#b4cadb, #64809a);
 	--awning: light-dark(#a5d8e0, #2c5a66);
 	--awning-pale: light-dark(#f8f6ee, #7f9094);
 	--ant: light-dark(#75594c, #b99c8c);
+	--bug: light-dark(#3a332e, #6a5f58);
 	--shade-leaf: light-dark(#6d8a3a, #a9c65c);
 }
 
@@ -171,6 +173,21 @@
 .a-march {
 	animation: march 36s linear infinite;
 }
+/* Ants' legs, swung from the hips at y 0 by leaning them. A step is as long as
+   the march is in the time it takes, so a foot on the ground stays put. */
+.a-step {
+	transform-origin: 0 76px;
+	animation: step 0.66s linear infinite alternate;
+}
+/* A bat's wings, drawn in toward its body. */
+.a-beat {
+	transform-origin: 0 0;
+	animation: beat 0.9s ease-in-out infinite alternate;
+}
+/* Wings too quick to follow. */
+.a-buzz {
+	animation: buzz 0.14s linear infinite alternate;
+}
 .a-shoot {
 	animation: shoot 14s linear infinite;
 }
@@ -181,6 +198,8 @@
 	animation: fizz 2.8s ease-in infinite;
 }
 .a-blink {
+	transform-box: fill-box;
+	transform-origin: center;
 	animation: blink 6s linear infinite;
 }
 .a-snuffle {
@@ -236,9 +255,6 @@
 .a-pop {
 	animation: pop 60s ease-in-out infinite;
 }
-.a-greet {
-	animation: greet 0.5s ease-in-out infinite alternate;
-}
 .a-tick {
 	animation: tick 60s steps(60) infinite;
 }
@@ -249,10 +265,9 @@
 }
 
 .a-flap {
-	transform-box: fill-box;
-}
-.a-flap {
-	animation: flap 6s ease-in-out infinite;
+	/* A butterfly's body, where its wings meet. */
+	transform-origin: 0 0;
+	animation: flap 7s ease-in-out infinite;
 }
 .a-drip {
 	animation: drip 4s ease-in infinite;
@@ -342,6 +357,30 @@
 		transform: translateX(240px);
 	}
 }
+@keyframes step {
+	from {
+		transform: skewX(-20deg);
+	}
+	to {
+		transform: skewX(20deg);
+	}
+}
+@keyframes beat {
+	from {
+		transform: none;
+	}
+	to {
+		transform: scale(0.84, 1.12);
+	}
+}
+@keyframes buzz {
+	from {
+		transform: none;
+	}
+	to {
+		transform: scaleY(0.82);
+	}
+}
 @keyframes shoot {
 	0%,
 	92% {
@@ -380,12 +419,13 @@
 }
 @keyframes blink {
 	0%,
-	92%,
+	93%,
+	97%,
 	100% {
-		opacity: 1;
+		transform: none;
 	}
 	95% {
-		opacity: 0;
+		transform: scaleY(0.1);
 	}
 }
 @keyframes snuffle {
@@ -589,14 +629,6 @@
 		transform: translateY(26px);
 	}
 }
-@keyframes greet {
-	from {
-		transform: rotate(-12deg);
-	}
-	to {
-		transform: rotate(16deg);
-	}
-}
 @keyframes tick {
 	to {
 		transform: rotate(360deg);
@@ -636,16 +668,20 @@
 }
 @keyframes flap {
 	0%,
-	70%,
-	80%,
-	90%,
 	100% {
 		transform: scaleX(1);
 	}
-	75%,
-	85%,
-	95% {
-		transform: scaleX(0.5);
+	30% {
+		transform: scaleX(0.86);
+	}
+	60%,
+	70%,
+	80% {
+		transform: scaleX(1);
+	}
+	65%,
+	75% {
+		transform: scaleX(0.38);
 	}
 }
 @keyframes drip {

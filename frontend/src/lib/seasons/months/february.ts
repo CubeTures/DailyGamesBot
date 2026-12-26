@@ -7,7 +7,6 @@ import {
 	dot,
 	ground,
 	line,
-	oval,
 	p,
 	perch,
 	strew,
@@ -15,31 +14,57 @@ import {
 	swags,
 	type Month,
 } from "../draw.ts";
-import { grass, heart, leaf } from "../things.ts";
+import { blush, eye, grass, heart, leaf } from "../things.ts";
 
 const rose = (c: string, d: string) =>
-	line("M0 1V-19", "#6b9a62", 1.9) +
-	at(0, -6, leaf("#7dab6e"), 0.5, 55) +
-	at(0, -10, leaf("#7dab6e"), 0.45, -55) +
-	dot(0, -23, 6, c) +
-	line("M-3 -23A3 3 0 1 1 1 -20.500M-5 -21Q-1 -17 4 -20", d, 1.4);
+	line("M0 1V-18", "#6b9a62", 1.9) +
+	at(0, -5, leaf("#7dab6e"), 0.5, 55) +
+	at(0, -9, leaf("#7dab6e"), 0.45, -55) +
+	p("M-4 -17Q0 -14 4 -17L2.500 -20H-2.500Z", "#6b9a62") +
+	p(
+		"M-7 -24C-7.500 -29 -3 -31 0 -30C3 -31 7.500 -29 7 -24C7 -19 3 -16.500 0 -16.500C-3 -16.500 -7 -19 -7 -24Z",
+		d
+	) +
+	p(
+		"M-4.300 -26C-4.500 -31.500 4.500 -31.500 4.300 -26C4 -22 -4 -22 -4.300 -26Z",
+		c
+	) +
+	line("M-2.200 -27.200Q0 -30 2 -27.500Q2 -25.300 0 -25.500", d, 1) +
+	p(
+		"M-7 -25Q-2.500 -26 0.500 -21Q3.500 -25.500 7 -25C8 -19.500 3.500 -16 0 -16C-3.500 -16 -8 -19.500 -7 -25Z",
+		c
+	) +
+	line("M0.500 -21Q0.500 -18.500 -1 -17", d, 0.9);
 const heartTree = (c: string, d: string) =>
-	box(-2, -22, 4, 23, "#a37a64") + at(0, -32, heart(c, d), 2.5);
+	p("M-2 1Q-1.500 -12 -2 -20H2Q1.500 -12 2.500 1Z", "#a37a64") +
+	at(0, -32, heart(c, d), 2.5) +
+	line("M-15 -46Q-12.500 -49.500 -9 -49", "#fff6", 2);
 const mailbox = () =>
 	box(-2, -26, 4, 27, "#a37a64") +
 	p("M-14 -26V-36A7 7 0 0 1 -7 -43H8A7 7 0 0 1 15 -36V-26Z", "#c94f6d") +
-	p("M-14 -26V-36A7 7 0 0 1 0 -36V-26Z", "#e8708a") +
-	at(-7, -33, heart("#fff6f4", "#fbe3e4"), 0.55) +
-	line("M9 -34V-46", "#8a6a50", 1.6) +
-	box(9, -47, 7, 5, "#f3b83f", 1) +
+	p("M0 -36A7 7 0 0 0 -7 -43H8A7 7 0 0 1 15 -36V-34H0Z", "#d9607d") +
+	p("M-14 -26V-36A7 7 0 0 1 0 -36V-26Z", "#f08da2") +
+	p("M-12 -26V-36A5 5 0 0 1 -2 -36V-26Z", "#7d3348") +
 	at(
-		-19,
-		-35,
-		box(-6, -4, 11, 8, "#fffaf7", 1, 'stroke="#e5c4c8" stroke-width=".8"') +
-			line("M-6 -4L-0.500 1L5 -4", "#e5c4c8", 0.9),
+		-13,
+		-32,
+		box(
+			-7,
+			-4.5,
+			13,
+			9,
+			"#fffaf7",
+			1,
+			'stroke="#e5c4c8" stroke-width=".8"'
+		) +
+			line("M-7 -4.500L-0.500 1L6 -4.500", "#e5c4c8", 0.9) +
+			at(-0.5, 0.8, heart("#e8708a", "#d95f7b"), 0.25),
 		1,
 		-10
-	);
+	) +
+	line("M9 -34V-46", "#8a6a50", 1.6) +
+	box(9, -47, 7, 5, "#f3b83f", 1) +
+	dot(9, -34, 1.3, "#8a6a50");
 
 const TREES: [string, string][] = [
 	["#e8899d", "#dd7a90"],
@@ -59,14 +84,31 @@ const letter = () =>
 		'stroke="#e5c4c8" stroke-linejoin="round"'
 	) +
 	at(0, 2, heart("#d9546f", "#c64461"), 0.55);
-const lovebird = (c: string) =>
-	p("M-9 -7L-19 -3L-9 -2Z", c) +
-	oval(-1, -8, 10, 7, c) +
-	dot(6, -15, 5.5, c) +
-	p("M11 -16L16 -14L11 -13Z", "#eeb04a") +
-	dot(8, -16, 1.1, "#333") +
-	oval(-3, -8, 5.5, 3.8, "#0002") +
-	line("M-2 -1V1M2 -1V1", "#8a6a50", 1.3);
+const lovebird = (c: string, dark: string, belly: string) =>
+	line("M-2 -2L-2.500 1M2 -2L2.500 1", "#8a6a50", 1.2) +
+	p("M-7 -8L-20 -4.500Q-21 -2.500 -19 -2L-7 -3Z", dark) +
+	p(
+		"M-12 -5C-11 -11 -6 -14 -1 -15C0 -21 6 -23.500 10.500 -21C15 -18 14 -12 12 -8C9 -2 3 -0.500 -2 -1C-7 -1 -12 -2 -12 -5Z",
+		c
+	) +
+	p(
+		"M13.200 -11.500C10 -3 5 -0.500 -2 -1C3 -3.500 5 -7 7 -11Q10.500 -13.500 13.200 -11.500Z",
+		belly
+	) +
+	p(
+		"M-11 -6.500C-8 -12.500 0 -13 2.500 -9C1.500 -4.500 -4 -3 -9 -4L-13 -3.500Q-12 -5 -11 -6.500Z",
+		dark
+	) +
+	line("M-7 -6.500Q-4 -5.500 -2 -7M-4 -9Q-2 -8 0 -9.500", "#fff5", 0.9) +
+	p(
+		"M13.200 -18Q17.500 -16.500 18.500 -14.800Q16 -13.500 13.400 -13.800Z",
+		"#f0b44c"
+	) +
+	eye(9.5, -17, 1.5) +
+	blush(8.5, -13.8);
+type Colors = [string, string, string];
+const BLUE: Colors = ["#86a6d0", "#6484b4", "#dfe9f6"];
+const PINK: Colors = ["#e893a4", "#cc6d83", "#fbe3e4"];
 
 export default {
 	strip: (w) =>
@@ -109,8 +151,8 @@ export default {
 		),
 	footer: (w) => {
 		const mid = w / 2,
-			bird = (dx: number, c: string, s: number) =>
-				`<g transform="translate(${mid + dx} 77) scale(${s * 1.15} 1.150)">${p("M-9 -3L-20 1L-9 2Z", c) + oval(-1, -6, 10, 7.5, c) + dot(6, -13, 6, c) + p("M11 -14L16 -12L11 -11Z", "#eeb04a") + dot(8, -14, 1.1, "#333") + oval(-3, -6, 5.5, 4, "#0002") + line("M-2 1V4M2 1V4", "#8a6a50", 1.3)}</g>`;
+			bird = (dx: number, colors: Colors, s: number) =>
+				`<g transform="translate(${mid + dx} 81) scale(${s * 1.15} 1.150)">${lovebird(...colors)}</g>`;
 		return ground(
 			w,
 			13,
@@ -142,9 +184,9 @@ export default {
 					"#b98d8f",
 					1.5
 				) +
-				bird(-17, "#7d9cc6", 1) +
-				bird(17, "#e08a9c", -1) +
-				at(mid, 46, anim("bob", heart("#e8708a", "#d95f7b")))
+				bird(-20.5, BLUE, 1) +
+				bird(20.5, PINK, -1) +
+				at(mid, 43, anim("bob", heart("#e8708a", "#d95f7b")))
 		);
 	},
 	cards: {
@@ -169,7 +211,7 @@ export default {
 			"right:12px;top:4px",
 			at(0, 0, heart("#f2a3b3", "#ea91a4"), 1.4, 18)
 		),
-		2: perch(70, lovebird("#7d9cc6")),
+		2: perch(70, lovebird(...BLUE)),
 		5: corner("left:12px;top:4px", at(0, 0, letter(), 0.95, -12)),
 		10: perch(
 			76,
@@ -177,7 +219,7 @@ export default {
 				at(12, 0, rose("#f2a3b3", "#dd7a90"), 0.65)
 		),
 		14: corner("right:14px;top:4px", at(0, 0, letter(), 0.95, 10)),
-		17: perch(30, `<g transform="scale(-1 1)">${lovebird("#e08a9c")}</g>`),
+		17: perch(30, `<g transform="scale(-1 1)">${lovebird(...PINK)}</g>`),
 	},
 	particles: () => ({
 		kind: "drift",

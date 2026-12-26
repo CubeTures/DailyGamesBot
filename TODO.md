@@ -21,6 +21,7 @@
     - Head to head calculations; ties basically shouldn't exist
 - Streak freezes
 - CI checks for frontend and backend
+- Leaderboards for games with multiple modes are constantly shrunk even if nobody has played the extra mode that day
 
 ## P3
 
