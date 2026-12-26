@@ -8,7 +8,7 @@ no API for them.
 import sqlite3
 from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import sqlalchemy as sa
 from sqlalchemy import event
@@ -57,7 +57,8 @@ def insert_new(session: Session, model: type[Base], **values: Any) -> bool:
     it was inserted."""
     key = sa.inspect(model).primary_key
     statement = insert(model).values(**values).on_conflict_do_nothing()
-    return session.execute(statement.returning(*key)).first() is not None
+    returning = cast(sa.Executable, statement.returning(*key))
+    return session.execute(returning).first() is not None
 
 
 def upsert(

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PenLine from "@lucide/svelte/icons/pen-line";
+	import SeasonSymbol from "#lib/seasons/SeasonSymbol.svelte";
 	import { boot } from "#lib/shared/boot.ts";
 	import IconButton from "#lib/shared/IconButton.svelte";
 	import GameCard from "./GameCard.svelte";
@@ -25,19 +26,21 @@
 				too, and again to show it.
 			</span>
 		{/if}
-		{#if launcher.viewer}
-			<IconButton
-				class="ml-auto"
-				aria-pressed={launcher.editing}
-				aria-label="Choose which games you see"
-				title={launcher.editing
-					? "Done choosing games"
-					: "Choose which games you see"}
-				onclick={() => (launcher.editing = !launcher.editing)}
-			>
-				<PenLine />
-			</IconButton>
-		{/if}
+		<div class="ml-auto flex items-center">
+			{#if !launcher.editing}<SeasonSymbol place="games" />{/if}
+			{#if launcher.viewer}
+				<IconButton
+					aria-pressed={launcher.editing}
+					aria-label="Choose which games you see"
+					title={launcher.editing
+						? "Done choosing games"
+						: "Choose which games you see"}
+					onclick={() => (launcher.editing = !launcher.editing)}
+				>
+					<PenLine />
+				</IconButton>
+			{/if}
+		</div>
 	</div>
 	<div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
 		{#each boot.stacks as stack (stack[0])}

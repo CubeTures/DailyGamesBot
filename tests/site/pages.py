@@ -2,9 +2,10 @@
 markup is here, so a rewrite of the pages changes this file and not the tests.
 
 It goes by what a player sees or a screen reader says: roles, labels, text.
-Past that it relies on three things a rewrite should keep, or change here:
-`data-game` on cards and scoreboards, `data-group` on stacks of modes, and
-`data-streak` on the streak pill.
+Past that it relies on four things a rewrite should keep, or change here:
+`data-game` on cards and scoreboards, `data-group` on stacks of modes,
+`data-streak` on the streak pill, and `data-season` on the month's art, with
+`data-month` on the page.
 """
 
 import re
@@ -87,6 +88,16 @@ def mode_tab(stack: Locator, name: str) -> Locator:
 
 def expect_mode(stack: Locator, name: str) -> None:
     expect(mode_tab(stack, name)).to_have_attribute("aria-selected", "true")
+
+
+class Season:
+    """The month's art, which is only there to be looked at."""
+
+    def __init__(self, page: Page) -> None:
+        self.root = page.locator("html")
+        self.strip = page.locator('[data-season="strip"]')
+        self.symbol = page.locator('[data-season="symbol"]')
+        self.footer = page.locator('[data-season="footer"]')
 
 
 class Stats:

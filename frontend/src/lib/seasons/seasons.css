@@ -1,0 +1,618 @@
+/* The months' colors, and how their drawings move. Not utilities, as what these
+   classes are on is in strings of SVG (months/), which neither Tailwind nor
+   Svelte's scoped styles see. `data-month` is on <html>. */
+
+/* A page color, and a wash over it from the top of the page. */
+[data-month="january"] {
+	--color-page: light-dark(#eaf1f8, #0c1119);
+	--wash: light-dark(#d3e4f5, #17273b);
+}
+[data-month="february"] {
+	--color-page: light-dark(#faf2f4, #140e12);
+	--wash: light-dark(#f8dde4, #321722);
+}
+[data-month="march"] {
+	--color-page: light-dark(#f0f6f2, #0c1211);
+	--wash: light-dark(#d3e9f2, #12302f);
+}
+[data-month="april"] {
+	--color-page: light-dark(#eef3f6, #0d1115);
+	--wash: light-dark(#cfdde6, #1c2b38);
+}
+[data-month="may"] {
+	--color-page: light-dark(#f5f8ef, #10130e);
+	--wash: light-dark(#f7e1ea, #2c1d28);
+}
+[data-month="june"] {
+	--color-page: light-dark(#f7f8ea, #11120c);
+	--wash: light-dark(#f6efb9, #2c2b12);
+}
+[data-month="july"] {
+	--color-page: light-dark(#eef8f9, #0a1215);
+	--wash: light-dark(#c3ebf2, #0d3440);
+}
+[data-month="august"] {
+	--color-page: light-dark(#fbf5e9, #0e0f18);
+	--wash: light-dark(#f9dfb4, #2a2038);
+}
+[data-month="september"] {
+	--color-page: light-dark(#f8f7f2, #101114);
+	--wash: light-dark(#f8f7f2, #101114);
+}
+[data-month="october"] {
+	--color-page: light-dark(#f7f2f3, #110e16);
+	--wash: light-dark(#e3d8ee, #2b1b3b);
+}
+[data-month="november"] {
+	--color-page: light-dark(#f8f3ec, #130f0c);
+	--wash: light-dark(#efdcc6, #33200f);
+}
+[data-month="december"] {
+	--color-page: light-dark(#f1f5f3, #0b110f);
+	--wash: light-dark(#d5e5dd, #11302a);
+}
+
+[data-month] {
+	/* Darker in light than the theme's, to keep 4.5:1 on the washes. */
+	--color-muted: light-dark(#5a6170, #8d93a1);
+	--snow: light-dark(#fff, #d5e0ee);
+	--snow-edge: light-dark(#c6d8ea, #9fb2c8);
+	--cloud: light-dark(#fff, #3d5165);
+	--cloud-far: light-dark(#b9cad8, #2a3a4a);
+	--awning: light-dark(#a5d8e0, #2c5a66);
+	--awning-pale: light-dark(#f8f6ee, #7f9094);
+	--ant: light-dark(#75594c, #b99c8c);
+	--shade-leaf: light-dark(#6d8a3a, #a9c65c);
+}
+
+.season-wash {
+	background: linear-gradient(
+		color-mix(in oklab, var(--wash) 62%, var(--color-page)),
+		var(--color-page)
+	);
+}
+/* Ruled paper, all the way down. */
+[data-month="september"] .season-wash {
+	height: auto;
+	bottom: 0;
+	background:
+		linear-gradient(
+			90deg,
+			transparent max(8px, calc(50% - 512px)),
+			#e58a9a66 0 calc(max(8px, 50% - 512px) + 1.5px),
+			transparent 0
+		),
+		repeating-linear-gradient(transparent 0 31px, #6f9bd12e 31px 32px);
+}
+
+.season-art,
+.season-art * {
+	pointer-events: none;
+}
+.season-art svg {
+	overflow: visible;
+}
+@media (prefers-color-scheme: dark) {
+	.season-art,
+	.season-wash {
+		filter: brightness(0.84);
+	}
+}
+
+/* See layers.ts. Each part sits at its own 0,0 and is drawn around it. */
+.layers {
+	position: relative;
+}
+.layers div,
+.layers svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+.layers div {
+	width: 0;
+	height: 0;
+}
+/* Safari doesn't fade what's positioned in a part of no size. */
+.layers [class^="a-"] > svg:only-child {
+	position: static;
+}
+.layers [class^="a-"] {
+	will-change: transform, opacity;
+}
+
+/* June's leaves. What moves is what's blurred, not something in it, as a blur is
+   slow to redo; and not in the SVG, where Safari doesn't blur. */
+.shade {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.shade .a-rustle {
+	filter: blur(4px);
+}
+
+/* Motion: slow and small. layout.css ends it at once for who asked for less,
+   which leaves things as they are without it. Many stops with ease-in-out halt
+   at each one; two simple animations at once, of `transform` and of
+   `translate`, don't. */
+.a-sway,
+.a-bob {
+	transform-box: fill-box;
+}
+.a-sway {
+	transform-origin: 50% 100%;
+	animation: sway 6s ease-in-out infinite alternate;
+}
+.a-hang {
+	transform-box: fill-box;
+	transform-origin: 50% 0;
+	animation: sway 6s ease-in-out infinite alternate;
+}
+.a-bob {
+	transform-origin: center;
+	animation: bob 4s ease-in-out infinite alternate;
+}
+.a-twinkle {
+	animation: twinkle 3s ease-in-out infinite;
+}
+.a-steam {
+	animation: steam 3.4s ease-out infinite;
+}
+.a-waves {
+	animation: waves 16s linear infinite;
+}
+.a-ripple {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ripple 3.2s ease-out infinite;
+}
+.a-march {
+	animation: march 36s linear infinite;
+}
+.a-shoot {
+	animation: shoot 14s linear infinite;
+}
+.a-float {
+	animation: float 20s ease-in-out infinite alternate;
+}
+.a-fizz {
+	animation: fizz 2.8s ease-in infinite;
+}
+.a-blink {
+	animation: blink 6s linear infinite;
+}
+.a-snuffle {
+	animation: snuffle 5s ease-in-out infinite;
+}
+.a-lid {
+	animation: lid 8s ease-in-out infinite;
+}
+.a-smoke {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: smoke 5s ease-out infinite;
+}
+.a-shake {
+	transform-origin: 48px 44px;
+	animation: shake 6s ease-in-out infinite;
+}
+.a-tilt {
+	animation: tilt 9s ease-in-out infinite;
+}
+.a-breathe {
+	transform-origin: 0 0;
+	animation: breathe 2.6s ease-in-out infinite alternate;
+}
+.a-twitch {
+	animation: twitch 7s ease-in-out infinite;
+}
+.a-fidget {
+	animation: fidget 7s ease-in-out infinite;
+}
+.a-peek {
+	animation: peek 16s ease-in-out infinite;
+}
+.a-rustle {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: 0 0;
+	will-change: transform;
+	animation:
+		rustle 5s ease-in-out infinite alternate,
+		rustle-x 3.3s ease-in-out infinite alternate;
+}
+.a-tide {
+	animation: tide 6s ease-in-out infinite alternate;
+}
+.a-fan {
+	animation: fan 9s ease-in-out infinite;
+}
+.a-peck {
+	animation: peck 9s ease-in-out infinite;
+}
+.a-pop {
+	animation: pop 60s ease-in-out infinite;
+}
+.a-greet {
+	animation: greet 0.5s ease-in-out infinite alternate;
+}
+.a-tick {
+	animation: tick 60s steps(60) infinite;
+}
+.a-hover {
+	animation:
+		hover 1.7s ease-in-out infinite alternate,
+		hover-x 2.9s ease-in-out infinite alternate;
+}
+
+/* Out of sight but for a moment, so also for who sees no motion. */
+.a-pop {
+	transform: translateY(26px);
+}
+.a-ripple,
+.a-shoot {
+	opacity: 0;
+}
+
+/* The symbol stirs a little more than the rest. */
+.season-symbol .a-sway {
+	animation-name: sway-more;
+	animation-duration: 4.5s;
+}
+.season-symbol .a-bob {
+	animation-name: bob-more;
+	animation-duration: 3.2s;
+}
+
+@keyframes sway {
+	from {
+		transform: rotate(-1.5deg);
+	}
+	to {
+		transform: rotate(2deg);
+	}
+}
+@keyframes bob {
+	from {
+		transform: none;
+	}
+	to {
+		transform: translateY(-3px) rotate(1.5deg);
+	}
+}
+@keyframes twinkle {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.35;
+	}
+}
+@keyframes steam {
+	from {
+		opacity: 0;
+		transform: translateY(5px);
+	}
+	40% {
+		opacity: 0.8;
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-9px);
+	}
+}
+@keyframes waves {
+	to {
+		transform: translateX(-120px);
+	}
+}
+@keyframes ripple {
+	from {
+		transform: scale(0.2);
+		opacity: 0.9;
+	}
+	to {
+		transform: scale(1);
+		opacity: 0;
+	}
+}
+@keyframes march {
+	to {
+		transform: translateX(240px);
+	}
+}
+@keyframes shoot {
+	0%,
+	92% {
+		opacity: 0;
+		transform: none;
+	}
+	93% {
+		opacity: 1;
+	}
+	97%,
+	100% {
+		opacity: 0;
+		transform: translate(-190px, 80px);
+	}
+}
+@keyframes float {
+	from {
+		transform: translateX(-9px);
+	}
+	to {
+		transform: translateX(9px);
+	}
+}
+@keyframes fizz {
+	from {
+		transform: none;
+		opacity: 0;
+	}
+	20% {
+		opacity: 1;
+	}
+	to {
+		transform: translateY(-36px);
+		opacity: 0;
+	}
+}
+@keyframes blink {
+	0%,
+	92%,
+	100% {
+		opacity: 1;
+	}
+	95% {
+		opacity: 0;
+	}
+}
+@keyframes snuffle {
+	0%,
+	60%,
+	100% {
+		transform: none;
+	}
+	68%,
+	84% {
+		transform: translateX(3px) rotate(2deg);
+	}
+	76%,
+	92% {
+		transform: translateX(1px);
+	}
+}
+@keyframes lid {
+	0%,
+	70%,
+	100% {
+		transform: none;
+	}
+	76% {
+		transform: rotate(-9deg) translateY(-2px);
+	}
+	82% {
+		transform: rotate(-2deg);
+	}
+	88% {
+		transform: rotate(-7deg) translateY(-1px);
+	}
+	94% {
+		transform: none;
+	}
+}
+@keyframes smoke {
+	from {
+		transform: none;
+		opacity: 0.9;
+	}
+	to {
+		transform: translate(12px, -26px) scale(1.7);
+		opacity: 0;
+	}
+}
+@keyframes shake {
+	0%,
+	70%,
+	100% {
+		transform: none;
+	}
+	74% {
+		transform: rotate(-8deg);
+	}
+	78% {
+		transform: rotate(8deg);
+	}
+	82% {
+		transform: rotate(-7deg);
+	}
+	86% {
+		transform: rotate(5deg);
+	}
+	91% {
+		transform: rotate(-3deg);
+	}
+}
+@keyframes tilt {
+	0%,
+	15%,
+	100% {
+		transform: rotate(-7deg);
+	}
+	50%,
+	68% {
+		transform: rotate(9deg);
+	}
+}
+@keyframes breathe {
+	from {
+		transform: none;
+	}
+	to {
+		transform: scaleY(1.07);
+	}
+}
+@keyframes twitch {
+	0%,
+	86%,
+	92%,
+	100% {
+		transform: none;
+	}
+	89%,
+	95% {
+		transform: rotate(9deg);
+	}
+}
+@keyframes fidget {
+	0%,
+	60%,
+	100% {
+		transform: none;
+	}
+	70% {
+		transform: translateY(-4px) rotate(2deg);
+	}
+	80% {
+		transform: translateY(-1px) rotate(-1deg);
+	}
+}
+@keyframes peek {
+	0%,
+	12%,
+	88%,
+	100% {
+		transform: translateY(46px);
+	}
+	28%,
+	72% {
+		transform: none;
+	}
+}
+@keyframes rustle {
+	from {
+		transform: rotate(-0.7deg);
+	}
+	to {
+		transform: rotate(1.1deg);
+	}
+}
+@keyframes rustle-x {
+	from {
+		translate: -2px 0;
+	}
+	to {
+		translate: 4px 2px;
+	}
+}
+@keyframes tide {
+	from {
+		transform: translateY(8px);
+	}
+	to {
+		transform: translateY(-8px);
+	}
+}
+@keyframes fan {
+	0%,
+	55%,
+	100% {
+		transform: scale(0.93, 0.9);
+	}
+	65%,
+	85% {
+		transform: scale(1.06);
+	}
+	69%,
+	77% {
+		transform: scale(1.06) rotate(-2deg);
+	}
+	73%,
+	81% {
+		transform: scale(1.06) rotate(2deg);
+	}
+}
+@keyframes peck {
+	0%,
+	8%,
+	24%,
+	50%,
+	100% {
+		transform: none;
+	}
+	12%,
+	20% {
+		transform: rotate(13deg);
+	}
+	16% {
+		transform: rotate(6deg);
+	}
+	60%,
+	88% {
+		transform: rotate(-7deg);
+	}
+}
+@keyframes pop {
+	0% {
+		transform: translateY(26px);
+	}
+	1.2% {
+		transform: translateY(-3px);
+	}
+	1.8%,
+	6% {
+		transform: none;
+	}
+	7.2%,
+	100% {
+		transform: translateY(26px);
+	}
+}
+@keyframes greet {
+	from {
+		transform: rotate(-12deg);
+	}
+	to {
+		transform: rotate(16deg);
+	}
+}
+@keyframes tick {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes hover {
+	from {
+		transform: translateY(2px);
+	}
+	to {
+		transform: translateY(-6px);
+	}
+}
+@keyframes hover-x {
+	from {
+		translate: -5px 0;
+	}
+	to {
+		translate: 5px 0;
+	}
+}
+@keyframes sway-more {
+	from {
+		transform: rotate(-4deg);
+	}
+	to {
+		transform: rotate(5deg);
+	}
+}
+@keyframes bob-more {
+	from {
+		transform: translateY(1px) rotate(-2deg);
+	}
+	to {
+		transform: translateY(-6px) rotate(3.5deg);
+	}
+}

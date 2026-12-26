@@ -109,6 +109,11 @@ needs full type annotations. Its config is `[tool.pyright]` in
   Lucide's (`@lucide/svelte/icons/<name>`), date maths is `Temporal`
   (`temporal-polyfill`), chart maths d3's (the SVG is ours), and the icons'
   colors come from `colorthief`
+- `frontend/src/lib/seasons/`: the launcher's look for each month: `months/`
+  has a file of drawings per month, made with `draw.ts` (`things.ts` has those
+  several months use), `season.svelte.ts` picks and loads the month's,
+  `Season.svelte` and `SeasonSymbol.svelte` place them, and `layers.ts` and
+  `seasons.css` move them
 - `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), `/announcement`
@@ -119,7 +124,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `tests/unit/`: offline tests of the store, rewrites, capture endpoints,
   announcements and launcher API, each on a scratch database
 - `tests/site/`: offline tests of the launcher and stats pages in Chrome: what
-  they do, and how usable they are (`test_usability.py`); what they know of the markup is in `pages.py`
+  they do, how usable they are (`test_usability.py`) and the months' looks
+  (`test_seasons.py`); what they know of the markup is in `pages.py`
 - `tests/e2e/`: live end-to-end tests of every game's capture; one driver per
   game in `tests/e2e/games/` (see `tests/README.md`)
 - `games/<name>/`: one directory per game (`config.toml`, `fields.js`,
@@ -194,6 +200,18 @@ needs full type annotations. Its config is `[tool.pyright]` in
   player's game role via `GET`/`POST /api/subscriptions`. Cards are divs
   whose title link stretches over the whole card, so the bell can be a
   button inside it.
+- **Seasons.** The launcher is dressed for the month of the viewer's own date
+  (`launcher.today`, never the day of the scoreboard): page colors and a wash
+  (`data-month` on `<html>`), a strip along the top, a symbol by the title (by
+  the "Games" heading where there's no room), and a scene along the bottom.
+  Each month's drawings load as a chunk of their own; if that fails, the page
+  goes without. They're strings of SVG set as `innerHTML` by `Art.svelte`, so
+  never put a player's or game's name in one. Their classes (`a-*`) and colors
+  are in `seasons.css` rather than utilities, as Tailwind doesn't see into the
+  strings. `layers.ts` makes each moving part an element of its own, turned by
+  0.03°: browsers snap upright things to whole pixels, so slow movement
+  stutters without that. Movement stays small and slow, and what shows only
+  for a moment has to be hidden by default, for reduced motion.
 - **Stats pages.** `/stats` (linked from the launcher's header) is a second
   page: `#group`, `#player-DISCORD_ID` and `#game-NAME`. The server does the
   maths and the page only draws. One picker on every page says who is

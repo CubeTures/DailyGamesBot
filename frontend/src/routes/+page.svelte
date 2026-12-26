@@ -5,12 +5,16 @@
 	import { Launcher, setLauncher } from "#lib/launcher/launcher.svelte.ts";
 	import ResultDialog from "#lib/launcher/ResultDialog.svelte";
 	import Scores from "#lib/launcher/Scores.svelte";
+	import Season from "#lib/seasons/Season.svelte";
+	import { SeasonState, setSeason } from "#lib/seasons/season.svelte.ts";
+	import SeasonSymbol from "#lib/seasons/SeasonSymbol.svelte";
 	import Button from "#lib/shared/Button.svelte";
 	import { link } from "#lib/shared/control.ts";
 	import Page from "#lib/shared/Page.svelte";
 	import PageHead from "#lib/shared/PageHead.svelte";
 
 	const launcher = setLauncher(new Launcher());
+	setSeason(new SeasonState(() => launcher.today));
 
 	onMount(() => {
 		launcher.start();
@@ -21,39 +25,42 @@
 <svelte:head><title>Daily Games</title></svelte:head>
 <svelte:window onhashchange={() => launcher.readAddress()} />
 
-<Page>
-	<PageHead
-		tagline="Play today's puzzles. We'll tell the group how you did."
-		beside
-	>
-		{#snippet title()}Daily Games{/snippet}
-		{#snippet controls()}
-			<!-- A page load, so the server checks the token. -->
-			<Button
-				href="/stats"
-				data-sveltekit-reload
-			>
-				Stats
-				<ChevronRight />
-			</Button>
-		{/snippet}
-	</PageHead>
-
-	<Games />
-	<Scores />
-
-	<footer
-		class="mt-14 border-t border-line pt-5 text-center text-base text-muted"
-	>
-		Want to add more games? Make a pull request at
-		<a
-			class={[link, "wrap-anywhere"]}
-			href="https://github.com/CubeTures/DailyGamesBot"
-			target="_blank"
-			rel="noopener"
+<Season>
+	<Page>
+		<PageHead
+			tagline="Play today's puzzles. We'll tell the group how you did."
+			beside
 		>
-			github.com/CubeTures/DailyGamesBot
-		</a>
-	</footer>
-</Page>
+			{#snippet title()}Daily Games{/snippet}
+			{#snippet controls()}
+				<SeasonSymbol place="title" />
+				<!-- A page load, so the server checks the token. -->
+				<Button
+					href="/stats"
+					data-sveltekit-reload
+				>
+					Stats
+					<ChevronRight />
+				</Button>
+			{/snippet}
+		</PageHead>
+
+		<Games />
+		<Scores />
+
+		<footer
+			class="mt-14 border-t border-line pt-5 text-center text-base text-muted"
+		>
+			Want to add more games? Make a pull request at
+			<a
+				class={[link, "wrap-anywhere"]}
+				href="https://github.com/CubeTures/DailyGamesBot"
+				target="_blank"
+				rel="noopener"
+			>
+				github.com/CubeTures/DailyGamesBot
+			</a>
+		</footer>
+	</Page>
+</Season>
 <ResultDialog />

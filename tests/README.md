@@ -49,6 +49,9 @@ are there to be kept green through a rewrite of the pages:
   in both themes, targets a thumb can hit, every screen width, whole journeys
   by keyboard and by touch, and getting over a server that's away. A new view
   (a dialog, a menu, a page) goes in its `VIEWS`.
+- `test_seasons.py` goes through the launcher's look for each month: that its
+  art is there, fits, and leaves the text readable, and that it changes at
+  midnight. The other tests are all in March.
 
 Nothing checks how the pages look: open them for that.
 
