@@ -6,6 +6,7 @@
 	import Ghost from "@lucide/svelte/icons/ghost";
 	import History from "@lucide/svelte/icons/rotate-ccw-clock";
 	import Users from "@lucide/svelte/icons/users";
+	import CardArt from "#lib/seasons/CardArt.svelte";
 	import { gameLink } from "#lib/shared/api.ts";
 	import { boot, type Game } from "#lib/shared/boot.ts";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
@@ -23,8 +24,10 @@
 		/** Its stack's modes that show, if it's in one. */
 		modes?: string[];
 		stackItem?: StackItem;
+		/** Among the cards, for the month's decorations; none if it has none. */
+		place?: number;
 	}
-	let { game, modes, stackItem }: Props = $props();
+	let { game, modes, stackItem, place }: Props = $props();
 
 	const HIDE_LABELS = { shown: "Shown", card: "Hidden", all: "Invisible" };
 	const HIDE_ICONS = { shown: Eye, card: EyeOff, all: Ghost };
@@ -213,5 +216,8 @@
 				</span>
 			</div>
 		</div>
+	{/if}
+	{#if place !== undefined}
+		<CardArt {place} />
 	{/if}
 </div>

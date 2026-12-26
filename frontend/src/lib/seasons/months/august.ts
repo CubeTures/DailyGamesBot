@@ -2,11 +2,13 @@
 import {
 	anim,
 	at,
+	corner,
 	dot,
 	ground,
 	line,
 	oval,
 	p,
+	perch,
 	range,
 	strew,
 	svg,
@@ -103,4 +105,22 @@ export default {
 				)
 			)
 		),
+	cards: {
+		0: perch(80, at(0, 0, wheat()) + at(7, 0, wheat(), 0.8, 10)),
+		5: perch(16, at(0, 0, wheat(), 1, -14) + at(6, 0, wheat(), 0.9)),
+		7: perch(66, at(0, 0, wheat(), 0.9)),
+		9: perch(28, at(0, 0, wheat()) + at(8, 0, wheat(), 0.8, 14)),
+		14: perch(84, at(0, 0, wheat(), 1, -8) + at(6, 0, wheat(), 0.8, 8)),
+		16: perch(38, at(0, 0, wheat(), 0.9)),
+		2: perch(74, at(0, 0, sunflower(16), 0.72)),
+		3: corner("left:8px;top:7px", at(0, 0, sunflower(0), 0.8)),
+		11: corner(
+			"left:9px;bottom:8px",
+			at(0, 0, sunflower(0), 0.85) + at(19, 7, sunflower(0), 0.5)
+		),
+		12: perch(
+			30,
+			at(0, 0, sunflower(16), 0.72) + at(14, 0, sunflower(8), 0.6)
+		),
+	},
 } satisfies Month;

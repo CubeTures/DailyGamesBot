@@ -3,9 +3,11 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dot,
 	line,
 	p,
+	perch,
 	range,
 	svg,
 	type Month,
@@ -26,6 +28,20 @@ const shell = () =>
 	p("M0 8L-11 -2C-11 -10 11 -10 11 -2Z", "#f6c6b8") +
 	line("M0 7L-7 -5M0 7L-2.500 -7M0 7L2.500 -7M0 7L7 -5", "#df9c8b", 1.2) +
 	box(-3, 6, 6, 3, "#eeb0a0", 1.5);
+
+const popsicle = () =>
+	box(-1.8, 8, 3.6, 10, "#dcb98a", 1.5) +
+	p("M-7 -4H7V2H-7Z", "#fff") +
+	p("M-7 -4V-9A7 7 0 0 1 7 -9V-4Z", "#f2766b") +
+	p("M-7 2H7V8Q7 10 5 10H-5Q-7 10 -7 8Z", "#f7b84b") +
+	line("M-3.500 -9V6", "#fff8", 1.6);
+const beachBall = () =>
+	dot(0, -11, 11, "#fff", 'stroke="#d5dfe3" stroke-width=".8"') +
+	p("M0 -11L-8 -18.500A11 11 0 0 1 2 -21.800Z", "#f07f6b") +
+	p("M0 -11L9.500 -16.500A11 11 0 0 1 10 -6.500Z", "#f6c451") +
+	p("M0 -11L5 -1.200A11 11 0 0 1 -5 -1.200Z", "#58b7c6") +
+	p("M0 -11L-10.300 -7A11 11 0 0 1 -10.500 -14Z", "#9ccf8b") +
+	dot(0, -11, 2, "#fff");
 
 export default {
 	strip: (w) =>
@@ -82,5 +98,20 @@ export default {
 				at(w * 0.2, 100, starfish(), 0.8, 14) +
 				at(w * 0.72, 100, shell(), 0.9, -12)
 		);
+	},
+	cards: {
+		0: corner("right:14px;top:4px", at(0, 0, popsicle(), 1, 18)),
+		1: corner("right:12px;bottom:8px", at(0, 0, starfish(), 1, 12)),
+		3: corner("left:8px;top:5px", at(0, 0, shell(), 0.95, -22)),
+		7: corner("right:12px;top:4px", at(0, 0, shell(), 0.95, 16)),
+		8: corner("left:9px;top:3px", at(0, 0, popsicle(), 0.95, -18)),
+		11: corner("left:9px;top:6px", at(0, 0, starfish(), 0.85, -14)),
+		14: corner(
+			"right:13px;bottom:8px",
+			at(0, 0, shell(), 1.05, 10) + at(-20, 4, starfish(), 0.5)
+		),
+		16: corner("right:14px;top:4px", at(0, 0, popsicle(), 1, 16)),
+		18: corner("right:12px;bottom:8px", at(0, 0, starfish(), 1, -8)),
+		5: perch(70, beachBall()),
 	},
 } satisfies Month;

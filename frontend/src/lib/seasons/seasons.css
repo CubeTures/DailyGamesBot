@@ -57,6 +57,7 @@
 	--color-muted: light-dark(#5a6170, #8d93a1);
 	--snow: light-dark(#fff, #d5e0ee);
 	--snow-edge: light-dark(#c6d8ea, #9fb2c8);
+	--web: light-dark(#8b8398, #a79db8);
 	--cloud: light-dark(#fff, #3d5165);
 	--cloud-far: light-dark(#b9cad8, #2a3a4a);
 	--awning: light-dark(#a5d8e0, #2c5a66);
@@ -245,6 +246,23 @@
 	animation:
 		hover 1.7s ease-in-out infinite alternate,
 		hover-x 2.9s ease-in-out infinite alternate;
+}
+
+.a-flap {
+	transform-box: fill-box;
+}
+.a-flap {
+	animation: flap 6s ease-in-out infinite;
+}
+.a-drip {
+	animation: drip 4s ease-in infinite;
+}
+.a-dangle {
+	animation: dangle 3s ease-in-out infinite alternate;
+}
+.a-peep {
+	transform-origin: 0 0;
+	animation: peep 7s ease-in-out infinite;
 }
 
 /* Out of sight but for a moment, so also for who sees no motion. */
@@ -614,5 +632,58 @@
 	}
 	to {
 		transform: translateY(-6px) rotate(3.5deg);
+	}
+}
+@keyframes flap {
+	0%,
+	70%,
+	80%,
+	90%,
+	100% {
+		transform: scaleX(1);
+	}
+	75%,
+	85%,
+	95% {
+		transform: scaleX(0.5);
+	}
+}
+@keyframes drip {
+	0%,
+	45% {
+		transform: none;
+		opacity: 1;
+	}
+	85% {
+		opacity: 0.8;
+	}
+	100% {
+		transform: translateY(26px);
+		opacity: 0;
+	}
+}
+@keyframes dangle {
+	from {
+		transform: translateY(-3px);
+	}
+	to {
+		transform: translateY(3px);
+	}
+}
+@keyframes peep {
+	0%,
+	62%,
+	74%,
+	88%,
+	100% {
+		transform: none;
+	}
+	66%,
+	70% {
+		transform: rotate(-7deg);
+	}
+	80%,
+	84% {
+		transform: rotate(6deg);
 	}
 }

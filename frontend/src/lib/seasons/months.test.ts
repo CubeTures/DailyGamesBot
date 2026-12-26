@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { Month } from "./draw.ts";
+import { PLACES } from "./places.ts";
 import { monthOf, MONTHS } from "./months.ts";
 
 const files = import.meta.glob<Month>("./months/*.ts", {
@@ -20,7 +21,7 @@ test("every month has a file", () => {
 });
 
 test.each(MONTHS)("%s is drawn whole, and the same each time", (month) => {
-	const { strip, symbol, footer } = files[`./months/${month}.ts`]!;
+	const { strip, symbol, footer, cards } = files[`./months/${month}.ts`]!;
 	for (const draw of [strip, symbol, footer])
 		for (const width of [320, 1280]) {
 			const drawing = draw(width);
@@ -28,4 +29,15 @@ test.each(MONTHS)("%s is drawn whole, and the same each time", (month) => {
 			expect(drawing).not.toMatch(/undefined|NaN|null|\[object/);
 			expect(draw(width)).toBe(drawing);
 		}
+	for (const { art, where } of Object.values(cards))
+		expect(art + where).not.toMatch(/undefined|NaN|null|\[object/);
+});
+
+test.each(MONTHS)("%s has about half the cards decorated", (month) => {
+	const { cards, caps } = files[`./months/${month}.ts`]!;
+	const places = [...Object.keys(cards).map(Number), ...(caps?.places ?? [])];
+	expect(new Set(places).size).toBe(places.length);
+	expect(Math.max(...places)).toBeLessThan(PLACES);
+	expect(places.length).toBeGreaterThanOrEqual(10);
+	expect(places.length).toBeLessThanOrEqual(11);
 });

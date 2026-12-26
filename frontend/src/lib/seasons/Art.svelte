@@ -7,7 +7,7 @@
 		/** SVG drawn with draw.ts. */
 		drawing: string;
 		/** What it is, for tests to find it by. */
-		part: "strip" | "symbol" | "footer";
+		part: "strip" | "symbol" | "footer" | "card";
 		class?: ClassValue;
 		style?: string;
 	}

@@ -3,17 +3,19 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dot,
 	ground,
 	line,
 	mist,
 	oval,
 	p,
+	perch,
 	strew,
 	svg,
 	type Month,
 } from "../draw.ts";
-import { flower, grass } from "../things.ts";
+import { flower, grass, heart } from "../things.ts";
 
 const crocus = (c: string, d: string) =>
 	line("M0 1V-10", "#6da35c", 2) +
@@ -49,6 +51,28 @@ const bunny = () =>
 	dot(15, -13, 1.2, "#e58aa8") +
 	oval(-11, -1.5, 6, 2.5, "#cdb196") +
 	oval(4, -1.5, 4, 2, "#cdb196");
+
+const shamrock = (c = "#5aa564") =>
+	line("M0 0Q1 6 4 9", c, 2) +
+	[-90, 0, 90]
+		.map(
+			(a) =>
+				`<g transform="rotate(${a}) translate(0 -5.500) scale(.72)">${heart(c, "#4b9356")}</g>`
+		)
+		.join("");
+const ears = () =>
+	oval(
+		-4,
+		-9,
+		3.5,
+		11,
+		"#dcc4ab",
+		'transform="rotate(-10)" stroke="#c0a488"'
+	) +
+	oval(4, -9, 3.5, 11, "#dcc4ab", 'transform="rotate(12)" stroke="#c0a488"') +
+	oval(-4, -8, 1.6, 7, "#f3b9c4", 'transform="rotate(-10)"') +
+	oval(4, -8, 1.6, 7, "#f3b9c4", 'transform="rotate(12)"') +
+	p("M-9 0A9 7 0 0 1 9 0Z", "#dcc4ab", 'stroke="#c0a488"');
 
 export default {
 	strip: (w) => {
@@ -149,4 +173,37 @@ export default {
 						) + at(x + 51, 98, grass("#6da35c", 4))
 				)
 		),
+	cards: {
+		0: corner("right:13px;top:5px", at(0, 0, shamrock(), 1.05, 14)),
+		1: perch(
+			74,
+			at(0, 0, grass("#7fb56c")) + at(12, 0, crocus("#9a7bc8", "#b79ade"))
+		),
+		3: perch(
+			20,
+			at(-9, 0, grass("#6da35c", 5)) +
+				at(5, 1, egg(...EGGS[0]!), 0.85, 8) +
+				at(16, 0, grass("#7fb56c"), 0.8)
+		),
+		5: perch(
+			62,
+			at(0, 0, crocus("#e9b93c", "#f5d267")) +
+				at(12, 0, grass("#7fb56c"), 0.8)
+		),
+		7: perch(78, ears()),
+		8: corner("left:9px;top:5px", at(0, 0, shamrock(), 1, -16)),
+		9: perch(
+			24,
+			at(0, 0, crocus("#9a7bc8", "#b79ade")) +
+				at(14, 0, crocus("#c9b4ea", "#e0d3f5"), 0.8)
+		),
+		11: corner("right:12px;bottom:9px", at(0, 0, shamrock(), 1.05, 10)),
+		13: perch(
+			70,
+			at(0, 1, egg(...EGGS[1]!), 0.85, -8) +
+				at(14, 0, grass("#6da35c", 5))
+		),
+		15: perch(30, at(0, 0, crocus("#e9b93c", "#f5d267"))),
+		17: corner("right:12px;top:5px", at(0, 0, shamrock(), 1, 18)),
+	},
 } satisfies Month;

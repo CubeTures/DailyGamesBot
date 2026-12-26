@@ -2,6 +2,12 @@
 // strings end up as innerHTML (art.ts), so nothing a player or a game is
 // called may go in one.
 
+/** What's on a card. It's drawn around the point that `where`, as CSS, puts it at. */
+export interface Ornament {
+	where: string;
+	art: string;
+}
+
 /** A month's look. What's drawn to the page's width is given it in px. */
 export interface Month {
 	/** Hangs from the top edge of the page, behind the title. */
@@ -12,6 +18,10 @@ export interface Month {
 	symbol: () => string;
 	/** A flat scene along the bottom of the page. */
 	footer: (width: number) => string;
+	/** On the edges of about half the cards, by place (places.ts). */
+	cards: Record<number, Ornament>;
+	/** Drawn along the whole top edge of some more. */
+	caps?: { places: number[]; draw: (width: number, place: number) => string };
 }
 
 /** As high as a strip is, unless it says. */
@@ -114,3 +124,11 @@ export const strew = (
 		f(i * gap + roll() * gap * 0.8, i, roll())
 	);
 };
+
+/** Stands on a card's top edge, at `share` percent of its width. */
+export const perch = (share: number, inner: string): Ornament =>
+	corner(`left:${share}%;top:0`, inner);
+export const corner = (where: string, inner: string): Ornament => ({
+	where,
+	art: svg(1, 1, inner),
+});

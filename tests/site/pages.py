@@ -98,6 +98,7 @@ class Season:
         self.strip = page.locator('[data-season="strip"]')
         self.symbol = page.locator('[data-season="symbol"]')
         self.footer = page.locator('[data-season="footer"]')
+        self.cards = page.locator('[data-season="card"]')
 
 
 class Stats:

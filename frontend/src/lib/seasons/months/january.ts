@@ -1,18 +1,108 @@
 // Quiet snow: caps, drifts and icicles on a few cards, with hats, mittens and cardinals on others, and a fox asleep under the pines.
 import {
+	anim,
 	at,
 	box,
+	corner,
 	dice,
 	dot,
 	ground,
 	line,
 	oval,
 	p,
+	perch,
 	strew,
 	svg,
 	type Month,
 } from "../draw.ts";
 import { pine } from "../things.ts";
+
+const bobbleHat = (c: string, d: string) =>
+	p("M-13 0Q-14 -17 0 -18Q14 -17 13 0Z", c) +
+	line("M-11 -7L-6 -11L-1 -7L4 -11L9 -7", "#fff", 1.6) +
+	box(-15, -4, 30, 7, d, 3) +
+	line("M-10 -3V2M-5 -3V2M0 -3V2M5 -3V2M10 -3V2", "#0002", 1) +
+	dot(0, -20, 4.5, "#fff", 'stroke="#d5e0ea" stroke-width=".8"');
+const cardinal = () =>
+	line("M-3 -1V1M2 -1V1", "#7a5a45", 1.3) +
+	p("M-8 -5L-19 -1L-18 -6L-8 -9Z", "#b8362f") +
+	oval(-1, -8, 9, 7, "#d64b45") +
+	p("M2 -12Q3 -20 5 -24Q12 -20 12 -14Q11 -9 5 -8Z", "#d64b45") +
+	p("M6 -16L12 -17L13 -12L8 -11Z", "#33302e") +
+	p("M12 -16L17 -13.500L12 -11.500Z", "#f0a23c") +
+	dot(8.5, -16.5, 1.1, "#fff") +
+	oval(-4, -8, 6, 4, "#b8362f", 'transform="rotate(-14 -4 -8)"');
+const mittens = () =>
+	line("M-14 0Q0 9 14 0", "#b9524a", 1.3) +
+	(
+		[
+			[-14, -8],
+			[14, 10],
+		] as const
+	)
+		.map(([x, a]) =>
+			at(
+				x,
+				0,
+				box(
+					-5,
+					0,
+					10,
+					5,
+					"#fff",
+					2,
+					'stroke="#d5e0ea" stroke-width=".7"'
+				) +
+					p("M-5 5H5V14Q5 19 0 19Q-5 19 -5 14Z", "#d9694f") +
+					p("M4 8Q9 7 9 11Q9 14 4 14Z", "#d9694f") +
+					line("M-3 10L0 8L3 10", "#fff", 1.2),
+				0.95,
+				a
+			)
+		)
+		.join("");
+const icicles = () =>
+	(
+		[
+			[0, 13],
+			[9, 21],
+			[17, 10],
+			[27, 16],
+		] as const
+	)
+		.map(([x, h]) =>
+			p(
+				`M${x - 4} 0H${x + 4}Q${x + 1.5} ${h * 0.5} ${x} ${h}Q${x - 1.5} ${h * 0.5} ${x - 4} 0Z`,
+				"#b5d8f0",
+				'stroke="#94bfde" stroke-width=".7"'
+			)
+		)
+		.join("");
+/** Snow blown into a card's top left corner. */
+const bank = () =>
+	p(
+		"M-2 30C-3 8 4 -4 20 -5Q44 -7 70 -2Q52 0 40 6Q26 7 20 15Q8 17 -2 30Z",
+		"var(--snow)",
+		'stroke="var(--snow-edge)" stroke-width="1"'
+	);
+
+/** Snow lying along a card's top edge. */
+const snowCap = (w: number, place: number) => {
+	const roll = dice((place + 1) * 971 + 3);
+	let d = `M-1.500 13C-3 2 5 -5 18 -5Q${w * 0.3} ${-8 - roll() * 2} ${w * 0.5} -5T${w - 18} -5C${w - 5} -5 ${w + 3} 2 ${w + 1.5} 13`;
+	let x = w + 1.5;
+	while (x > 14) {
+		const step = Math.min(x + 1.5, 16 + roll() * 26);
+		const next = x - step < 12 ? -1.5 : x - step;
+		d += `Q${(x + next) / 2} ${7 + roll() * 9} ${next} ${next < 0 ? 13 : 3 + roll() * 3}`;
+		x = next;
+	}
+	return svg(
+		w,
+		20,
+		p(d + "Z", "var(--snow)", 'stroke="var(--snow-edge)" stroke-width="1"')
+	);
+};
 
 export default {
 	strip: (w) => {
@@ -127,4 +217,24 @@ export default {
 					1.2
 				)
 		),
+	cards: {
+		5: perch(70, anim("peep", cardinal())),
+		7: corner(
+			"left:9px;top:3px",
+			at(0, 0, bobbleHat("#4b7fc4", "#3f70b3"), 1, -24)
+		),
+		9: corner("right:44px;top:-1px", mittens()),
+		13: corner("left:-1px;top:-1px", bank()),
+		17: corner("right:52px;bottom:0", icicles()),
+		3: perch(
+			28,
+			`<g transform="scale(-1 1)">${anim("peep", cardinal(), 3)}</g>`
+		),
+		10: corner("right:52px;bottom:0", icicles()),
+		18: corner(
+			"left:9px;top:3px",
+			at(0, 0, bobbleHat("#d9694f", "#b9524a"), 1, -20)
+		),
+	},
+	caps: { places: [1, 15], draw: snowCap },
 } satisfies Month;

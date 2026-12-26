@@ -47,26 +47,44 @@ def test_a_month_fits_any_screen(site: Site, month: str) -> None:
     seed.crowd()
     page = site.visit(now=_noon(month), motion=True)
     season = _drawn(page, month)
-    for width in (320, 390, 601, 761, 1280):
+    for width in (320, 390, 601, 700, 761, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         page.wait_for_timeout(100)
         _drawn(page, month)
         assert page.evaluate("document.documentElement.scrollWidth") <= width
-        # It isn't on the tagline or the edit button.
-        symbol = season.symbol.bounding_box()
-        assert symbol
-        for text in (page.get_by_text("Play today's puzzles"), Launcher(page).edit):
-            box = text.evaluate("""(el) => {
-                const range = document.createRange();
-                range.selectNodeContents(el);
-                return range.getBoundingClientRect().toJSON();
-            }""")
-            assert (
-                symbol["x"] >= box["right"]
-                or symbol["x"] + symbol["width"] <= box["left"]
-                or symbol["y"] >= box["bottom"]
-                or symbol["y"] + symbol["height"] <= box["top"]
-            ), f"the symbol is over something at {width}px"
+        assert season.cards.count() >= 8
+        _expect_room_for_the_symbol(page, season, width)
+
+
+# Whether anything of `them`, as drawn, is over `it`.
+OVER = """([them, it]) => {
+    const range = document.createRange();
+    range.selectNodeContents(it);
+    const box = range.getBoundingClientRect();
+    return them.flatMap((el) => [...el.querySelectorAll(
+        "path, circle, ellipse, rect"
+    )]).some((shape) => {
+        const { left, right, top, bottom } = shape.getBoundingClientRect();
+        return left < box.right && right > box.left
+            && top < box.bottom && bottom > box.top;
+    });
+}"""
+
+
+def _expect_room_for_the_symbol(page: Page, season: Season, width: int) -> None:
+    """It isn't on the tagline or the edit button, nor a card's decoration on
+    either of them."""
+    tagline = page.get_by_text("Play today's puzzles").element_handle()
+    edit = Launcher(page).edit.element_handle()
+    symbol = season.symbol.element_handle()
+    cards = season.cards.element_handles()
+    for them, it in (
+        ([symbol], tagline),
+        ([symbol], edit),
+        (cards, edit),
+        (cards, symbol),
+    ):
+        assert not page.evaluate(OVER, [them, it]), f"in the way at {width}px"
 
 
 @every_month
@@ -151,3 +169,49 @@ def test_what_only_shows_for_a_moment_is_hidden_without_motion(site: Site) -> No
         return top < chimney.getBoundingClientRect().top;
     }).length""")
     assert out == 0
+
+
+def test_a_decorated_card_opens_from_anywhere(site: Site) -> None:
+    page = site.visit(now=_noon("october"))
+    season = _drawn(page, "october")
+    # The web in Connections' corner, and the pumpkin standing on Circuits.
+    for game in ("connections", "circuits"):
+        card = Launcher(page).card(game)
+        art = card.locator(season.cards)
+        expect(art).to_have_count(1)
+        assert art.evaluate("""(art) => [...art.querySelectorAll("*")]
+            .every((el) => getComputedStyle(el).pointerEvents === "none")""")
+    card = Launcher(page).card("connections")
+    box = card.bounding_box()
+    assert box
+    with page.expect_popup() as game_page:
+        card.click(position={"x": box["width"] - 12, "y": 12})
+    game_page.value.close()
+
+
+def _decorated(season: Season) -> list[str]:
+    return season.cards.evaluate_all(
+        "(all) => all.map((el) => el.closest('[data-game]').dataset.game)"
+    )
+
+
+def test_hiding_games_does_not_leave_the_page_bare(site: Site) -> None:
+    page = site.visit()
+    season = _drawn(page, "march")
+    launcher = Launcher(page)
+    before = _decorated(season)
+    assert len(before) == 11
+    launcher.edit.click()
+    # Nothing moves for being looked at.
+    assert _decorated(season) == before
+    first = before[0]
+    with page.expect_response("**/api/hidden"):
+        launcher.card(first).get_by_role("button", name="Hide").click()
+    # The next card is in its place, and it has none itself.
+    expect(launcher.card(first).locator(season.cards)).to_have_count(0)
+    editing = _decorated(season)
+    assert len(editing) >= 9
+    launcher.edit.click()
+    assert _decorated(season) == editing
+    # Nor does a stack, whose cards move about.
+    assert launcher.card_stack("costcodle").locator(season.cards).count() == 0

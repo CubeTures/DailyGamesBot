@@ -3,15 +3,40 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dice,
 	dot,
 	line,
 	oval,
 	p,
+	perch,
 	range,
 	svg,
 	type Month,
 } from "../draw.ts";
+
+const butterfly = (c: string, d: string) =>
+	`<g class="a-flap">${oval(-6, -4, 6, 5, c)}${oval(6, -4, 6, 5, c)}${oval(-5, 4, 4, 4, d)}${oval(5, 4, 4, 4, d)}</g>` +
+	line("M0 -6V6M0 -6L-3 -10M0 -6L3 -10", "#7d6a5c", 1.6);
+const ladybird = () =>
+	p("M-8 0A8 8 0 0 1 8 0Z", "#d8453a") +
+	p("M5 0A5 5 0 0 1 12 0Z", "#33302e") +
+	dot(-3, -3, 1.3, "#33302e") +
+	dot(2, -5, 1.3, "#33302e") +
+	line("M-1 0V-8", "#33302e", 1);
+const melon = () =>
+	p("M-15 -11A15 13 0 0 0 15 -11Z", "#6fa35a") +
+	p("M-12.500 -11A12.500 10.500 0 0 0 12.500 -11Z", "#f4f0d0") +
+	p("M-11 -11A11 9 0 0 0 11 -11Z", "#ee6a5f") +
+	(
+		[
+			[-5, -8],
+			[0, -6],
+			[5, -8],
+		] as const
+	)
+		.map(([x, y]) => oval(x, y, 0.9, 1.4, "#4a3a33"))
+		.join("");
 
 export default {
 	stripHeight: 380,
@@ -133,4 +158,35 @@ export default {
 					)
 				)
 		),
+	cards: {
+		7: corner(
+			"left:4px;top:4px",
+			at(0, 0, butterfly("#6fa6dc", "#a3c8ec"), 1, -24)
+		),
+		0: corner(
+			"right:14px;top:0",
+			at(0, 0, butterfly("#f0a13c", "#f6c35f"), 1.1, 18)
+		),
+		4: perch(30, ladybird()),
+		6: corner(
+			"left:4px;top:4px",
+			at(0, 0, butterfly("#6fa6dc", "#a3c8ec"), 1, -24)
+		),
+		11: perch(76, `<g transform="scale(-1 1)">${ladybird()}</g>`),
+		13: corner(
+			"right:6px;bottom:10px",
+			at(0, 0, butterfly("#f0a13c", "#f6c35f"), 1, 30)
+		),
+		17: perch(40, ladybird()),
+		2: perch(72, melon()),
+		9: perch(26, at(0, 0, melon(), 0.95)),
+		10: corner(
+			"right:12px;top:4px",
+			at(0, 0, butterfly("#e58aa8", "#f4b6c8"), 1, 20)
+		),
+		15: corner(
+			"left:5px;top:5px",
+			at(0, 0, butterfly("#6fa6dc", "#a3c8ec"), 1, -20)
+		),
+	},
 } satisfies Month;

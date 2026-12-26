@@ -110,8 +110,8 @@ def crowd() -> None:
     """A busy group: fourteen regulars, two of them and someone else as
     family, and seven weeks of results. The same every time."""
     dice = random.Random(7)
-    for i, discord_id in enumerate(CROWD[len(NAMES) :]):
-        NAMES.setdefault(discord_id, f"Player{i + 7}")
+    for i, discord_id in enumerate(CROWD, start=1):
+        NAMES.setdefault(discord_id, f"Player{i}")
     cousin = "100000000000000200"
     NAMES.setdefault(cousin, "Cousin")
     join(REGULARS, *CROWD)

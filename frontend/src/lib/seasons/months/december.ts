@@ -3,6 +3,7 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dot,
 	ground,
 	line,
@@ -29,6 +30,43 @@ const santa = () =>
 	line("M-5 -14H5", "#fff", 2.6) +
 	dot(9, -15.5, 1.9, "#fff") +
 	`<g class="a-greet" style="transform-origin:-6px -3px">${line("M-6 -3L-10 -9", "#d64b45", 3) + dot(-10.5, -10, 1.9, "#fff")}</g>`;
+
+const holly = () =>
+	[-65, 0, 65]
+		.map((a) =>
+			at(
+				0,
+				0,
+				p(
+					"M0 0Q-3 -3 -6 -4Q-4 -7 -6 -10Q-3 -12 -3 -15Q-1 -17 0 -21Q1 -17 3 -15Q3 -12 6 -10Q4 -7 6 -4Q3 -3 0 0Z",
+					a ? "#3f8058" : "#4d9468"
+				) + line("M0 0V-15", "#0002", 1),
+				0.9,
+				a
+			)
+		)
+		.join("") +
+	dot(-3, 1, 3.2, "#cf3f3a") +
+	dot(3.5, 1, 3.2, "#cf3f3a") +
+	dot(0, 5, 3.2, "#e2554c");
+const candyCane = () =>
+	line("M0 14V-6A6 6 0 0 1 12 -6V-3", "#d9b3b0", 6.5) +
+	line("M0 14V-6A6 6 0 0 1 12 -6V-3", "#fff", 5) +
+	line(
+		"M0 14V-6A6 6 0 0 1 12 -6V-3",
+		"#d64b45",
+		5,
+		'stroke-dasharray="4 5.500" style="stroke-linecap:butt"'
+	);
+const stocking = () =>
+	p("M-6 0H6V14Q14 15 13 21Q12 25 5 25H-1Q-6 25 -6 19Z", "#d64b45") +
+	box(-8, -3, 16, 7, "#fff", 2.5, 'stroke="#d9e2de"') +
+	p("M8 15Q14 16 13 21Q12 25 7 25Z", "#4c9f70");
+const bauble = (c: string) =>
+	line("M0 0V7", "#b9a15a", 1) +
+	box(-2, 6, 4, 3, "#d8b659", 0.8) +
+	dot(0, 15, 6.5, c) +
+	line("M-6 15Q0 18 6 15", "#fff9", 1.5);
 
 export default {
 	strip: (w) =>
@@ -112,5 +150,26 @@ export default {
 						);
 			})
 		);
+	},
+	cards: {
+		0: corner("left:8px;top:7px", at(0, 0, holly(), 0.95, -45)),
+		1: corner(
+			"right:18px;bottom:2px",
+			at(0, 0, anim("hang", bauble("#d64b45"))) +
+				at(-16, 0, anim("hang", bauble("#e0ae48"), 1), 0.75)
+		),
+		3: corner("right:20px;top:1px", at(0, -9, candyCane(), 0.95, 0)),
+		5: corner("right:9px;top:7px", at(0, 0, holly(), 0.95, 45)),
+		7: corner("left:8px;top:7px", at(0, 0, holly(), 0.95, -45)),
+		8: corner("right:18px;top:-5px", anim("hang", stocking(), 1)),
+		10: corner(
+			"left:24px;bottom:2px",
+			at(0, 0, anim("hang", bauble("#4c9f70"))) +
+				at(16, 0, anim("hang", bauble("#5b93d6"), 1), 0.75)
+		),
+		12: corner("right:9px;bottom:8px", at(0, 0, holly(), 0.95, 135)),
+		14: corner("right:20px;top:1px", at(0, -9, candyCane(), 0.95, 0)),
+		16: corner("right:9px;top:7px", at(0, 0, holly(), 0.95, 45)),
+		18: corner("right:18px;top:-5px", anim("hang", stocking(), 1)),
 	},
 } satisfies Month;

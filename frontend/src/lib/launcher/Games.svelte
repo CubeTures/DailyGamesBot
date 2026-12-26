@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PenLine from "@lucide/svelte/icons/pen-line";
+	import { placesOf } from "#lib/seasons/places.ts";
 	import SeasonSymbol from "#lib/seasons/SeasonSymbol.svelte";
 	import { boot } from "#lib/shared/boot.ts";
 	import IconButton from "#lib/shared/IconButton.svelte";
@@ -8,6 +9,10 @@
 	import ModeStack, { type StackItem } from "./ModeStack.svelte";
 
 	const launcher = getLauncher();
+	// The same while editing, so the month's decorations stay where they are.
+	const places = $derived(
+		placesOf(boot.stacks, (game) => launcher.hideLevel(game) === "shown")
+	);
 
 	/** A stack has the modes the viewer hasn't hidden, or all of them while editing. */
 	function shownModes(stack: string[]): string[] {
@@ -61,7 +66,10 @@
 					{item}
 				/>
 			{:else}
-				<GameCard game={gameNamed(stack[0]!)} />
+				<GameCard
+					game={gameNamed(stack[0]!)}
+					place={places.get(stack[0]!)}
+				/>
 			{/if}
 		{/each}
 	</div>

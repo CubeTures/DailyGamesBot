@@ -3,10 +3,12 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dot,
 	line,
 	mist,
 	p,
+	perch,
 	range,
 	svg,
 	type Month,
@@ -65,6 +67,20 @@ const ruler = () =>
 	range(15, (i) =>
 		line(`M${-28 + i * 4} -7V${i % 2 ? -5 : -3.5}`, "#a98a3c", 0.8)
 	);
+
+const clip = () =>
+	line("M-4 -8V8A4 4 0 0 0 4 8V-10A3 3 0 0 0 -2 -10V6", "#8a94a8", 1.8);
+const tape = (c: string) =>
+	p(
+		"M-19 -6L-17 -3L-19 0L-17 3L-19 6H19L17 3L19 0L17 -3L19 -6Z",
+		c,
+		'opacity=".8"'
+	) + range(5, (i) => box(-14 + i * 6.5, -6, 2.5, 12, "#fff6"));
+const crayon = (c: string, d: string) =>
+	box(-14, -4, 22, 8, c, 1.5) +
+	p("M8 -3L15 -1V1L8 3Z", d) +
+	box(-10, -4, 2, 8, d) +
+	box(3, -4, 2, 8, d);
 
 export default {
 	strip: (w) =>
@@ -189,4 +205,20 @@ export default {
 					.join("") +
 				line(`M0 107H${w}`, mist, 2)
 		),
+	cards: {
+		0: corner("left:50%;top:0", at(0, 0, tape("#f3cf6a"), 1, -3)),
+		2: corner("right:34px;top:2px", clip()),
+		4: corner("left:50%;top:0", at(0, 0, tape("#9cc7e4"), 1, 3)),
+		7: corner("left:30px;top:2px", clip()),
+		9: corner("left:52%;top:0", at(0, 0, tape("#f0a8a0"), 1, -2)),
+		11: corner("left:50%;top:0", at(0, 0, tape("#a9d3a4"), 1, 2)),
+		14: corner("right:34px;top:2px", clip()),
+		16: corner("left:48%;top:0", at(0, 0, tape("#f3cf6a"), 1, 3)),
+		5: perch(72, at(0, 0, apple(), 0.75)),
+		12: corner(
+			"right:20px;bottom:0",
+			at(0, 0, crayon("#5f9a72", "#4c855f"), 1, -14) +
+				at(-22, 3, crayon("#ef7f5a", "#d9694f"), 0.9, 8)
+		),
+	},
 } satisfies Month;

@@ -9,6 +9,8 @@ import {
 	mist,
 	oval,
 	p,
+	perch,
+	range,
 	strew,
 	svg,
 	type Month,
@@ -49,6 +51,53 @@ const widestGap = (spots: number[], width = 0): [number, number] => {
 	}
 	return gap;
 };
+
+/** A web filling a card's corner, clipped to its curve. `turn` is 0 for the top left, then on round. */
+const webbed = (turn: number, spider = "") => {
+	const angles = [0, 17, 34, 56, 73, 90].map((a) => (a * Math.PI) / 180),
+		long = [66, 57, 49, 49, 57, 66],
+		c = "var(--web)";
+	const on = (k: number, r: number) =>
+		[Math.cos(angles[k]!) * r, Math.sin(angles[k]!) * r].map((v) =>
+			v.toFixed(1)
+		);
+	const rings = [0.24, 0.42, 0.62, 0.84].map(
+		(share) =>
+			"M" +
+			on(0, long[0]! * share) +
+			range(5, (k) => {
+				const mid = (angles[k]! + angles[k + 1]!) / 2,
+					r = ((long[k]! + long[k + 1]!) / 2) * share * 0.86;
+				return `Q${(Math.cos(mid) * r).toFixed(1)},${(Math.sin(mid) * r).toFixed(1)} ${on(k + 1, long[k + 1]! * share)}`;
+			})
+	);
+	return {
+		where: `${["left:-1px;top", "right:-1px;top", "right:-1px;bottom", "left:-1px;bottom"][turn]}:-1px;z-index:0`,
+		art: `<div style="width:68px;height:68px;overflow:hidden;border-radius:16px 0 0 0;transform:rotate(${turn * 90}deg)">${svg(
+			68,
+			68,
+			p(
+				`M0 0H${long[0]! * 0.84}Q36 14 ${on(2, 41)}L${on(3, 41)}Q14 36 0 ${long[0]! * 0.84}Z`,
+				c,
+				'opacity=".13"'
+			) +
+				line(
+					range(6, (k) => `M0 0L${on(k, long[k]!)}`),
+					c,
+					1
+				) +
+				line(rings.join(""), c, 0.9)
+		)}</div>${spider}`,
+	};
+};
+const candyCorn = () =>
+	p("M-8 0Q-9 -3 -7 -6H7Q9 -3 8 0Q0 2 -8 0Z", "#f3c23f") +
+	p("M-7 -6L-3.700 -13H3.700L7 -6Z", "#ee8a35") +
+	p(
+		"M-3.700 -13Q-1.500 -19 0 -19Q1.500 -19 3.700 -13Z",
+		"#fff8ec",
+		'stroke="#e6d6c2" stroke-width=".6"'
+	);
 
 export default {
 	strip: (w) =>
@@ -143,5 +192,20 @@ export default {
 				box(0, 80, w, 5, "#75626d") +
 				pumpkins
 		);
+	},
+	cards: {
+		0: webbed(1),
+		3: perch(80, pumpkin()),
+		5: webbed(
+			1,
+			`<div style="position:absolute;right:10px;top:38px">${svg(1, 1, `<g class="a-dangle">${line("M0 -10V28", "var(--web)", 0.9) + at(0, 32, line("M-3 0L-8 -4M-3 1L-9 2M-3 2L-7 7M3 0L8 -4M3 1L9 2M3 2L7 7", "#5d4a75", 1.2) + dot(0, 0, 4, "#5d4a75") + dot(-1.4, 1, 0.8, "#fff") + dot(1.4, 1, 0.8, "#fff"), 0.85)}</g>`)}</div>`
+		),
+		7: perch(24, at(0, 0, pumpkin(), 0.9) + at(19, 0, pumpkin(), 0.6)),
+		9: webbed(3),
+		14: perch(70, at(0, 0, pumpkin(), 0.95)),
+		16: webbed(1),
+		2: perch(28, at(0, -13, ghost(), 0.45)),
+		11: perch(74, at(0, 0, candyCorn()) + at(16, 0, candyCorn(), 0.8, 10)),
+		12: perch(66, at(0, 0, candyCorn(), 1, -6)),
 	},
 } satisfies Month;

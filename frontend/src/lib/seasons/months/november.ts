@@ -9,6 +9,7 @@ import {
 	mist,
 	oval,
 	p,
+	perch,
 	range,
 	strew,
 	svg,
@@ -34,6 +35,16 @@ const turkey = () =>
 	`<g class="a-peck" style="transform-origin:7px -16px">${p("M5 -18Q8 -30 10 -34L17 -30Q15 -20 12 -10L4 -10Z", "#8a5736") + dot(13, -34, 5.8, "#9c6642") + p("M18 -36L25 -33L18 -31Z", "#efb03c") + p("M18 -31Q21 -28 18 -24Q15 -26 17 -31Z", "#d8453a") + `<g class="a-blink">${dot(14.5, -36, 1.3, "#2f241d")}</g>`}</g>` +
 	oval(0, -14, 14, 12, "#8a5736") +
 	oval(-3, -13, 7.5, 6.5, "#724529");
+
+const pie = () =>
+	p("M-14 0L14 0L10 -8H-10Z", "#c98d4e") +
+	p("M-13 -8Q0 -14 13 -8Z", "#d9792b") +
+	range(6, (i) => dot(-12.5 + i * 5, -7.5, 2.6, "#e0ab6b")) +
+	p("M-4 -11Q-5 -15 0 -15Q1 -18 2 -15Q6 -14 4 -11Z", "#fffaf0");
+const acorn = () =>
+	p("M-5 -9Q-5 -2 0 0Q5 -2 5 -9Z", "#c08a4a") +
+	p("M-6.500 -9Q-6 -14 0 -14Q6 -14 6.500 -9Z", "#7a5333") +
+	line("M0 -14V-17", "#7a5333", 1.8);
 
 export default {
 	strip: (w) => {
@@ -150,5 +161,37 @@ export default {
 						heap(w * 0.05, 7, 4) +
 						heap(w * 0.44, 5, 6))
 		).replace("</svg>", lying(small ? 58 : 44, 29, 109, 0.8) + "</svg>");
+	},
+	cards: {
+		...Object.fromEntries(
+			(
+				[
+					[0, 78],
+					[4, 60],
+					[7, 34],
+					[10, 18],
+					[14, 80],
+					[18, 64],
+				] as const
+			).map(([i, share]) => [
+				i,
+				perch(
+					share,
+					range(2 + (i % 3), (k) =>
+						at(
+							k * 11 - 8,
+							1 - (k % 2) * 3,
+							leafy(i + k),
+							0.85,
+							62 + k * 47 + i * 13
+						)
+					)
+				),
+			])
+		),
+		3: perch(72, at(0, 0, pie(), 1.1)),
+		8: perch(24, at(0, 0, acorn()) + at(12, 0, acorn(), 0.85, 14)),
+		11: perch(70, at(0, 0, pie(), 1.1)),
+		15: perch(40, at(0, 0, acorn()) + at(-11, 0, acorn(), 0.8, -12)),
 	},
 } satisfies Month;

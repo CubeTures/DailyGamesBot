@@ -3,12 +3,14 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dot,
 	ground,
 	line,
 	mist,
 	oval,
 	p,
+	perch,
 	range,
 	strew,
 	svg,
@@ -88,6 +90,94 @@ const snail = () =>
 		"#a5664a",
 		1.5
 	);
+
+/** Grows out of a corner, along both its edges. */
+const vine = (c: string, right: boolean) =>
+	at(
+		0,
+		0,
+		line(
+			"M2 2Q-16 4 -34 -1Q-46 -3 -54 1M2 2Q4 -14 -1 -30Q-3 -38 1 -44",
+			"#7dab62",
+			2
+		) +
+			(
+				[
+					[-14, 3, 200],
+					[-28, 0, 20],
+					[-44, -2, 170],
+					[3, -14, 95],
+					[-1, -28, -70],
+				] as const
+			)
+				.map(([x, y, a]) => at(x, y, leaf("#92bf76"), 0.55, a))
+				.join("") +
+			at(0, 0, flower(c), 1.15) +
+			at(-22, 2, flower("#fbd9e4"), 0.7) +
+			at(1, -36, flower("#fff"), 0.7),
+		0.85,
+		right ? 0 : 180
+	);
+const nest = () =>
+	[-6, 1, 8]
+		.map((x, i) =>
+			oval(x - 1, -11, 4, 5.5, ["#a9d8e0", "#bfe3e8", "#a9d8e0"][i]!)
+		)
+		.join("") +
+	p("M-16 -9Q0 -5 16 -9Q14 1 0 1Q-14 1 -16 -9Z", "#a87b52") +
+	line(
+		"M-15 -7Q0 -2 15 -7M-13 -4Q0 1 13 -4M-17 -10L-10 -6M17 -10L10 -5M-6 0L2 -6",
+		"#7f5836",
+		1.2
+	);
+const caterpillar = () =>
+	range(5, (i) =>
+		dot(-14 + i * 6.5, i % 2 ? -7 : -5, 5, i % 2 ? "#9ccf6b" : "#83bb55")
+	) +
+	dot(17, -10, 6, "#9ccf6b") +
+	line("M15 -15L13 -20M19 -15L21 -20", "#5d8440", 1.3) +
+	dot(13, -20, 1.3, "#e2655a") +
+	dot(21, -20, 1.3, "#e2655a") +
+	dot(19, -11, 1.2, "#333") +
+	dot(15, -11, 1.2, "#333") +
+	line("M15.500 -7.500Q17 -6 19 -7.500", "#5d8440", 1);
+/** Hangs across a card's top right corner. */
+const daisyChain = () =>
+	line("M-62 0Q-44 22 -20 13Q-4 22 1 46", "#8dbb74", 1.6) +
+	(
+		[
+			[-62, 0],
+			[-51, 11],
+			[-37, 15.5],
+			[-21, 13.5],
+			[-8, 19],
+			[-1, 32],
+			[1, 46],
+		] as const
+	)
+		.map(([x, y], i) =>
+			at(
+				x,
+				y,
+				flower(
+					["#f7bcd0", "#d3c0ef", "#f9dc7c"][i % 3]!,
+					i % 3 === 2 ? "#e39a3b" : "#f6c343",
+					6
+				),
+				i % 2 ? 0.68 : 0.82,
+				i * 20
+			)
+		)
+		.join("");
+const bumble = () =>
+	oval(-2, -11, 4, 6, "#d3e6f2", 'transform="rotate(-20 -2 -8)"') +
+	oval(3, -11, 3.5, 5.5, "#e2eff8", 'transform="rotate(14 3 -8)"') +
+	oval(0, -5, 8.5, 6, "#f5c23e") +
+	p(
+		"M-3 -10.500Q-1.500 -5 -3 0.500L0 1Q1.500 -5 0 -11ZM3 -10.500Q4.500 -5 3 0.500L5.500 -0.500Q6.500 -5 5.500 -9.500Z",
+		"#4a3b2c"
+	) +
+	dot(7, -6.5, 0.9, "#333");
 
 export default {
 	strip: (w) => {
@@ -242,5 +332,17 @@ export default {
 					: at(w * 0.27, 97, mushroom(), 1.05) +
 						at(w * 0.47, 96, snail(), 0.9))
 		);
+	},
+	cards: {
+		1: perch(30, nest()),
+		3: corner("left:2px;top:2px", vine("#f4a9c4", false)),
+		8: corner("right:2px;top:1px", daisyChain()),
+		10: perch(66, caterpillar()),
+		14: perch(74, anim("bob", bumble())),
+		16: corner("right:2px;bottom:2px", vine("#c7b0ea", true)),
+		5: perch(28, anim("bob", bumble(), 2)),
+		11: corner("left:2px;top:2px", vine("#fff", false)),
+		12: corner("right:2px;top:1px", daisyChain()),
+		18: perch(66, nest()),
 	},
 } satisfies Month;

@@ -3,11 +3,13 @@ import {
 	anim,
 	at,
 	box,
+	corner,
 	dot,
 	ground,
 	line,
 	oval,
 	p,
+	perch,
 	strew,
 	svg,
 	swags,
@@ -48,6 +50,23 @@ const ROSES: [string, string][] = [
 	["#f2a3b3", "#dd7a90"],
 	["#fff4f2", "#e9c3c6"],
 ];
+
+const letter = () =>
+	box(-14, -9, 28, 18, "#fffaf7", 2, 'stroke="#e5c4c8"') +
+	p(
+		"M-14 -8L0 3L14 -8",
+		"#fbe6e8",
+		'stroke="#e5c4c8" stroke-linejoin="round"'
+	) +
+	at(0, 2, heart("#d9546f", "#c64461"), 0.55);
+const lovebird = (c: string) =>
+	p("M-9 -7L-19 -3L-9 -2Z", c) +
+	oval(-1, -8, 10, 7, c) +
+	dot(6, -15, 5.5, c) +
+	p("M11 -16L16 -14L11 -13Z", "#eeb04a") +
+	dot(8, -16, 1.1, "#333") +
+	oval(-3, -8, 5.5, 3.8, "#0002") +
+	line("M-2 -1V1M2 -1V1", "#8a6a50", 1.3);
 
 export default {
 	strip: (w) =>
@@ -127,5 +146,37 @@ export default {
 				bird(17, "#e08a9c", -1) +
 				at(mid, 46, anim("bob", heart("#e8708a", "#d95f7b")))
 		);
+	},
+	cards: {
+		0: corner(
+			"right:16px;top:3px",
+			at(0, 0, heart("#e8708a", "#d95f7b"), 1.4, 14)
+		),
+		4: corner(
+			"left:7px;top:5px",
+			at(0, 0, heart("#f2a3b3", "#ea91a4"), 1.3, -20)
+		),
+		8: corner(
+			"right:9px;bottom:9px",
+			at(0, 0, heart("#c94f6d", "#b84260"), 1.5, 12) +
+				at(-17, 5, heart("#f2a3b3", "#ea91a4"), 0.8, -10)
+		),
+		12: corner(
+			"left:9px;top:4px",
+			at(0, 0, heart("#e8708a", "#d95f7b"), 1.3, -14)
+		),
+		16: corner(
+			"right:12px;top:4px",
+			at(0, 0, heart("#f2a3b3", "#ea91a4"), 1.4, 18)
+		),
+		2: perch(70, lovebird("#7d9cc6")),
+		5: corner("left:12px;top:4px", at(0, 0, letter(), 0.95, -12)),
+		10: perch(
+			76,
+			at(0, 0, rose("#d9546f", "#b84260"), 0.85) +
+				at(12, 0, rose("#f2a3b3", "#dd7a90"), 0.65)
+		),
+		14: corner("right:14px;top:4px", at(0, 0, letter(), 0.95, 10)),
+		17: perch(30, `<g transform="scale(-1 1)">${lovebird("#e08a9c")}</g>`),
 	},
 } satisfies Month;

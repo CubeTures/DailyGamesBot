@@ -204,6 +204,9 @@ needs full type annotations. Its config is `[tool.pyright]` in
   (`launcher.today`, never the day of the scoreboard): page colors and a wash
   (`data-month` on `<html>`), a strip along the top, a symbol by the title (by
   the "Games" heading where there's no room), and a scene along the bottom.
+  About half the cards get a decoration, by their place among the games the
+  viewer hasn't hidden (`places.ts`); stacks, and the card right under the
+  symbol on a narrow page, go without.
   Each month's drawings load as a chunk of their own; if that fails, the page
   goes without. They're strings of SVG set as `innerHTML` by `Art.svelte`, so
   never put a player's or game's name in one. Their classes (`a-*`) and colors
