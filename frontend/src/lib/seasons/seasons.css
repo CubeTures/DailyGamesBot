@@ -2,54 +2,67 @@
    classes are on is in strings of SVG (months/), which neither Tailwind nor
    Svelte's scoped styles see. `data-month` is on <html>. */
 
-/* A page color, and a wash over it from the top of the page. */
+/* A page color, a wash over it from the top of the page, and the week's light on
+   that: a stronger color of the wash's hue. */
 [data-month="january"] {
 	--color-page: light-dark(#eaf1f8, #0c1119);
 	--wash: light-dark(#d3e4f5, #17273b);
+	--glow: light-dark(#a9c8f4, #4f82c6);
 }
 [data-month="february"] {
 	--color-page: light-dark(#faf2f4, #140e12);
 	--wash: light-dark(#f8dde4, #321722);
+	--glow: light-dark(#f6abc0, #b04a70);
 }
 [data-month="march"] {
 	--color-page: light-dark(#f0f6f2, #0c1211);
 	--wash: light-dark(#d3e9f2, #12302f);
+	--glow: light-dark(#9fd9d6, #3b918c);
 }
 [data-month="april"] {
 	--color-page: light-dark(#eef3f6, #0d1115);
 	--wash: light-dark(#cfdde6, #1c2b38);
+	--glow: light-dark(#a9c3e4, #587fae);
 }
 [data-month="may"] {
 	--color-page: light-dark(#f5f8ef, #10130e);
 	--wash: light-dark(#f7e1ea, #2c1d28);
+	--glow: light-dark(#f4b0cc, #a85c86);
 }
 [data-month="june"] {
 	--color-page: light-dark(#f7f8ea, #11120c);
 	--wash: light-dark(#f6efb9, #2c2b12);
+	--glow: light-dark(#ebdc72, #938c34);
 }
 [data-month="july"] {
 	--color-page: light-dark(#eef8f9, #0a1215);
 	--wash: light-dark(#c3ebf2, #0d3440);
+	--glow: light-dark(#86d9e9, #2b90a9);
 }
 [data-month="august"] {
 	--color-page: light-dark(#fbf5e9, #0e0f18);
 	--wash: light-dark(#f9dfb4, #2a2038);
+	--glow: light-dark(#f8c178, #8b5cab);
 }
 [data-month="september"] {
 	--color-page: light-dark(#f8f7f2, #101114);
 	--wash: light-dark(#f8f7f2, #101114);
+	--glow: light-dark(#f0dca6, #7c745a);
 }
 [data-month="october"] {
 	--color-page: light-dark(#f7f2f3, #110e16);
 	--wash: light-dark(#e3d8ee, #2b1b3b);
+	--glow: light-dark(#cdb4ea, #8255b0);
 }
 [data-month="november"] {
 	--color-page: light-dark(#f8f3ec, #130f0c);
 	--wash: light-dark(#efdcc6, #33200f);
+	--glow: light-dark(#ecb988, #a86a30);
 }
 [data-month="december"] {
 	--color-page: light-dark(#f1f5f3, #0b110f);
 	--wash: light-dark(#d5e5dd, #11302a);
+	--glow: light-dark(#9fd4b6, #35916e);
 }
 
 [data-month] {
@@ -87,6 +100,44 @@
 			transparent 0
 		),
 		repeating-linear-gradient(transparent 0 31px, #6f9bd12e 31px 32px);
+}
+
+/* WeekLight.svelte says where it is, and how much of the month's color it has
+   (--deep). Any stronger, and the text on it falls under 4.5:1. */
+.season-light {
+	--size: 44% 85%;
+	height: 460px;
+	opacity: 0.75;
+	background: radial-gradient(
+		ellipse var(--size) at var(--x) var(--y),
+		color-mix(in oklab, var(--glow) var(--deep), light-dark(#fff, #5f6878)),
+		transparent
+	);
+	mask-image: linear-gradient(#000 35%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+	.season-light {
+		opacity: 0.2;
+	}
+}
+/* A phone has less room for it. */
+@media (max-width: 600px) {
+	.season-light {
+		--size: 130px 120px;
+		height: 240px;
+		opacity: 0.36;
+	}
+}
+@media (max-width: 600px) and (prefers-color-scheme: dark) {
+	.season-light {
+		opacity: 0.12;
+	}
+}
+/* It also lights the ruled lines behind the text. */
+@media (prefers-color-scheme: dark) {
+	[data-month="september"] .season-light {
+		opacity: 0.1;
+	}
 }
 
 .season-art,

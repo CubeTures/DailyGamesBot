@@ -12,6 +12,7 @@
 	import { link } from "#lib/shared/control.ts";
 	import Page from "#lib/shared/Page.svelte";
 	import PageHead from "#lib/shared/PageHead.svelte";
+	import TicTacToe from "#lib/week/TicTacToe.svelte";
 
 	const launcher = setLauncher(new Launcher());
 	setSeason(new SeasonState(() => launcher.today));
@@ -31,7 +32,7 @@
 			tagline="Play today's puzzles. We'll tell the group how you did."
 			beside
 		>
-			{#snippet title()}Daily Games{/snippet}
+			{#snippet title()}Daily Games<TicTacToe />{/snippet}
 			{#snippet controls()}
 				<SeasonSymbol place="title" />
 				<!-- A page load, so the server checks the token. -->

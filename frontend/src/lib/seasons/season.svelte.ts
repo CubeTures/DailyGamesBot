@@ -9,16 +9,18 @@ import { monthOf, type MonthName } from "./months.ts";
 const files = import.meta.glob<Month>("./months/*.ts", { import: "default" });
 
 export class SeasonState {
-	private today: () => Day;
+	private realToday: () => Day;
 	private loaded = $state.raw<{ name: MonthName; art: Month } | null>(null);
 	/** There's room for the symbol by the title: from the `md` breakpoint. */
 	private roomy = new MediaQuery("min-width: 761px");
 	/** The cards are in two columns, or more: see the grid in Games.svelte. */
 	private twoColumns = new MediaQuery("min-width: 640px");
 
-	/** Picked in MonthSwitcher.svelte, in place of today's. */
+	/** Picked in SeasonSwitcher.svelte, in place of today and its month. */
+	previewDay = $state<Day | null>(null);
 	preview = $state<MonthName | null>(null);
-	month = $derived.by(() => this.preview ?? monthOf(this.today()));
+	today = $derived.by(() => this.previewDay ?? this.realToday());
+	month = $derived(this.preview ?? monthOf(this.today));
 	/** null until it has loaded, or if it can't be: the page does without. */
 	art = $derived(this.loaded?.name === this.month ? this.loaded.art : null);
 	symbolAt = $derived(this.roomy.current ? "title" : "games");
@@ -30,7 +32,7 @@ export class SeasonState {
 
 	/** To be made as a component starts. `today` is the viewer's own date. */
 	constructor(today: () => Day) {
-		this.today = today;
+		this.realToday = today;
 		$effect(() => {
 			this.load(this.month);
 		});

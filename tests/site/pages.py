@@ -100,6 +100,11 @@ class Season:
         self.footer = page.locator('[data-season="footer"]')
         self.cards = page.locator('[data-season="card"]')
         self.particles = page.locator('[data-season="particles"] canvas')
+        # The week's.
+        self.light = page.locator('[data-season="light"]')
+        self.tictactoe = page.locator('[data-season="tictactoe"]')
+        self.marks = self.tictactoe.locator("[data-mark]")
+        self.end = self.tictactoe.locator("[data-end]")
 
 
 class Stats:

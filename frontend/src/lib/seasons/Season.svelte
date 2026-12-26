@@ -1,13 +1,14 @@
 <!-- @component Dresses the page in it for the month: its colors and particles, and
-     with `scenery` a strip along the top and a scene along the bottom.
+     with `scenery` the week's light, a strip along the top and a scene along the bottom.
      (SeasonSymbol.svelte is placed by the page.) -->
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { MediaQuery } from "svelte/reactivity";
 	import Art from "./Art.svelte";
 	import { FOOTER_HEIGHT, STRIP_HEIGHT } from "./draw.ts";
-	import MonthSwitcher from "./MonthSwitcher.svelte";
+	import SeasonSwitcher from "./SeasonSwitcher.svelte";
 	import Particles from "./Particles.svelte";
+	import WeekLight from "#lib/week/WeekLight.svelte";
 	import { getSeason } from "./season.svelte.ts";
 	import "./seasons.css";
 
@@ -44,6 +45,7 @@
 		class="season-wash absolute inset-x-0 top-0 -z-2 h-[460px]"
 		aria-hidden="true"
 	></div>
+	{#if scenery}<WeekLight />{/if}
 	{#if particles}<Particles {particles} />{/if}
 	{#if scenery && season.art && width}
 		<Art
@@ -61,5 +63,5 @@
 		/>
 	{/if}
 	{@render children()}
-	{#if import.meta.env.DEV}<MonthSwitcher />{/if}
+	{#if import.meta.env.DEV}<SeasonSwitcher />{/if}
 </div>

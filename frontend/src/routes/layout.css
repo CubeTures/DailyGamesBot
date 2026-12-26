@@ -108,6 +108,8 @@
 	--animate-stamp: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 	--animate-card-done: card-done 0.9s ease;
 	--animate-streak-up: streak-up 0.6s var(--ease-spring);
+	/* A pencil line, of a pathLength and a dash of 1. */
+	--animate-draw: draw 0.9s 0.25s ease-in-out both;
 
 	@keyframes fade-in {
 		from {
@@ -200,6 +202,18 @@
 				var(--card-shadow),
 				0 0 0 8px var(--color-done-soft);
 			border-color: var(--color-done);
+		}
+	}
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+			opacity: 0;
+		}
+		8% {
+			opacity: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
 		}
 	}
 	@keyframes streak-up {

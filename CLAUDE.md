@@ -118,6 +118,9 @@ needs full type annotations. Its config is `[tool.pyright]` in
   tsParticles: `kinds.ts` puts each kind in its terms, `shapes.ts` draws what a
   picture can't be, and `clearings.ts` finds open page for those that appear in
   place
+- `frontend/src/lib/week/`: what the launcher has for the day of the week: the
+  week's game of tic-tac-toe (`tictactoe.ts` plays it, `board.ts` has its pencil
+  lines, `TicTacToe.svelte` shows it) and `WeekLight.svelte`
 - `src/stats/`: the stats pages' numbers (see its `README.md`)
 - `src/discord_bot/`: client, polling loops, `/play` and `/primary` (`bot.py`), result
   posts (`announcer.py`), `/announcement`
@@ -128,8 +131,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `tests/unit/`: offline tests of the store, rewrites, capture endpoints,
   announcements and launcher API, each on a scratch database
 - `tests/site/`: offline tests of the launcher and stats pages in Chrome: what
-  they do, how usable they are (`test_usability.py`) and the months' looks
-  (`test_seasons.py`); what they know of the markup is in `pages.py`
+  they do, how usable they are (`test_usability.py`) and the looks of the months
+  (`test_seasons.py`) and weekdays (`test_week.py`); what they know of the markup is in `pages.py`
 - `tests/e2e/`: live end-to-end tests of every game's capture; one driver per
   game in `tests/e2e/games/` (see `tests/README.md`)
 - `games/<name>/`: one directory per game (`config.toml`, `fields.js`,
@@ -213,7 +216,7 @@ needs full type annotations. Its config is `[tool.pyright]` in
   symbol on a narrow page, go without.
   The stats page has only the colors and particles: the rest is `Season`'s
   `scenery`, which it leaves out.
-  With `npm run dev`, a dropdown in the corner tries out other months.
+  With `npm run dev`, fields in the corner try out other months and days.
   Each month's drawings load as a chunk of their own; if that fails, the page
   goes without. They're strings of SVG set as `innerHTML` by `Art.svelte`, so
   never put a player's or game's name in one. Their classes (`a-*`) and colors
@@ -226,6 +229,14 @@ needs full type annotations. Its config is `[tool.pyright]` in
   (`scroll.ts` moves them), and tsParticles is loaded only
   for whoever hasn't asked for less motion. Its packages have to be of one exact
   version, and its image shape isn't used, as it draws the SVG anew every frame.
+- **Weeks.** Two things on the launcher mark the day of the week, also by the
+  viewer's own date and starting on Monday. Beside the title is a game of
+  tic-tac-toe with a move a day. It's made from the week's number, so everyone
+  has the same one and nothing is stored. Whoever starts wins with Sunday's
+  move, or it's a tie that neither could still win, which is scratched out.
+  And a light crosses the top of the page, in the month's `--glow`
+  (`seasons.css`), deeper each day. It's as strong as the tagline's contrast
+  allows; `test_week.py` measures that in every month.
 - **Stats pages.** `/stats` (linked from the launcher's header) is a second
   page: `#group`, `#player-DISCORD_ID` and `#game-NAME`. The server does the
   maths and the page only draws. One picker on every page says who is
