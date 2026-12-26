@@ -1,5 +1,5 @@
 <script lang="ts">
-	import "#lib/styles/components.css";
+	import "./layout.css";
 	import { boot } from "#lib/shared/boot.ts";
 	import { tintGames } from "#lib/shared/icon-color.ts";
 

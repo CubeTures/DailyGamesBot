@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Empty from "#lib/shared/Empty.svelte";
 	import Board from "./Board.svelte";
 	import { getLauncher } from "./launcher.svelte.ts";
 	import ModeStack, { type StackItem } from "./ModeStack.svelte";
@@ -7,28 +8,29 @@
 	const launcher = getLauncher();
 </script>
 
-<section>
-	<div class="section-head scores-head">
+<section class="mt-12">
+	<div class="mb-4 flex items-baseline gap-3 max-sm:flex-wrap">
 		{#key launcher.title && launcher.moves}
 			<h2
-				id="scores-title"
-				class={{ swap: launcher.moves }}
+				class={[
+					"text-[1.15rem] font-bold tracking-[-0.01em]",
+					launcher.moves && "animate-fade-in",
+				]}
 			>
 				{launcher.title}
 			</h2>
 		{/key}
-		<span class="note"></span>
+		<span class="flex-1"></span>
 		<ScoreNav />
 	</div>
 	<div
-		class="boards"
-		id="boards"
+		class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4"
 		style:--dx="{launcher.slide * 16}px"
 	>
 		{#if launcher.boards === null}
-			<p class="empty loading">Loading…</p>
+			<Empty loading>Loading…</Empty>
 		{:else if typeof launcher.boards === "string"}
-			<p class="empty">{launcher.boards}</p>
+			<Empty>{launcher.boards}</Empty>
 		{:else}
 			<!-- Another day's come in anew. -->
 			{#key launcher.moves}

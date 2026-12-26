@@ -11,23 +11,24 @@
 	}
 	let { parts, mine, rest, subject }: Props = $props();
 
-	// A color of the game's own, or the name of one of the page's shades.
-	const colored = $derived(
-		parts.map(({ label, color }) =>
-			color.startsWith("#") ? { label, color } : { label, cls: color }
-		)
-	);
+	/** A color of the game's own, or the name of one of the theme's shades. */
+	function cssColor(color: string): string {
+		return color.startsWith("#") ? color : `var(--color-${color})`;
+	}
 </script>
 
 {#snippet bar(shares: number[])}
-	<div class="split">
-		{#each colored as { label, cls, color }, i (label)}
+	<div class="mt-1 mb-3.5 flex h-7 gap-0.5 max-sm:h-9">
+		{#each parts as { label, color }, i (label)}
 			{const share = $derived(shares[i]!)}
 			{#if share > 0}
 				<i
-					class={cls}
+					class={[
+						"flex min-w-[3px] items-center rounded-sm pl-[7px] text-[0.78rem] font-semibold not-italic",
+						color === "shade5" ? "text-white" : "text-[#0b0b0b]",
+					]}
 					style:flex={share}
-					style:--c={color}
+					style:background={cssColor(color)}
 					data-tip="{label}: {Math.round(share)}%"
 				>
 					{share >= 12 ? Math.round(share) + "%" : ""}
@@ -37,8 +38,10 @@
 	</div>
 {/snippet}
 
-<p class="split-name"><Name player={subject} /></p>
+<p class="text-[0.88rem]"><Name player={subject} /></p>
 {@render bar(mine)}
-<p class="split-name">Everyone else</p>
+<p class="text-[0.88rem]">Everyone else</p>
 {@render bar(rest)}
-<Legend items={colored} />
+<Legend
+	items={parts.map(({ label, color }) => ({ label, color: cssColor(color) }))}
+/>

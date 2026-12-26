@@ -1,6 +1,21 @@
 // Maths for the line charts, which are drawn at the width they have.
 import { line } from "d3-shape";
 
+/** Looks shared by the charts' SVG: what's written on them, and their lines. */
+export const CHART_TEXT = "text-[12px] max-sm:text-[13px]";
+export const CHART_LINE =
+	"fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round] max-sm:stroke-[2.5]";
+
+/** What colors stand for in charts and their legends. */
+export const COLORS = {
+	mine: "var(--color-accent)",
+	rest: "var(--color-quiet)",
+	versus: "var(--color-fire)",
+	won: "var(--color-accent)",
+	tied: "var(--color-line-strong)",
+	lost: "var(--color-fire)",
+};
+
 export type Point = [x: number, y: number];
 
 /** The path through some points. */

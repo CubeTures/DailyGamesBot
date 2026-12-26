@@ -20,7 +20,7 @@ green check once played. ModeStack hears the clicks and keys.
 </script>
 
 <div
-	class="modes"
+	class="relative z-1 inline-flex max-w-full items-center gap-0.5 rounded-full bg-tint-pill p-0.5"
 	role="tablist"
 	aria-label="{game.title} modes"
 	hidden={!modes.length}
@@ -32,7 +32,17 @@ green check once played. ModeStack hears the clicks and keys.
 		{const label = $derived(name + (done ? ", played" : ""))}
 		<button
 			type="button"
-			class={["mode", { "is-current": current, "is-done": done }]}
+			class={[
+				"inline-flex min-w-0 items-center gap-[5px] rounded-full py-0.5 pl-[3px] text-[0.78rem] leading-[1.4] font-medium whitespace-nowrap transition duration-150",
+				current ? "bg-hover pr-[9px]" : "pr-[3px]",
+				current ? "text-ink" : done ? "text-done" : "text-muted",
+				// With one mode showing, the pill just names it.
+				modes.length > 1
+					? "hover:text-ink active:scale-92"
+					: "cursor-default!",
+				modes.length > 1 &&
+					(current ? "hover:bg-ink/12" : "hover:bg-hover"),
+			]}
 			data-mode={mode}
 			role="tab"
 			aria-selected={current}
@@ -40,9 +50,20 @@ green check once played. ModeStack hears the clicks and keys.
 			title={label}
 			aria-label={label}
 		>
-			<span class="badge">
-				<Check />
-			</span><span class="label">{name}</span>
+			<!-- A light ring, so an unplayed mode's badge shows on the chip. -->
+			<span
+				class={[
+					"grid size-[15px] flex-none place-items-center rounded-full border-2",
+					done
+						? "border-done bg-done text-on-done"
+						: current
+							? "border-mode-ring"
+							: "border-line-strong",
+				]}
+			>
+				{#if done}<Check class="size-[9px] stroke-4" />{/if}
+			</span>
+			{#if current}<span class="truncate">{name}</span>{/if}
 		</button>
 	{/each}
 </div>

@@ -15,8 +15,16 @@ function escapeHtml(text: string): string {
 	return text.replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]!);
 }
 
+// Its markup's looks, by what Tailwind finds in this file.
+const MENTION = "rounded-sm bg-accent-soft px-[3px] font-semibold text-accent";
+const CODE = "rounded-md bg-line px-1.5 py-px font-mono text-[0.9em]";
+const LINK = "text-accent underline";
+// Hidden, not just transparent, until it's revealed: emoji ignore `color`.
+const SPOILER =
+	"cursor-pointer rounded-sm box-decoration-clone bg-line-strong px-0.5 transition-colors duration-150 not-data-revealed:hover:bg-muted not-data-revealed:*:invisible data-revealed:cursor-auto data-revealed:bg-line";
+
 function mention(name: string): string {
-	return `<span class="mention">@${escapeHtml(name)}</span>`;
+	return `<span class="${MENTION}">@${escapeHtml(name)}</span>`;
 }
 
 /**
@@ -55,7 +63,7 @@ export function discordHtml(
 			(match, code: string) =>
 				(SHORTCODES as Record<string, string>)[code] ?? match
 		)
-		.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+		.replace(/`([^`\n]+)`/g, `<code class="${CODE}">$1</code>`)
 		.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
 		.replace(/__([^_\n]+)__/g, "<u>$1</u>")
 		.replace(
@@ -66,12 +74,12 @@ export function discordHtml(
 		.replace(/~~([^~\n]+)~~/g, "<s>$1</s>")
 		.replace(
 			/\|\|([\s\S]+?)\|\|/g,
-			'<span class="spoiler" role="button" tabindex="0" title="Reveal spoiler"><span>$1</span></span>'
+			`<span class="${SPOILER}" data-spoiler role="button" tabindex="0" title="Reveal spoiler"><span>$1</span></span>`
 		)
 		.replace(
 			/\uE002(\d+)\uE003([^\uE004]*)\uE004/g,
 			(_, i: string, label: string) =>
-				`<a href="${escapeHtml(links[+i] ?? "")}" target="_blank" rel="noopener">${label}</a>`
+				`<a href="${escapeHtml(links[+i] ?? "")}" class="${LINK}" target="_blank" rel="noopener">${label}</a>`
 		)
 		.replace(/\uE000(\d+)\uE001/g, (_, i: string) =>
 			escapeHtml(escaped[+i] ?? "")

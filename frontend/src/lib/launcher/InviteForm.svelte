@@ -4,9 +4,10 @@ Asks which servers the bot should post a link in when the viewer starts a
 co-op game. The pick is remembered for each game.
 -->
 <script lang="ts">
-	import { gameLink } from "#lib/shared/api.ts";
 	import type { Game } from "#lib/shared/boot.ts";
+	import CheckRow from "#lib/shared/CheckRow.svelte";
 	import { serverName } from "#lib/shared/format.ts";
+	import PlayButton from "#lib/shared/PlayButton.svelte";
 	import { getLauncher } from "./launcher.svelte.ts";
 
 	let { game, onplay }: { game: Game; onplay: () => void } = $props();
@@ -21,36 +22,29 @@ co-op game. The pick is remembered for each game.
 	}
 </script>
 
-<form
-	class="invite"
-	onsubmit={(e) => e.preventDefault()}
->
-	<p class="note">Which servers should receive an invite to join you?</p>
+<form onsubmit={(e) => e.preventDefault()}>
+	<p class="mb-2 text-[0.8rem] text-muted">
+		Which servers should receive an invite to join you?
+	</p>
 	<fieldset
-		class="servers"
+		class="mb-3.5 grid gap-1"
 		aria-label="Servers to invite"
 	>
 		{#each launcher.servers as server (server.id)}
-			<label class="check-row">
+			<CheckRow class="bg-tint-pill px-3 py-[9px] hover:bg-line">
 				<input
 					type="checkbox"
 					value={server.id}
 					bind:group={picked}
-				/><span>{serverName(server)}</span>
-			</label>
+				/><span class="truncate">{serverName(server)}</span>
+			</CheckRow>
 		{/each}
 	</fieldset>
-	<div class="invite-foot">
-		<span class="note">Remembered for next time.</span>
-		<!-- A real link, so opening the game is never blocked as a popup. -->
-		<a
-			class="play-btn"
-			href={gameLink(game.url)}
-			target="_blank"
-			rel="noopener"
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<span class="text-[0.8rem] text-muted">Remembered for next time.</span>
+		<PlayButton
+			{game}
 			onclick={play}
-		>
-			Play
-		</a>
+		/>
 	</div>
 </form>

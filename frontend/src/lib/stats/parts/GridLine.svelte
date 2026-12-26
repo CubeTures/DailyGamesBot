@@ -2,6 +2,8 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+	import { CHART_TEXT } from "../chart.ts";
+
 	interface Props {
 		left: number;
 		right: number;
@@ -13,13 +15,14 @@
 </script>
 
 <line
-	class={["grid", { even }]}
+	class={even ? "stroke-line-strong" : "stroke-line"}
 	x1={left}
 	x2={right}
 	y1={y}
 	y2={y}
 />
 <text
+	class={[CHART_TEXT, "fill-muted"]}
 	x={left - 8}
 	y={y + 4}
 	text-anchor="end"

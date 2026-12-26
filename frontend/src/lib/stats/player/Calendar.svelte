@@ -15,6 +15,10 @@
 
 	const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
+	const DAY =
+		"relative grid h-[58px] items-end justify-items-center rounded-lg border pb-1";
+	const DATE = "absolute top-px left-[5px] text-[0.72rem] text-muted";
+
 	const stats = getStats();
 	// The month shown, counting back from the latest.
 	const latest = $derived(stats.dateOf(last).toPlainYearMonth());
@@ -52,11 +56,15 @@
 	info="Games played each day. A double ring is a day with a first place. Pick a day to see it."
 	{tools}
 >
-	<div class="calendar">
-		{#each WEEKDAYS as name (name)}<span class="weekday">
+	<div class="grid grid-cols-7 gap-1">
+		{#each WEEKDAYS as name (name)}<span
+				class="text-center text-[0.78rem] text-muted"
+			>
 				{name}
 			</span>{/each}
-		{#each { length: blanks }, i (i)}<span></span>{/each}
+		{#each { length: blanks }, i (i)}<span
+				class={[DAY, "border-transparent"]}
+			></span>{/each}
 		{#each days as day, i (day)}
 			{const results = $derived(byDay.get(day))}
 			{#if results}
@@ -64,24 +72,37 @@
 				{const firsts = $derived(results.filter(isFirst).length)}
 				<button
 					type="button"
+					class={[
+						DAY,
+						"border-line hover:border-line-strong hover:bg-surface-2 aria-pressed:border-accent aria-pressed:bg-accent-soft",
+					]}
 					aria-pressed={day === picked}
 					aria-label="{stats.formatDay(day)}, {games}"
 					data-tip={games +
 						(firsts ? ", " + plural(firsts, "first place") : "")}
 					onclick={() => (stats.look = { ...stats.look, day })}
 				>
-					<small>{i + 1}</small>
+					<small class={DATE}>{i + 1}</small>
 					<!-- Stamped by hand, so never quite straight. -->
 					<b
-						class={{ first: firsts }}
+						class={[
+							"grid size-9 place-items-center rounded-full border-done mask-(--ink-mask) text-[0.95rem] font-extrabold text-done",
+							firsts ? "border-5 border-double" : "border-2",
+						]}
 						style:rotate="{((day * 37) % 23) - 11}deg"
 					>
 						{results.length}
 					</b>
 				</button>
 			{:else}
-				<span class={{ outside: day < 0 || day > last }}>
-					<small>{i + 1}</small>
+				<span
+					class={[
+						DAY,
+						"border-line",
+						(day < 0 || day > last) && "opacity-40",
+					]}
+				>
+					<small class={DATE}>{i + 1}</small>
 				</span>
 			{/if}
 		{/each}

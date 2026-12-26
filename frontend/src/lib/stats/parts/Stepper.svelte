@@ -1,5 +1,7 @@
 <!-- @component Steps back through periods or months, `most` at the furthest. -->
 <script lang="ts">
+	import Button from "#lib/shared/Button.svelte";
+
 	interface Props {
 		unit: string;
 		back: number;
@@ -9,22 +11,18 @@
 	let { unit, back, most, onstep }: Props = $props();
 </script>
 
-<span class="stepper">
-	<button
-		type="button"
-		class="control"
+<span class="inline-flex gap-1.5">
+	<Button
 		aria-label="Previous {unit}"
 		disabled={back >= most}
 		onclick={() => onstep(back + 1)}
 	>
 		‹
-	</button><button
-		type="button"
-		class="control"
+	</Button><Button
 		aria-label="Next {unit}"
 		disabled={back <= 0}
 		onclick={() => onstep(back - 1)}
 	>
 		›
-	</button>
+	</Button>
 </span>

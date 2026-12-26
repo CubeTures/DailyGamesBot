@@ -1,5 +1,6 @@
 // What the stats pages show, asking the server for it, and how they write
 // what depends on that. The server does the maths (src/stats/).
+import type { Who } from "#lib/shared/ranks.ts";
 import { createContext, tick } from "svelte";
 import { innerWidth } from "svelte/reactivity/window";
 import { Temporal } from "temporal-polyfill";
@@ -371,15 +372,14 @@ export class Stats {
 	});
 
 	/**
-	 * The class coloring a player's row or name, as on the launcher's
-	 * scoreboard: the viewer, or someone from their primary server where there
-	 * are others.
+	 * Whose colors a player's row or name has, as on the launcher's scoreboard:
+	 * the viewer's, or those of their primary server where there are others.
 	 */
-	whoClass(id: string): string {
+	whoIs(id: string): Who {
 		if (this.isMe(id)) return "me";
 		return this.mixed && this.primaryServer?.members.includes(id)
 			? "primary"
-			: "";
+			: undefined;
 	}
 
 	// ---------- Writing scores ----------

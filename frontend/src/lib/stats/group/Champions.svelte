@@ -27,9 +27,12 @@
 	}}
 >
 	{#if held.length}
-		<div class="champions">
+		<div
+			class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-2"
+		>
 			{#each rows as { game, top, second, mine, rated } (game)}
 				<a
+					class="group flex items-center gap-3 rounded-xl bg-[color-mix(in_oklab,var(--tint,var(--color-muted))_8%,var(--color-surface))] p-2.5"
 					href="#game-{game}"
 					data-game={game}
 				>
@@ -37,11 +40,16 @@
 						game={GAMES[game]!}
 						size="medium"
 					/>
-					<span>
-						<small>{titleOf(game)}</small><b>
+					<span class="grid min-w-0">
+						<small class="text-[0.8rem] text-muted">
+							{titleOf(game)}
+						</small>
+						<b
+							class="leading-[1.35] wrap-anywhere group-hover:underline"
+						>
 							<Name player={top!.player} />
 						</b>
-						<small>
+						<small class="text-[0.8rem] text-muted">
 							{#if stats.isMe(top!.player)}{top!.value}% of rivals
 								beaten; <Name player={second} /> is next{:else}{top!
 									.value}% of rivals beaten{mine
@@ -53,9 +61,10 @@
 			{/each}
 		</div>
 		{#if open.length}
-			<p class="note">
+			<p class="mt-3 text-[0.8rem] text-muted">
 				Up for grabs, with too few meetings:
 				{#each open as { game }, i (game)}{i > 0 ? ", " : ""}<a
+						class="underline"
 						href="#game-{game}"
 					>
 						{titleOf(game)}

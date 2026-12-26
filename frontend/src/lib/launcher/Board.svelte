@@ -1,5 +1,7 @@
 <script lang="ts">
+	import BoardHead from "#lib/shared/BoardHead.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
+	import SeeAll from "#lib/shared/SeeAll.svelte";
 	import BoardRow from "./BoardRow.svelte";
 	import { getLauncher, type BoardData } from "./launcher.svelte.ts";
 	import ModePill from "./ModePill.svelte";
@@ -26,16 +28,21 @@
 
 <div
 	{...stackItem}
-	class={["board", stackItem?.class, { entering: board.entering }]}
+	class={[
+		"overflow-hidden paper shadow-card",
+		stackItem?.class,
+		board.entering && "animate-board-in",
+	]}
 	data-game={game.name}
 	style:--i={board.index}
 >
-	<div class="board-head">
-		<GameIcon
-			{game}
-			size="small"
-		/>
-		<h3>{game.title}</h3>
+	<BoardHead title={game.title}>
+		{#snippet before()}
+			<GameIcon
+				{game}
+				size="small"
+			/>
+		{/snippet}
 		{#if modes && isDone}
 			<ModePill
 				{game}
@@ -45,49 +52,49 @@
 			/>
 		{/if}
 		<!-- In a stack of modes, the pill stands in for the count. -->
-		{#if truncated}
+		{#if !(modes && modes.length > 1) && truncated}
 			<!-- A new result below the cut can't flash its row, so this does. -->
 			<button
 				type="button"
-				class={["count", { fresh: hiddenNew }]}
+				class={[
+					"-mx-1.5 -my-0.5 rounded-md px-1.5 py-0.5 text-[0.8rem] text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink",
+					hiddenNew && "animate-fresh",
+				]}
 				title="Show everyone's scores"
 				{tabindex}
 				onclick={showEveryone}
 			>
 				{playerCount(ranked.length)}
 			</button>
-		{:else}
-			<span class="count">{playerCount(ranked.length)}</span>
+		{:else if !(modes && modes.length > 1)}
+			<span class="text-[0.8rem] text-muted">
+				{playerCount(ranked.length)}
+			</span>
 		{/if}
-	</div>
-	<ol class="ranks">
+	</BoardHead>
+	<ol class="p-1.5">
 		{#each rows as { result, rank, isNew } (result.discord_id)}
 			<BoardRow
 				{result}
 				{rank}
 				{isNew}
+				entering={board.entering}
 				{tabindex}
 				onopen={() => launcher.showAnnouncement(result)}
 			/>
 		{/each}
 	</ol>
 	{#if truncated}
-		<div class="see-all-bar">
-			<!-- Tinted if some of the primary server's players are below the cut. -->
-			<button
-				type="button"
-				class={[
-					"see-all",
-					{ "has-primary": hiddenPrimary, fresh: hiddenNew },
-				]}
-				title={hiddenPrimary
-					? `${hiddenPrimary} more from ${launcher.primaryName || "your primary server"}`
-					: undefined}
-				{tabindex}
-				onclick={showEveryone}
-			>
-				See all {ranked.length}
-			</button>
-		</div>
+		<SeeAll
+			hasPrimary={!!hiddenPrimary}
+			fresh={hiddenNew}
+			title={hiddenPrimary
+				? `${hiddenPrimary} more from ${launcher.primaryName || "your primary server"}`
+				: undefined}
+			{tabindex}
+			onclick={showEveryone}
+		>
+			See all {ranked.length}
+		</SeeAll>
 	{/if}
 </div>

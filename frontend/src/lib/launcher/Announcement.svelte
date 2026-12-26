@@ -17,8 +17,8 @@
 	// Spoilers reveal on a click or Enter or Space, as in Discord.
 	function spoilers(message: HTMLElement): () => void {
 		const reveal = (e: Event) => {
-			const spoiler = (e.target as Element).closest(
-				".spoiler:not(.revealed)"
+			const spoiler = (e.target as Element).closest<HTMLElement>(
+				"[data-spoiler]:not([data-revealed])"
 			);
 			if (
 				!spoiler ||
@@ -28,7 +28,7 @@
 			)
 				return;
 			e.preventDefault();
-			spoiler.classList.add("revealed");
+			spoiler.dataset.revealed = "";
 			for (const name of ["role", "tabindex", "title"])
 				spoiler.removeAttribute(name);
 		};
@@ -43,7 +43,7 @@
 
 <!-- discordHtml() escapes everything in the text. -->
 <div
-	class="message"
+	class="rounded-xl bg-tint-pill px-3.5 py-3 wrap-anywhere whitespace-pre-wrap"
 	{@attach spoilers}
 >
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->

@@ -1,6 +1,6 @@
 <script lang="ts">
+	import Dropdown from "#lib/shared/Dropdown.svelte";
 	import { getStats } from "../stats.svelte.ts";
-	import Dropdown from "./Dropdown.svelte";
 
 	interface Props {
 		label: string;
@@ -9,8 +9,9 @@
 		/** An option for nobody, whose value is ''. */
 		none?: string;
 		onpick: (player: string) => void;
+		class?: string;
 	}
-	let { label, players, value, none, onpick }: Props = $props();
+	let { label, players, value, none, onpick, class: cls }: Props = $props();
 
 	const stats = getStats();
 	const options = $derived([
@@ -26,4 +27,5 @@
 	{options}
 	{value}
 	{onpick}
+	class={cls}
 />

@@ -1,5 +1,6 @@
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -14,6 +15,7 @@ const gameDay = fileURLToPath(
 
 export default defineConfig({
 	plugins: [
+		tailwindcss(),
 		sveltekit({
 			adapter: adapter(),
 			// Pages are also sent for paths below their own, such as /stats/.

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Name from "../parts/Name.svelte";
+	import NameHeader from "../parts/NameHeader.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import type { GroupReply } from "../replies.ts";
 	import { getStats } from "../stats.svelte.ts";
@@ -51,34 +51,34 @@
 	}}
 >
 	<div
-		class="scroll"
+		class="overflow-x-auto"
 		{@attach scrollToEnd}
 	>
-		<table class="turnout">
+		<table
+			class="w-full border-separate border-spacing-0 text-[0.88rem] max-sm:table-fixed"
+		>
 			<thead>
 				<tr>
-					<th></th>
+					<th class="max-sm:w-[7.2em]"></th>
 					{#each days as day (day)}
-						<th>
-							{#if isMonday(day)}<span>
+						<th
+							class="h-5 px-[1.5px] text-left text-[0.76rem] font-normal whitespace-nowrap text-muted"
+						>
+							{#if isMonday(day)}<span class="block w-0">
 									{stats.formatDay(day)}
 								</span>{/if}
 						</th>
 					{/each}
-					<th></th>
+					<th class="max-sm:w-[2.8em]"></th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each rows as { player, games, total } (player)}
-					<tr class={stats.whoClass(player)}>
-						<th>
-							<Name
-								{player}
-								link
-							/>
-						</th>
+					<tr>
+						<NameHeader {player} />
 						{#each games as n, i (days[i])}
 							<td
+								class="min-w-[18px] p-[1.5px] max-sm:min-w-0"
 								data-tip="{stats.nameOf(
 									player
 								)}, {stats.formatDay(days[i]!)}: {plural(
@@ -86,11 +86,17 @@
 									'game'
 								)}"
 							>
-								<i style:--v="{n ? 22 + (n / most) * 78 : 0}%"
+								<i
+									class="block h-5 rounded-sm bg-[color-mix(in_oklab,var(--color-accent)_var(--v),var(--color-surface-2))] max-sm:h-6"
+									style:--v="{n ? 22 + (n / most) * 78 : 0}%"
 								></i>
 							</td>
 						{/each}
-						<td class="total">{count(total)}</td>
+						<td
+							class="p-[1.5px] pl-2.5 text-right text-muted tabular-nums max-sm:pl-1"
+						>
+							{count(total)}
+						</td>
 					</tr>
 				{/each}
 			</tbody>

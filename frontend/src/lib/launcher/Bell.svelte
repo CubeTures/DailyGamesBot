@@ -1,6 +1,7 @@
 <script lang="ts">
 	import BellIcon from "@lucide/svelte/icons/bell";
 	import type { Game } from "#lib/shared/boot.ts";
+	import IconButton from "#lib/shared/IconButton.svelte";
 	import { getLauncher } from "./launcher.svelte.ts";
 
 	let {
@@ -18,9 +19,11 @@
 	}
 </script>
 
-<button
-	type="button"
-	class={["ping", { rung }]}
+<IconButton
+	class={[
+		"aria-pressed:[&_svg]:fill-current",
+		rung && "[&_svg]:origin-[50%_10%] [&_svg]:animate-ring",
+	]}
 	aria-pressed={pinged}
 	aria-label="Get pinged in Discord when someone finishes {game.fullTitle}"
 	title={pinged
@@ -30,4 +33,4 @@
 	{onclick}
 >
 	<BellIcon />
-</button>
+</IconButton>

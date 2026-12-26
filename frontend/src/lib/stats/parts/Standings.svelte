@@ -8,6 +8,8 @@ row's name; the server marks those `near` the top or the viewer.
 	generics="Row extends StandingsRow"
 >
 	import { medalOrRank } from "#lib/shared/format.ts";
+	import RankRow from "#lib/shared/RankRow.svelte";
+	import { nameCell, rankCell } from "#lib/shared/ranks.ts";
 	import type { Snippet } from "svelte";
 	import type { Standings, StandingsRow } from "../replies.ts";
 	import { getStats } from "../stats.svelte.ts";
@@ -17,11 +19,13 @@ row's name; the server marks those `near` the top or the viewer.
 	interface Props {
 		table: Standings<Row>;
 		cells: Snippet<[Row]>;
+		/** The rank, the name and the cells. */
+		columns: string;
 		game?: string;
 		info?: string;
 		tools?: Snippet;
 	}
-	let { table, cells, ...options }: Props = $props();
+	let { table, cells, columns, ...options }: Props = $props();
 
 	const stats = getStats();
 	const all = $derived(table.rows);
@@ -41,7 +45,7 @@ row's name; the server marks those `near` the top or the viewer.
 
 <Panel
 	title="Standings"
-	cls="flush"
+	flush
 	more={{
 		list: "standings",
 		total: all.length,
@@ -50,38 +54,42 @@ row's name; the server marks those `near` the top or the viewer.
 	}}
 	{...options}
 >
-	<ol class="ranks standings">
+	<ol class="p-1.5">
 		{#each rows as row, i (row.player)}
 			{#if row === firstUnranked}
-				<li class="unranked">
+				<li
+					class="mx-2.5 mt-1.5 mb-0.5 border-t border-line pt-2 text-[0.8rem] text-muted"
+				>
 					Unranked<InfoButton
 						text="Too few meetings to rank: under {table.least} shared puzzles, or too few rivals"
 					/>
 				</li>
 			{:else if isAfterGap(i)}
 				<li
-					class="gap"
+					class="text-center leading-none text-muted"
 					aria-hidden="true"
 				>
 					⋯
 				</li>
 			{/if}
-			<li class={stats.whoClass(row.player)}>
-				<a
-					class={["row", { lit: stats.lit === row.player }]}
-					data-line={row.player}
+			<li>
+				<RankRow
+					{columns}
+					who={stats.whoIs(row.player)}
 					href="#player-{row.player}"
+					lit={stats.lit === row.player}
+					line={row.player}
 				>
-					<span class="rank medal">
+					<span class={[rankCell, "text-[0.95rem]"]}>
 						{row.rank
 							? ranked > 1
 								? medalOrRank(row.rank)
 								: row.rank
 							: ""}
 					</span>
-					<span class="name">{stats.nameOf(row.player)}</span>
+					<span class={nameCell}>{stats.nameOf(row.player)}</span>
 					{@render cells(row)}
-				</a>
+				</RankRow>
 			</li>
 		{/each}
 	</ol>

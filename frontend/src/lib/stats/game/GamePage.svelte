@@ -4,9 +4,11 @@ A game's page (src/stats/game.py). Its charts follow the `subject`: the viewer,
 or whoever leads until they've played it.
 -->
 <script lang="ts">
-	import { gameLink } from "#lib/shared/api.ts";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
+	import PlayButton from "#lib/shared/PlayButton.svelte";
+	import { scoreCell, timeCell } from "#lib/shared/ranks.ts";
 	import FormBars from "../parts/FormBars.svelte";
+	import Halves from "../parts/Halves.svelte";
 	import Name from "../parts/Name.svelte";
 	import PageHead from "../parts/PageHead.svelte";
 	import Panel from "../parts/Panel.svelte";
@@ -23,6 +25,8 @@ or whoever leads until they've played it.
 	import Trend from "./Trend.svelte";
 
 	let { reply }: { reply: GameReply } = $props();
+
+	const TODAY_NOTE = "text-[0.88rem] text-muted";
 
 	const stats = getStats();
 	const name = $derived(reply.game);
@@ -43,38 +47,42 @@ or whoever leads until they've played it.
 <!-- The viewer's result today, or a link to go and get one. -->
 {#snippet todayBox()}
 	{const { today, streak } = $derived(page!.mine)}
-	{#if today}
-		<p class="today">
-			<small>Today</small><b>{stats.resultScore(today)}</b><small>
+	<p class="grid justify-items-end max-sm:justify-items-start">
+		{#if today}
+			<small class={TODAY_NOTE}>Today</small>
+			<b class="text-[1.9rem] leading-[1.15]">
+				{stats.resultScore(today)}
+			</b>
+			<small class={TODAY_NOTE}>
 				{today.field > 1
 					? `${ordinal(today.place)} of ${today.field} so far`
 					: "first to play"}
 			</small>
-		</p>
-	{:else}
-		<p class="today">
-			<a
-				class="play-btn"
-				target="_blank"
-				rel="noopener"
-				href={gameLink(game.url)}
-			>
-				Play
-			</a>
-			<small>
+		{:else}
+			<PlayButton
+				{game}
+				class="mb-1"
+			/>
+			<small class={TODAY_NOTE}>
 				{streak > 1
 					? `to keep your ${streak}-day streak`
 					: "not played today"}
 			</small>
-		</p>
-	{/if}
+		{/if}
+	</p>
 {/snippet}
 
 {#snippet cells(row: GameRow)}
-	<FormBars results={row.form} /><span class="score">
+	<FormBars
+		class="max-sm:hidden"
+		results={row.form}
+	/>
+	<span class={[scoreCell, "min-w-[2.8em] text-right"]}>
 		{percent(row.value)}
 	</span>
-	<span class="time">{stats.formatScore(name, row.usual)} usual</span>
+	<span class={[timeCell, "min-w-[4.4em]"]}>
+		{stats.formatScore(name, row.usual)} usual
+	</span>
 {/snippet}
 
 <GameStrip current={name} />
@@ -136,10 +144,11 @@ or whoever leads until they've played it.
 			</p>
 		{/if}
 	</Panel>
-	<div class="halves">
+	<Halves>
 		<Standings
 			table={page.standings}
 			{cells}
+			columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto_auto] gap-2.5 max-sm:grid-cols-[1.8rem_minmax(0,1fr)_auto_auto]"
 			game={name}
 			info={"Ranked by rivals beaten: how often each player beats someone on the same puzzle." +
 				(stats.phone ? "" : " The bars are their last seven results.")}
@@ -149,20 +158,20 @@ or whoever leads until they've played it.
 			spread={page.spread}
 			played={mine.played > 0}
 		/>
-	</div>
+	</Halves>
 	<Recent
 		game={name}
 		puzzles={page.recent}
 		{subject}
 	/>
-	<div class="halves">
+	<Halves>
 		{#if page.inside}<Inside
 				game={name}
 				inside={page.inside}
 				{subject}
 			/>{/if}
 		<Trend reply={page} />
-	</div>
+	</Halves>
 	<Records
 		game={name}
 		records={page.records}

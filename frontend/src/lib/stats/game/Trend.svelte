@@ -2,7 +2,13 @@
 <script lang="ts">
 	import { mean, median } from "d3-array";
 	import { scaleLinear } from "d3-scale";
-	import { linePath, type Point } from "../chart.ts";
+	import {
+		CHART_LINE,
+		CHART_TEXT,
+		COLORS,
+		linePath,
+		type Point,
+	} from "../chart.ts";
 	import GridLine from "../parts/GridLine.svelte";
 	import Legend from "../parts/Legend.svelte";
 	import Panel from "../parts/Panel.svelte";
@@ -90,7 +96,7 @@
 <Panel
 	title="Over time"
 	{game}
-	cls={inside ? undefined : "wide"}
+	wide={!inside}
 	info="Better is up. Lines are the {few
 		? 'average'
 		: 'median'} of the last {smoothing} results."
@@ -100,7 +106,7 @@
 		<p>Needs three results.</p>
 	{:else}
 		<svg
-			class="chart"
+			class="block w-full overflow-visible"
 			{height}
 			bind:clientWidth={width}
 		>
@@ -116,6 +122,7 @@
 				{/each}
 				{#each days as { day, anchor }, i (i)}
 					<text
+						class={[CHART_TEXT, "fill-muted"]}
 						x={x(day)}
 						y={height - 4}
 						text-anchor={anchor}
@@ -125,23 +132,25 @@
 				{/each}
 				{#each results as r, i (i)}
 					<circle
-						class="dot"
+						class="fill-[color-mix(in_oklab,var(--color-accent)_32%,var(--color-surface))]"
 						cx={x(r.day)}
 						cy={y(r.score)}
 						r={results.length > 100 ? 2.5 : 3.5}
 					/>
 				{/each}
 				{#if versus.length}<path
-						class="ink versus"
+						class={CHART_LINE}
+						stroke={COLORS.versus}
 						d={line(versus)}
 					/>{/if}
 				<path
-					class="ink mine"
+					class={CHART_LINE}
+					stroke={COLORS.mine}
 					d={line(results)}
 				/>
 				{#each results as r, i (i)}
 					<circle
-						class="hit"
+						class="fill-transparent hover:fill-accent-soft"
 						cx={x(r.day)}
 						cy={y(r.score)}
 						r="10"
@@ -152,9 +161,9 @@
 		</svg>
 		<Legend
 			items={[
-				{ cls: "mine", player: subject },
+				{ color: COLORS.mine, player: subject },
 				...(versus.length
-					? [{ cls: "versus", player: reply.versus! }]
+					? [{ color: COLORS.versus, player: reply.versus! }]
 					: []),
 			]}
 		/>

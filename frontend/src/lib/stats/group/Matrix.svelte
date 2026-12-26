@@ -1,7 +1,7 @@
 <!-- @component Who beats whom. -->
 <script lang="ts">
-	import Dropdown from "../parts/Dropdown.svelte";
-	import Name from "../parts/Name.svelte";
+	import Dropdown from "#lib/shared/Dropdown.svelte";
+	import NameHeader from "../parts/NameHeader.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import type { GroupReply } from "../replies.ts";
 	import { getStats, titleOf } from "../stats.svelte.ts";
@@ -12,6 +12,10 @@
 
 	/** Meetings, for a pair to have a number. */
 	const NEEDED = 3;
+
+	/** As tall as a thumb needs on a phone, where the columns are even. */
+	const CELL =
+		"h-9 min-w-[52px] rounded-md p-px text-center tabular-nums max-sm:h-[42px] max-sm:min-w-0 max-sm:text-[0.95rem]";
 
 	const stats = getStats();
 	const shown = $derived(
@@ -43,10 +47,10 @@
 {#snippet cell(a: string, b: string)}
 	{const record = $derived(matrix.cells[a]?.[b])}
 	{#if a === b}
-		<td class="self"></td>
+		<td class={CELL}></td>
 	{:else if !record || record.met < NEEDED || record.share === null}
 		<td
-			class="few"
+			class={[CELL, "text-muted"]}
 			data-tip={plural(record?.met ?? 0, "meeting")}
 		>
 			·
@@ -54,7 +58,14 @@
 	{:else}
 		{const { share, won, drawn, lost } = $derived(record)}
 		<td
-			class={{ up: share! > 50, down: share! < 50 }}
+			class={[
+				CELL,
+				share! > 50
+					? "bg-[color-mix(in_oklab,var(--color-accent)_var(--v),var(--color-surface-2))]"
+					: share! < 50
+						? "bg-[color-mix(in_oklab,var(--color-fire)_var(--v),var(--color-surface-2))]"
+						: "bg-surface-2",
+			]}
 			style:--v="{Math.min(64, Math.abs(share! - 50) * 1.7)}%"
 			data-tip="{stats.nameOf(a)} against {stats.nameInSentence(
 				b
@@ -73,27 +84,32 @@
 	{#if shown.length < 2}
 		<p>Too few meetings{game ? " in this game" : ""}.</p>
 	{:else}
-		<div class="scroll">
-			<table class="matrix">
+		<div class="overflow-x-auto">
+			<table
+				class="w-full border-separate border-spacing-0.5 text-[0.88rem] max-sm:table-fixed"
+			>
 				<thead>
 					<tr>
-						<th></th>
+						<th class="max-sm:w-[7em]"></th>
 						{#each shown as id (id)}
-							<th class={stats.whoClass(id)}>
-								<span>{stats.nameOf(id)}</span>
+							<th
+								class="max-w-[70px] truncate rounded-md px-1 py-1.5 text-[0.8rem] font-semibold data-who:bg-[color-mix(in_oklab,var(--who)_11%,var(--color-surface))] data-who:text-who max-sm:h-[104px] max-sm:max-w-none max-sm:px-0 max-sm:py-1 max-sm:align-bottom"
+								data-who={stats.whoIs(id)}
+							>
+								<!-- On its side on a phone. -->
+								<span
+									class="max-sm:inline-block max-sm:max-h-[98px] max-sm:rotate-180 max-sm:overflow-hidden max-sm:text-ellipsis max-sm:[writing-mode:vertical-rl]"
+								>
+									{stats.nameOf(id)}
+								</span>
 							</th>
 						{/each}
 					</tr>
 				</thead>
 				<tbody>
 					{#each shown as a (a)}
-						<tr class={stats.whoClass(a)}>
-							<th>
-								<Name
-									player={a}
-									link
-								/>
-							</th>
+						<tr>
+							<NameHeader player={a} />
 							{#each shown as b (b)}{@render cell(a, b)}{/each}
 						</tr>
 					{/each}

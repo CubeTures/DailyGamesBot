@@ -4,19 +4,46 @@
 >
 	import type { PlayerGame } from "../replies.ts";
 
+	const CELL =
+		"px-2.5 py-2 whitespace-nowrap tabular-nums max-sm:px-[5px] max-sm:py-[9px]";
+	const LOOKS = {
+		title: "pl-4 text-left max-sm:pl-3.5 max-sm:whitespace-normal",
+		streak: "text-right max-xs:hidden",
+		/** Left out on a phone. */
+		detail: "text-right max-sm:hidden",
+		number: "text-right",
+		share: "w-[210px] text-right pr-4 max-sm:w-[4.8em] max-sm:pr-3.5",
+	};
+
 	// `sort` gives what to order by, highest first, where that makes sense.
 	const COLUMNS: {
 		key: string;
 		title: string;
 		sort?: (row: PlayerGame) => number;
+		look?: string;
 	}[] = [
-		{ key: "title", title: "Game" },
-		{ key: "played", title: "Played", sort: (r) => r.played },
-		{ key: "streak", title: "Streak", sort: (r) => r.streak },
-		{ key: "usual", title: "Usual" },
-		{ key: "best", title: "Best" },
-		{ key: "lately", title: "Last 7" },
-		{ key: "share", title: "Rivals beaten", sort: (r) => r.share ?? -1 },
+		{ key: "title", title: "Game", look: LOOKS.title },
+		{
+			key: "played",
+			title: "Played",
+			sort: (r) => r.played,
+			look: LOOKS.number,
+		},
+		{
+			key: "streak",
+			title: "Streak",
+			sort: (r) => r.streak,
+			look: LOOKS.streak,
+		},
+		{ key: "usual", title: "Usual", look: LOOKS.detail },
+		{ key: "best", title: "Best", look: LOOKS.detail },
+		{ key: "lately", title: "Last 7", look: LOOKS.detail },
+		{
+			key: "share",
+			title: "Rivals beaten",
+			sort: (r) => r.share ?? -1,
+			look: LOOKS.share,
+		},
 	];
 </script>
 
@@ -43,16 +70,27 @@
 
 <Panel
 	title="Games"
-	cls="flush"
+	flush
 	note={plural(games.length, "game")}
 >
-	<div class="scroll">
-		<table class="games-table">
+	<div class="overflow-x-auto">
+		<!-- On a phone, usual and best are under the game's name, so nothing
+		     scrolls. -->
+		<table
+			class="w-full min-w-[720px] border-separate border-spacing-0 text-[0.88rem] max-sm:min-w-0"
+		>
 			<thead>
 				<tr>
-					{#each COLUMNS as { key, title, sort } (key)}
+					{#each COLUMNS as { key, title, sort, look } (key)}
 						<th
-							class={key}
+							class={[
+								CELL,
+								look,
+								"text-[0.82rem] max-sm:text-[0.78rem] max-sm:whitespace-normal",
+								key === sorted
+									? "font-bold text-ink"
+									: "font-medium text-muted",
+							]}
 							aria-sort={key !== sorted
 								? undefined
 								: sort
@@ -62,13 +100,23 @@
 							{#if sort || key === "title"}
 								<button
 									type="button"
+									class="py-1 hover:text-ink"
 									onclick={() =>
 										(stats.look = {
 											...stats.look,
 											sort: key,
 										})}
 								>
-									{title}
+									{title}&nbsp;<span
+										class="opacity-70"
+										aria-hidden="true"
+									>
+										{key !== sorted
+											? "↕"
+											: sort
+												? "↓"
+												: "↑"}
+									</span>
 								</button>
 							{:else}{title}{/if}
 						</th>
@@ -83,38 +131,62 @@
 					{const best = $derived(
 						row.best ? stats.resultScore(row.best) : "–"
 					)}
-					<tr>
-						<td class="title">
-							<a href="#game-{row.game}">
+					<tr class="*:border-t *:border-line">
+						<td class={[CELL, LOOKS.title]}>
+							<a
+								class="flex items-center gap-2.5 font-semibold hover:underline"
+								href="#game-{row.game}"
+							>
 								<GameIcon
 									game={GAMES[row.game]!}
 									size="small"
 								/>
-								<span>
-									{titleOf(row.game)}<small>
+								<span class="max-sm:leading-tight">
+									{titleOf(row.game)}<small
+										class="block text-[0.78rem] font-normal text-muted sm:hidden"
+									>
 										usual {usual}, best {best}
 									</small>
 								</span>
 							</a>
 						</td>
-						<td>{count(row.played)}</td>
-						<td class="streak">
-							{#if row.streak > 1}<b>{row.streak}</b>{:else}–{/if}
+						<td class={[CELL, LOOKS.number]}>
+							{count(row.played)}
 						</td>
-						<td class="usual">{usual}</td>
-						<td class="best">{best}</td>
-						<td class="lately"><FormBars results={row.form} /></td>
+						<td class={[CELL, LOOKS.streak]}>
+							{#if row.streak > 1}<b class="text-fire">
+									{row.streak}
+								</b>{:else}–{/if}
+						</td>
+						<td class={[CELL, LOOKS.detail]}>{usual}</td>
+						<td class={[CELL, LOOKS.detail]}>{best}</td>
+						<td class={[CELL, LOOKS.detail]}>
+							<FormBars results={row.form} />
+						</td>
 						<td
-							class="share"
+							class={[CELL, LOOKS.share]}
 							data-tip={plural(row.met, "meeting")}
 						>
 							{#if row.share === null}
-								<span class="share-bar none">too few</span>
+								<span
+									class="text-[0.82rem] text-muted max-sm:whitespace-normal"
+								>
+									too few
+								</span>
 							{:else}
-								<span class="share-bar">
-									<i style:--v={row.share / 100}></i><b>
-										{row.share}%
-									</b>
+								<span
+									class="flex items-center justify-end gap-2.5"
+								>
+									<!-- Marked at even. -->
+									<span
+										class="relative h-2 flex-1 rounded-sm bg-[color-mix(in_oklab,var(--color-accent)_16%,var(--color-surface))] bg-[image:linear-gradient(90deg,transparent_calc(50%-1px),var(--color-muted)_0_calc(50%+1px),transparent_0)] max-sm:hidden"
+									>
+										<i
+											class="absolute left-0 h-2 rounded-sm bg-accent"
+											style:width="{row.share}%"
+										></i>
+									</span>
+									<b class="min-w-[2.6em]">{row.share}%</b>
 								</span>
 							{/if}
 						</td>

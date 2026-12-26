@@ -4,6 +4,7 @@ Shows a player's announcement, a game's full scoreboard, or a co-op game's
 invite prompt: launcher.dialog.
 -->
 <script lang="ts">
+	import BoardHead from "#lib/shared/BoardHead.svelte";
 	import GameIcon from "#lib/shared/GameIcon.svelte";
 	import Announcement from "./Announcement.svelte";
 	import BoardRow from "./BoardRow.svelte";
@@ -15,6 +16,9 @@ invite prompt: launcher.dialog.
 	const back = $derived(
 		content?.view === "announcement" ? content.back : undefined
 	);
+
+	const HEAD_BUTTON =
+		"size-8 flex-none rounded-lg leading-none text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-ink";
 
 	let dialog: HTMLDialogElement;
 	let body: HTMLElement;
@@ -31,7 +35,7 @@ invite prompt: launcher.dialog.
 		if (!dialog.open) dialog.showModal();
 		body.scrollTop = 0;
 		if (content.view === "invite") {
-			body.querySelector<HTMLElement>(".play-btn")?.focus();
+			body.querySelector<HTMLElement>("a")?.focus();
 		} else if (content.view === "everyone") {
 			// The row of whoever's announcement this is back from, or else the
 			// viewer's own.
@@ -50,7 +54,12 @@ invite prompt: launcher.dialog.
 <!-- A click on the backdrop lands on the dialog itself; Escape closes it too. -->
 <dialog
 	bind:this={dialog}
-	class={{ closing }}
+	class={[
+		"m-auto max-h-[min(640px,calc(100dvh-32px))] w-[min(460px,calc(100vw-32px))] flex-col paper text-ink shadow-raised backdrop:bg-[rgba(10,12,16,0.5)] open:flex",
+		closing
+			? "animate-dialog-out backdrop:animate-fade-out"
+			: "animate-dialog-in backdrop:animate-fade-in",
+	]}
 	data-game={content?.game.name}
 	aria-labelledby="dialog-title"
 	onclick={(e) => e.target === dialog && close()}
@@ -64,33 +73,37 @@ invite prompt: launcher.dialog.
 		dialog.close();
 	}}
 >
-	<div class="dialog-head">
-		{#if back}
-			<button
-				class="back"
-				type="button"
-				aria-label="Back to all scores"
-				onclick={back}
-			>
-				‹
-			</button>
-		{/if}
-		{#if content}<GameIcon
-				game={content.game}
-				size="small"
-			/>{/if}
-		<h3 id="dialog-title">{content?.title}</h3>
+	<BoardHead
+		title={content?.title ?? ""}
+		titleId="dialog-title"
+	>
+		{#snippet before()}
+			{#if back}
+				<button
+					class={[HEAD_BUTTON, "-mr-1 text-[1.5rem]"]}
+					type="button"
+					aria-label="Back to all scores"
+					onclick={back}
+				>
+					‹
+				</button>
+			{/if}
+			{#if content}<GameIcon
+					game={content.game}
+					size="small"
+				/>{/if}
+		{/snippet}
 		<button
-			class="close"
+			class={[HEAD_BUTTON, "text-[1.3rem]"]}
 			type="button"
 			aria-label="Close"
 			onclick={close}
 		>
 			×
 		</button>
-	</div>
+	</BoardHead>
 	<div
-		class="dialog-body"
+		class="overflow-y-auto p-4"
 		bind:this={body}
 	>
 		{#key content}
@@ -98,7 +111,7 @@ invite prompt: launcher.dialog.
 				<Announcement result={content.result} />
 			{:else if content?.view === "everyone"}
 				{const { game, ranked } = $derived(content)}
-				<ol class="ranks">
+				<ol>
 					{#each ranked as result, rank (result.discord_id)}
 						<BoardRow
 							{result}

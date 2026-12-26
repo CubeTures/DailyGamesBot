@@ -57,7 +57,7 @@ data-line, for Stats.lit.
 />
 
 <div
-	id="tip"
+	class="pointer-events-none fixed z-99 max-w-[260px] rounded-lg bg-ink px-2.5 py-[5px] text-[0.82rem] text-page"
 	bind:this={box}
 	role="status"
 	hidden={text === null}

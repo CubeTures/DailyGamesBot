@@ -54,7 +54,7 @@ class Launcher:
         return self.games.get_by_role("link", name=title, exact=True)
 
     def streak(self, game: str) -> Locator:
-        return self.card(game).locator(".streak")
+        return self.card(game).locator("[data-streak]")
 
     def bell(self, title: str) -> Locator:
         name = f"Get pinged in Discord when someone finishes {title}"

@@ -17,7 +17,7 @@ the front item away.
 	export interface StackItem {
 		"data-depth": "0" | "1" | "none";
 		"aria-hidden": boolean;
-		class: { dragging: boolean; flying: boolean };
+		class: string;
 	}
 </script>
 
@@ -67,6 +67,30 @@ the front item away.
 		);
 	}
 
+	// ---------- Looks ----------
+
+	// Placed with `transform`, which a drag and a shuffle animate.
+	const BEHIND =
+		"z-1 transform-[translate(9px,8px)_rotate(2deg)] cursor-pointer [--tint-strength:2.4] hover:transform-[translate(15px,12px)_rotate(3deg)] **:pointer-events-none";
+	const STACKED =
+		"touch-pan-y transition-[transform,translate,box-shadow,border-color,background-color] duration-[450ms,450ms,150ms,150ms,300ms] ease-[cubic-bezier(0.2,0.85,0.25,1.05)]";
+
+	function look(game: string): string {
+		return [
+			"[grid-area:1/1] origin-[40%_70%]",
+			stacked && STACKED,
+			game === front
+				? stacked && "z-2"
+				: game === behind
+					? BEHIND
+					: "hidden!",
+			game === dragging && "cursor-grabbing! transition-none!",
+			(game === dragging || game === flying) && "shadow-raised!",
+		]
+			.filter(Boolean)
+			.join(" ");
+	}
+
 	// ---------- Shuffling ----------
 
 	let flying = $state<string | null>(null);
@@ -84,13 +108,13 @@ the front item away.
 		if (!modes.includes(game) || !leaving || !coming || leaving === coming)
 			return null;
 		const hasFocus = stack.contains(
-			document.activeElement?.closest(".mode") ?? null
+			document.activeElement?.closest("[role=tab]") ?? null
 		);
 		// Focus follows a switch made from the pill.
 		const focus = () => {
 			if (!hasFocus) return;
 			coming
-				.querySelector<HTMLElement>('.mode[aria-selected="true"]')
+				.querySelector<HTMLElement>('[role=tab][aria-selected="true"]')
 				?.focus({
 					preventScroll: true,
 				});
@@ -163,7 +187,7 @@ the front item away.
 		const depth =
 			e.target.closest<HTMLElement>("[data-depth]")?.dataset.depth;
 		if (depth === "1") return pick(after(1));
-		const mode = e.target.closest<HTMLElement>(".mode")?.dataset.mode;
+		const mode = e.target.closest<HTMLElement>("[data-mode]")?.dataset.mode;
 		if (mode) pick(mode === front ? after(1) : mode);
 	}
 
@@ -176,7 +200,7 @@ the front item away.
 		if (
 			!stacked ||
 			!(e.target instanceof Element) ||
-			!e.target.closest(".modes")
+			!e.target.closest("[role=tablist]")
 		)
 			return;
 		const step =
@@ -207,7 +231,8 @@ the front item away.
 		)
 			return;
 		const node = e.target.closest<HTMLElement>("[data-depth='0']");
-		if (!node || e.target.closest(".modes, .ping, .icon-btn")) return;
+		// A card's own buttons don't drag it; a scoreboard's rows do.
+		if (!node || e.target.closest("[role=tablist], [aria-pressed]")) return;
 		drag = { node, pointer: e.pointerId, x: e.clientX, dx: 0 };
 	}
 
@@ -257,7 +282,7 @@ the front item away.
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	bind:this={stack}
-	class={["stack", { stacked }]}
+	class="relative isolate mr-3.5 mb-3 grid"
 	data-group={group}
 	hidden={!modes.length}
 	{onclickcapture}
@@ -269,7 +294,7 @@ the front item away.
 		{@render item(game, {
 			"data-depth": game === front ? "0" : game === behind ? "1" : "none",
 			"aria-hidden": game !== front,
-			class: { dragging: game === dragging, flying: game === flying },
+			class: look(game),
 		})}
 	{/each}
 </div>

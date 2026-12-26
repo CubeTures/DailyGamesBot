@@ -1,5 +1,8 @@
 <!-- @component The group page (src/stats/group.py). -->
 <script lang="ts">
+	import Pill from "#lib/shared/Pill.svelte";
+	import { scoreCell, timeCell } from "#lib/shared/ranks.ts";
+	import Halves from "../parts/Halves.svelte";
 	import Panel from "../parts/Panel.svelte";
 	import PageHead from "../parts/PageHead.svelte";
 	import Segmented from "../parts/Segmented.svelte";
@@ -26,6 +29,10 @@
 		([by, m]): [Asked["by"], string] => [by as Asked["by"], m.title]
 	);
 
+	/** Places or points since the period before. */
+	const MOVED =
+		"min-w-[2.6em] text-right text-[0.78rem] font-semibold text-muted tabular-nums";
+
 	const stats = getStats();
 	const { period } = $derived(reply);
 	const allTime = $derived(asked.period === "all");
@@ -38,13 +45,17 @@
 </script>
 
 {#snippet title()}{#if stats.pickedServer && stats.pickedServer === stats.primaryServer}{stats.pickName}
-		<span class="pill primary">
+		<Pill
+			tone="primary"
+			class="align-middle"
+		>
 			Primary server
-		</span>{:else}{stats.pickName}{/if}{/snippet}
+		</Pill>{:else}{stats.pickName}{/if}{/snippet}
 
 {#snippet controls()}
 	<Segmented
 		label="Period"
+		grow
 		options={PERIODS}
 		value={asked.period}
 		onpick={(period) => stats.ask({ period })}
@@ -64,14 +75,18 @@
 		<span></span>
 	{:else if moved === "new"}
 		<span
-			class="moved"
+			class={MOVED}
 			data-tip="Not ranked the period before"
 		>
 			new
 		</span>
 	{:else}
 		<span
-			class={["moved", { up: moved > 0, down: moved < 0 }]}
+			class={[
+				MOVED,
+				moved > 0 && "text-done!",
+				moved < 0 && "text-primary!",
+			]}
 			data-tip="{moved
 				? measure.moved
 				: 'No change'} since the period before"
@@ -83,10 +98,10 @@
 
 {#snippet cells(row: GroupRow)}
 	{@render movedCell(row)}
-	<span class="score">
+	<span class={[scoreCell, "min-w-[2.8em] text-right"]}>
 		{row.value === null ? "–" : row.value + measure.unit}
 	</span>
-	<span class="time">{count(row.met)} met</span>
+	<span class={[timeCell, "min-w-[4.4em]"]}>{count(row.met)} met</span>
 {/snippet}
 
 {#snippet rankings()}
@@ -108,24 +123,27 @@
 		title="Awards"
 		note={allTime ? "All time" : dates}
 	>
-		<div class="facts">
+		<div
+			class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,270px),1fr))] gap-x-6 gap-y-[22px]"
+		>
 			{#each reply.awards as award (award.kind)}<AwardFact
 					{award}
 				/>{/each}
 		</div>
 	</Panel>
 {/if}
-<div class="halves">
+<Halves>
 	<Standings
 		table={reply.standings}
 		{cells}
+		columns="grid-cols-[1.8rem_minmax(0,1fr)_auto_auto_auto] gap-2.5"
 		tools={rankings}
 	/>
 	<RankChart
 		{reply}
 		{measure}
 	/>
-</div>
+</Halves>
 <Champions champions={reply.champions} />
 <Turnout turnout={reply.turnout} />
 <Matrix

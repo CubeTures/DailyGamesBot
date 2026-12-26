@@ -1,11 +1,14 @@
 <script lang="ts">
+	import Button from "#lib/shared/Button.svelte";
+	import CheckRow from "#lib/shared/CheckRow.svelte";
+	import { field } from "#lib/shared/control.ts";
 	import { serverName } from "#lib/shared/format.ts";
+	import Pill from "#lib/shared/Pill.svelte";
 	import type { PickableServer } from "./replies.ts";
 	import { getStats } from "./stats.svelte.ts";
 
 	const stats = getStats();
 	let picker: HTMLElement;
-	let opener: HTMLButtonElement;
 	let open = $state(false);
 	let search = $state("");
 	const wanted = $derived(search.trim().toLowerCase());
@@ -20,10 +23,14 @@
 			.sort(stats.byName);
 	}
 
+	const TEXT_BUTTON =
+		"min-h-8 rounded-lg px-2 text-[0.85rem] font-semibold whitespace-nowrap hover:bg-accent-soft";
+	const ROW = "min-h-9 flex-1 px-2 hover:bg-hover max-sm:min-h-11";
+
 	function onkeydown(e: KeyboardEvent): void {
 		if (e.key !== "Escape" || !open) return;
 		open = false;
-		opener.focus();
+		picker.querySelector("button")?.focus();
 	}
 </script>
 
@@ -36,29 +43,28 @@
 />
 
 <div
-	class="picker"
+	class="relative pb-1.5 max-sm:w-full max-sm:pb-0"
 	id="picker"
 	bind:this={picker}
 	hidden={!stats.servers.length}
 >
-	<button
-		type="button"
-		class="control picker-open"
+	<Button
+		class="max-w-[18em] gap-2 font-semibold max-sm:h-11! max-sm:w-full max-sm:max-w-none max-sm:justify-between!"
 		aria-expanded={open}
 		aria-controls="picker-menu"
-		bind:this={opener}
 		onclick={() => (open = !open)}
 	>
-		<span>{stats.pickName}</span> <small>▾</small>
-	</button>
+		<span class="truncate">{stats.pickName}</span>
+		<small class="text-[0.83em]">▾</small>
+	</Button>
 	<div
 		id="picker-menu"
-		class="picker-menu"
+		class="absolute top-full right-0 z-20 w-[330px] rounded-[14px] border border-line-strong bg-surface p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.22)] max-sm:left-0 max-sm:w-auto"
 		hidden={!open}
 	>
-		<div class="picker-top">
+		<div class="flex gap-2">
 			<input
-				class="control"
+				class={[field, "min-w-0! flex-1 cursor-text"]}
 				type="search"
 				placeholder="Find someone"
 				aria-label="Find someone"
@@ -66,12 +72,15 @@
 			/>
 			<button
 				type="button"
+				class={[TEXT_BUTTON, "text-accent"]}
 				onclick={() => stats.pickOnly(stats.servers)}
 			>
 				Everyone
 			</button>
 		</div>
-		<div class="picker-list">
+		<div
+			class="mt-2 max-h-[min(50vh,420px)] overflow-y-auto overscroll-contain"
+		>
 			{#each stats.servers as server, i (server.id)}
 				{const name = $derived(serverName(server))}
 				{const others = $derived(stats.othersIn(server))}
@@ -80,9 +89,12 @@
 				)}
 				{const people = $derived(found(server))}
 				{const unfolded = $derived(!(folded[server.id] ?? i > 0))}
-				<section hidden={!!wanted && !people.length}>
-					<div class="picker-server">
-						<label class="check-row">
+				<section
+					class="not-first:mt-1 not-first:border-t not-first:border-line not-first:pt-1"
+					hidden={!!wanted && !people.length}
+				>
+					<div class="flex items-center">
+						<CheckRow class={ROW}>
 							<input
 								type="checkbox"
 								checked={others.length
@@ -94,15 +106,16 @@
 										server,
 										e.currentTarget.checked
 									)}
-							/><b>{name}</b>
-							{#if server === stats.primaryServer}<span
-									class="pill primary"
+							/><b class="truncate">{name}</b>
+							{#if server === stats.primaryServer}<Pill
+									tone="primary"
 								>
 									Primary
-								</span>{/if}
-						</label>
+								</Pill>{/if}
+						</CheckRow>
 						<button
 							type="button"
+							class={[TEXT_BUTTON, "text-accent max-sm:min-h-11"]}
 							aria-label="Only {name}"
 							onclick={() => stats.pickOnly([server])}
 						>
@@ -110,20 +123,30 @@
 						</button>
 						<button
 							type="button"
-							class="picker-fold"
+							class={[TEXT_BUTTON, "text-muted max-sm:min-h-11"]}
 							aria-expanded={unfolded}
 							aria-label="People in {name}"
 							onclick={() => (folded[server.id] = unfolded)}
 						>
-							<small>{n}/{others.length}</small> <i>▾</i>
+							<small class="text-[0.83em]">
+								{n}/{others.length}
+							</small>
+							<i
+								class={[
+									"inline-block not-italic transition-[rotate] duration-150",
+									!unfolded && "-rotate-90",
+								]}
+							>
+								▾
+							</i>
 						</button>
 					</div>
 					<div
-						class="picker-people"
+						class="pl-5 text-[0.92rem]"
 						hidden={!wanted && !unfolded}
 					>
 						{#each people as id (id)}
-							<label class="check-row">
+							<CheckRow class={ROW}>
 								<input
 									type="checkbox"
 									checked={stats.picked.has(id)}
@@ -132,13 +155,17 @@
 											id,
 											e.currentTarget.checked
 										)}
-								/><span>{stats.nameOf(id)}</span>
-							</label>
+								/><span class="truncate">
+									{stats.nameOf(id)}
+								</span>
+							</CheckRow>
 						{/each}
 					</div>
 				</section>
 			{/each}
 		</div>
-		<p class="note">You're always included.</p>
+		<p class="mx-2 mt-2 text-[0.8rem] text-muted">
+			You're always included.
+		</p>
 	</div>
 </div>

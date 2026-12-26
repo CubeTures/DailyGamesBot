@@ -1,6 +1,6 @@
 <script lang="ts">
-	import "#lib/styles/stats.css";
 	import { onMount } from "svelte";
+	import Empty from "#lib/shared/Empty.svelte";
 	import GamePage from "#lib/stats/game/GamePage.svelte";
 	import GroupPage from "#lib/stats/group/GroupPage.svelte";
 	import Name from "#lib/stats/parts/Name.svelte";
@@ -21,21 +21,26 @@
 <svelte:head><title>{stats.title}</title></svelte:head>
 <svelte:window onhashchange={() => stats.follow()} />
 
-<main>
-	<!-- A page load, so only the launcher's styles apply there. -->
+<main
+	class="mx-auto max-w-[1040px] overflow-x-clip px-6 pt-6 pb-16 max-sm:px-4 max-sm:pb-12"
+>
+	<!-- A page load, so the server checks the token. -->
 	<a
-		class="home-link"
+		class="mb-1 inline-block py-1 text-[0.88rem] font-semibold text-muted hover:text-accent"
 		href="/"
 		data-sveltekit-reload
 	>
 		‹ Daily Games
 	</a>
-	<div class="topbar">
+	<div
+		class="mb-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-line max-sm:mb-5 max-sm:pb-2.5"
+	>
 		<nav
-			id="nav"
+			class="flex"
 			aria-label="Pages"
 		>
 			{#each stats.nav as { page, href, label, current } (page)}<a
+					class="-mb-px border-b-2 border-transparent px-4 py-3 font-semibold text-muted hover:text-ink aria-[current]:border-accent aria-[current]:text-accent"
 					{href}
 					aria-current={current ? "page" : undefined}
 				>
@@ -44,14 +49,11 @@
 		</nav>
 		<Picker />
 	</div>
-	<div
-		id="view"
-		class={stats.shown && "page-" + stats.shown.reply.page}
-	>
+	<div>
 		{#if stats.error}
-			<p class="empty">{stats.error}</p>
+			<Empty>{stats.error}</Empty>
 		{:else if !stats.shown}
-			<p class="empty loading">Loading…</p>
+			<Empty loading>Loading…</Empty>
 		{:else}
 			{const { reply, asked } = $derived(stats.shown)}
 			{#if reply.page === "group"}

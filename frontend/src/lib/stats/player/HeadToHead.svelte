@@ -1,6 +1,7 @@
 <!-- @component A player's rivals, and their record against the one picked, game by game. -->
 <script lang="ts">
 	import GameIcon from "#lib/shared/GameIcon.svelte";
+	import { COLORS } from "../chart.ts";
 	import Legend from "../parts/Legend.svelte";
 	import MeetingDots from "../parts/MeetingDots.svelte";
 	import Name from "../parts/Name.svelte";
@@ -12,6 +13,8 @@
 	import { plural, wonLost } from "../text.ts";
 
 	let { player, duels }: { player: string; duels: Duel[] } = $props();
+
+	const RECORD = "text-right whitespace-nowrap tabular-nums";
 
 	const stats = getStats();
 	const chosen = $derived(
@@ -39,7 +42,7 @@
 {#if !chosen}
 	<Panel
 		title="Head to head"
-		cls="wide"
+		wide
 	>
 		<p>Nobody has met {stats.nameInSentence(player)} five times yet.</p>
 	</Panel>
@@ -49,26 +52,43 @@
 		info="The dots are the last five meetings. Pick a rival to compare game by game."
 		tools={duels.length > 11 ? rivalPicker : undefined}
 	>
-		<div class={["records", { thousands: duels[0]!.met >= 1000 }]}>
+		<div>
 			{#each rivals as duel (duel.player)}
+				{const who = $derived(stats.whoIs(duel.player))}
+				{const picked = $derived(duel === chosen)}
+				<!-- On a phone the bar gets a line of its own. -->
 				<button
 					type="button"
-					class={stats.whoClass(duel.player)}
-					aria-pressed={duel === chosen}
+					class={[
+						"grid w-full items-center gap-3 rounded-[9px] px-2.5 py-2 text-left text-[0.92rem] max-sm:grid-cols-[minmax(0,1fr)_auto_auto] max-sm:gap-y-1.5 max-sm:py-[9px]",
+						duels[0]!.met >= 1000
+							? "grid-cols-[minmax(0,7.5em)_52px_minmax(30px,1fr)_6.6em]"
+							: "grid-cols-[minmax(0,8em)_52px_minmax(40px,1fr)_4.6em]",
+						who
+							? "bg-who-soft font-semibold text-who aria-pressed:shadow-[inset_0_0_0_2px_var(--who)]"
+							: picked
+								? "bg-accent-soft"
+								: "hover:bg-hover",
+					]}
+					data-who={who}
+					aria-pressed={picked}
 					onclick={() => pick(duel.player)}
 				>
-					<span class="name">{stats.nameOf(duel.player)}</span>
+					<span class="truncate">{stats.nameOf(duel.player)}</span>
 					<MeetingDots meetings={duel.last} />
-					<RecordBar record={duel} />
-					<b>{wonLost(duel)}</b>
+					<RecordBar
+						class="max-sm:[grid-area:2/1/3/4]"
+						record={duel}
+					/>
+					<b class={RECORD}>{wonLost(duel)}</b>
 				</button>
 			{/each}
 		</div>
 		<Legend
 			items={[
-				{ cls: "won", label: "Won" },
-				{ cls: "tied", label: "Tied" },
-				{ cls: "lost", label: "Lost" },
+				{ color: COLORS.won, label: "Won" },
+				{ color: COLORS.tied, label: "Tied" },
+				{ color: COLORS.lost, label: "Lost" },
 			]}
 		/>
 	</Panel>
@@ -86,7 +106,7 @@
 			/>{/if}{/snippet}
 	{#snippet link()}
 		<a
-			class="more"
+			class="text-[0.85rem] font-semibold whitespace-nowrap text-accent"
 			href="#player-{chosen.player}"
 		>
 			See {stats.isMe(chosen.player) ? "your" : "their"} page
@@ -102,19 +122,25 @@
 			what: "game",
 		}}
 	>
-		<p class="lede">
+		<p class="mb-3 text-[1.05rem] font-semibold">
 			{mine ? "You" : "They"}{verb}{wonLost(chosen)}{ties}.
 		</p>
-		<div class="records by-game">
+		<div>
 			{#each games as record (record.game)}
-				<div>
+				<div
+					class="grid grid-cols-[28px_minmax(0,9.6em)_minmax(40px,1fr)_4.6em] items-center gap-3 py-1 text-[0.92rem] max-sm:grid-cols-[28px_minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:py-[7px]"
+				>
 					<GameIcon
+						class="max-sm:row-span-2"
 						game={GAMES[record.game]!}
 						size="small"
 					/>
-					<span class="name">{titleOf(record.game)}</span>
-					<RecordBar {record} />
-					<b>{wonLost(record)}</b>
+					<span class="truncate">{titleOf(record.game)}</span>
+					<RecordBar
+						class="max-sm:[grid-area:2/2/3/4]"
+						{record}
+					/>
+					<b class={RECORD}>{wonLost(record)}</b>
 				</div>
 			{/each}
 		</div>

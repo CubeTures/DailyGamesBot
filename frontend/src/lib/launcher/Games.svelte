@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PenLine from "@lucide/svelte/icons/pen-line";
 	import { boot } from "#lib/shared/boot.ts";
+	import IconButton from "#lib/shared/IconButton.svelte";
 	import GameCard from "./GameCard.svelte";
 	import { gameNamed, getLauncher } from "./launcher.svelte.ts";
 	import ModeStack, { type StackItem } from "./ModeStack.svelte";
@@ -16,19 +17,17 @@
 </script>
 
 <section>
-	<div class="section-head games-head">
-		<h2>Games</h2>
+	<div class="mb-4 flex items-baseline gap-3">
+		<h2 class="text-[1.15rem] font-bold tracking-[-0.01em]">Games</h2>
 		{#if launcher.editing}
-			<span class="note">
+			<span class="flex-1 animate-fade-in text-[0.8rem] text-muted">
 				Click a game once to hide its card, twice to hide its scores
 				too, and again to show it.
 			</span>
 		{/if}
 		{#if launcher.viewer}
-			<button
-				type="button"
-				class="icon-btn"
-				id="edit-games"
+			<IconButton
+				class="ml-auto"
 				aria-pressed={launcher.editing}
 				aria-label="Choose which games you see"
 				title={launcher.editing
@@ -37,13 +36,10 @@
 				onclick={() => (launcher.editing = !launcher.editing)}
 			>
 				<PenLine />
-			</button>
+			</IconButton>
 		{/if}
 	</div>
-	<div
-		class={["games", { editing: launcher.editing }]}
-		id="games"
-	>
+	<div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
 		{#each boot.stacks as stack (stack[0])}
 			{#if stack.length > 1}
 				{const modes = $derived(shownModes(stack))}

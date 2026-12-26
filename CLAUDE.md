@@ -99,10 +99,12 @@ needs full type annotations. Its config is `[tool.pyright]` in
   `src/lib/stats/` have a class each for the page's state
   (`launcher.svelte.ts`, `stats.svelte.ts`; components get it from context)
   and its components; plain logic is in `.ts` files with tests beside them.
-  `src/lib/shared/` is what both use, and `src/lib/styles/` the CSS:
-  `components.css` for both (colors, buttons, pills, panels, ranked rows,
-  icons), then one file per page. Look in the shared ones before writing a new
-  component, and put anything both pages use there. Libraries: icons are
+  `src/lib/shared/` is what both use (buttons, dropdowns, pills, ranked rows,
+  board heads, icons): look there before writing a new component, and put
+  anything both pages use there. Styling is Tailwind utilities in the markup;
+  `src/routes/layout.css` has the theme (colors, animations, breakpoints) and
+  the little that utilities can't say, such as `paper`, the tinted surface of
+  cards and boards. Libraries: icons are
   Lucide's (`@lucide/svelte/icons/<name>`), date maths is `Temporal`
   (`temporal-polyfill`), chart maths d3's (the SVG is ours), and the icons'
   colors come from `colorthief`
@@ -155,7 +157,7 @@ needs full type annotations. Its config is `[tool.pyright]` in
   the server adds the viewer's token as it sends one. Scripts and styles are
   sent to anyone, those with a hash in their name to be cached for good. Links
   between the two pages load the page anew (`data-sveltekit-reload`), so the
-  token is checked and only that page's stylesheet applies.
+  token is checked.
 - **Launcher.** It shows a card per game and a
   scoreboard (score, ties broken by `time_secs`) read from `GET /api/results?day=YYYY-MM-DD&token=...&guild=ID` on the
   launcher's server. It shows the viewer's own results plus those of the
@@ -335,8 +337,11 @@ needs full type annotations. Its config is `[tool.pyright]` in
   Vite's port in place of the proxy's.
 - The site tests fake `Date`, not `Temporal.Now`: take the current time from
   `Date.now()`.
-- The stylesheets are global, not scoped to components, and `{@html}` is only
-  for `discordHtml()`'s output (`Announcement.svelte`).
+- Of two utilities for one property on an element, the one later in Tailwind's
+  stylesheet wins, not the one later in `class`: choose between them in code
+  rather than overriding. Whoever a row or name is for is `data-who`, whose
+  colors are `text-who` and `bg-who-soft`.
+- `{@html}` is only for `discordHtml()`'s output (`Announcement.svelte`).
 - Each game's subdomain maps to one origin. If a game's JS fetches an absolute URL on
   a different host (separate API/CDN subdomain), that request bypasses the
   proxy and may fail on CORS; fix it with a hook calling

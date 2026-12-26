@@ -3,6 +3,8 @@
 	import { scaleLinear } from "d3-scale";
 	import { innerWidth } from "svelte/reactivity/window";
 	import {
+		CHART_LINE,
+		CHART_TEXT,
 		fitText,
 		linePath,
 		spreadLabels,
@@ -98,12 +100,12 @@
 	info={measure.info + drawn}
 >
 	{#if !all.length}
-		<p class="quiet">Nobody has enough meetings yet.</p>
+		<p class="text-muted">Nobody has enough meetings yet.</p>
 	{:else if !lines.length}
-		<p class="quiet">Not enough history before this date.</p>
+		<p class="text-muted">Not enough history before this date.</p>
 	{:else}
 		<svg
-			class="chart"
+			class="block w-full overflow-visible"
 			{height}
 			bind:clientWidth={width}
 		>
@@ -119,6 +121,7 @@
 					/>
 				{/each}
 				<text
+					class={[CHART_TEXT, "fill-muted"]}
 					x={x(from)}
 					y={height - 4}
 					text-anchor="start"
@@ -126,6 +129,7 @@
 					{stats.formatDay(from)}
 				</text>
 				<text
+					class={[CHART_TEXT, "fill-muted"]}
 					x={x(to)}
 					y={height - 4}
 					text-anchor="end"
@@ -133,28 +137,42 @@
 					{stats.formatDay(to)}
 				</text>
 				{#each paths as { player, end, path, lead, labelY, name } (player)}
+					{const who = $derived(stats.whoIs(player))}
+					{const lit = $derived(stats.lit === player)}
 					<g
-						class={[
-							"line",
-							stats.whoClass(player),
-							{ lit: stats.lit === player },
-						]}
+						data-who={who}
 						data-line={player}
 						data-tip="{stats.nameOf(player)}: {end}{measure.unit}"
 					>
+						<!-- Easier to point at than the line. -->
 						<path
-							class="hit-line"
+							class="fill-none stroke-transparent stroke-14"
 							d={path}
 						/>
 						<path
-							class="ink"
+							class={[
+								CHART_LINE,
+								who === "me"
+									? "stroke-who"
+									: lit
+										? "stroke-ink"
+										: "stroke-quiet",
+							]}
 							d={path}
 						/>
 						<path
-							class="lead"
+							class="fill-none stroke-line-strong"
 							d={lead}
 						/>
 						<text
+							class={[
+								CHART_TEXT,
+								who
+									? "fill-who font-semibold"
+									: lit
+										? "fill-ink font-bold"
+										: "fill-muted",
+							]}
 							x={right + 12}
 							y={labelY}
 							text-anchor="start"

@@ -1,5 +1,12 @@
 <script lang="ts">
 	import { formatTime, medalOrRank, playerName } from "#lib/shared/format.ts";
+	import RankRow from "#lib/shared/RankRow.svelte";
+	import {
+		nameCell,
+		rankCell,
+		scoreCell,
+		timeCell,
+	} from "#lib/shared/ranks.ts";
 	import { getLauncher } from "./launcher.svelte.ts";
 	import { formatScore, hasScore, isLost, type Result } from "./results.ts";
 
@@ -8,11 +15,24 @@
 		/** From 0. */
 		rank: number;
 		isNew?: boolean;
+		/** Whether its board is coming in; see --animate-row-in. */
+		entering?: boolean;
 		/** Shows its announcement. */
 		onopen: () => void;
 		tabindex?: number;
 	}
-	let { result, rank, isNew = false, onopen, tabindex }: Props = $props();
+	let {
+		result,
+		rank,
+		isNew = false,
+		entering = false,
+		onopen,
+		tabindex,
+	}: Props = $props();
+
+	// Leans towards the pointer on a row that opens something.
+	const LEAN = "transition-transform duration-200 ease-spring";
+	const medalCell = `${LEAN} text-[1.05rem] group-hover/row:scale-115 group-hover/row:-rotate-12`;
 
 	const launcher = getLauncher();
 	const lost = $derived(isLost(result));
@@ -24,37 +44,41 @@
 {#snippet cells()}
 	{#if lost}
 		<span
-			class="rank medal"
+			class={[rankCell, medalCell]}
 			title="Lost"
 		>
 			💀
 		</span>
 	{:else}
-		<span class={["rank", { medal: rank < 3 && scored }]}>
+		<span class={[rankCell, rank < 3 && scored && medalCell]}>
 			{scored ? medalOrRank(rank + 1) : rank + 1}
 		</span>
 	{/if}
-	<span class="name">{playerName(result.discord_id, result.name)}</span>
-	<span class={["score", { lost: !scored }]}>{formatScore(result)}</span>
-	<span class="time">{typeof time === "number" ? formatTime(time) : ""}</span>
+	<span class={[nameCell, LEAN, "group-hover/row:translate-x-[3px]"]}>
+		{playerName(result.discord_id, result.name)}
+	</span>
+	<span class={scored ? scoreCell : "font-medium text-muted tabular-nums"}>
+		{formatScore(result)}
+	</span>
+	<!-- A fixed width keeps scores lined up whether or not a row has a time. -->
+	<span class={[timeCell, "min-w-[3.2em]"]}>
+		{typeof time === "number" ? formatTime(time) : ""}
+	</span>
 {/snippet}
 
 <li
-	class={{ me: isMe, primary: !isMe && result.in_primary, fresh: isNew }}
+	class={[entering && "animate-row-in"]}
 	style:--r={Math.min(rank, 10)}
 	data-player={result.discord_id}
 >
-	{#if result.announcement}
-		<button
-			type="button"
-			class="row"
-			title="Show the Discord announcement"
-			{tabindex}
-			onclick={onopen}
-		>
-			{@render cells()}
-		</button>
-	{:else}
-		<div class="row">{@render cells()}</div>
-	{/if}
+	<RankRow
+		columns="grid-cols-[2rem_1fr_auto_auto] gap-2"
+		who={isMe ? "me" : result.in_primary ? "primary" : undefined}
+		title="Show the Discord announcement"
+		onclick={result.announcement ? onopen : undefined}
+		class={[isNew && "animate-row-fresh"]}
+		{tabindex}
+	>
+		{@render cells()}
+	</RankRow>
 </li>

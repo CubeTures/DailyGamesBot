@@ -23,19 +23,28 @@
 	info="The group records {stats.isMe(player) ? 'you' : 'they'} hold."
 >
 	{#if achievements.length}
-		<div class="achievements">
+		<div
+			class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,210px),1fr))] gap-x-2"
+		>
 			{#each achievements as { game, records } (game)}
-				<a href="#game-{game}">
+				<a
+					class="group flex items-start gap-3 rounded-xl py-2"
+					href="#game-{game}"
+				>
 					<GameIcon
 						game={GAMES[game]!}
 						size="small"
 					/>
-					<span>
-						<b>
+					<span class="grid min-w-0">
+						<b class="leading-[1.3] group-hover:underline">
 							{titleOf(game)}
-						</b>{#each records as record (record.kind)}<small>
+						</b>{#each records as record (record.kind)}<small
+								class="text-[0.8rem] text-muted"
+							>
 								{RECORD_TITLES[record.kind]}
-								<em>{stats.recordValue(record, game)}</em>
+								<em class="font-semibold text-ink not-italic">
+									{stats.recordValue(record, game)}
+								</em>
 							</small>{/each}
 					</span>
 				</a>

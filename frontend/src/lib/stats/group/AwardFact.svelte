@@ -20,6 +20,7 @@
 
 <script lang="ts">
 	import GameIcon from "#lib/shared/GameIcon.svelte";
+	import Fact from "../parts/Fact.svelte";
 	import Name from "../parts/Name.svelte";
 	import { GAMES, getStats, titleOf } from "../stats.svelte.ts";
 	import { plural } from "../text.ts";
@@ -60,9 +61,10 @@
 	{/if}
 {/snippet}
 
-<div>
+<div class="flex min-w-0 gap-3 wrap-anywhere">
 	{#if typeof award.game === "string"}
 		<a
+			class="flex-none"
 			href="#game-{award.game}"
 			aria-label={titleOf(award.game)}
 		>
@@ -72,23 +74,20 @@
 			/>
 		</a>
 	{:else}
-		<span
-			class="icon medium mono"
-			aria-hidden="true"
-		>
+		<GameIcon
 			{mark}
-		</span>
+			size="medium"
+		/>
 	{/if}
-	<div>
-		<small>
-			{title}{day === undefined ? "" : " · " + stats.formatDay(day)}
-		</small>
-		<b>
+	<Fact
+		label={title + (day === undefined ? "" : " · " + stats.formatDay(day))}
+	>
+		{#snippet value()}
 			{#if award.player}<Name
 					player={award.player}
 					link
 				/>{:else if award.game}{titleOf(award.game)}{/if}
-		</b>
-		<span>{@render line()}</span>
-	</div>
+		{/snippet}
+		{@render line()}
+	</Fact>
 </div>

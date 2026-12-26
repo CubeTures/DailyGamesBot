@@ -1,5 +1,6 @@
 <!-- @component A player's page (src/stats/player.py). -->
 <script lang="ts">
+	import Halves from "../parts/Halves.svelte";
 	import Name from "../parts/Name.svelte";
 	import PageHead from "../parts/PageHead.svelte";
 	import Panel from "../parts/Panel.svelte";
@@ -42,10 +43,16 @@
 
 {#snippet details()}
 	{#if reply.against && reply.against.won + reply.against.lost > 0}
-		<p class="against">
-			<span>You against <Name player={id} /></span><RecordBar
-				record={reply.against}
-			/><b>{wonLost(reply.against)}</b>
+		<p
+			class="mt-2.5 grid grid-cols-[minmax(0,auto)_minmax(80px,180px)_auto] items-center justify-start gap-3"
+		>
+			<span class="text-[0.88rem] wrap-anywhere text-muted">
+				You against <Name player={id} />
+			</span>
+			<RecordBar record={reply.against} />
+			<b class="whitespace-nowrap tabular-nums">
+				{wonLost(reply.against)}
+			</b>
 		</p>
 	{/if}
 {/snippet}
@@ -53,6 +60,7 @@
 {#snippet controls()}
 	<PlayerDropdown
 		label="Player"
+		class="max-w-[14em]"
 		players={reply.menu}
 		value={id}
 		onpick={(player) => (location.hash = "player-" + player)}
@@ -98,7 +106,7 @@
 		]}
 	/>
 </Panel>
-<div class="halves">
+<Halves>
 	<Calendar
 		{byDay}
 		{day}
@@ -109,22 +117,22 @@
 		{day}
 		results={byDay.get(day)!}
 	/>
-</div>
+</Halves>
 <GamesTable games={reply.games} />
-<div class="halves">
+<Halves>
 	<HeadToHead
 		player={id}
 		duels={reply.duels}
 	/>
-</div>
+</Halves>
 {#if reply.hours}
-	<div class="halves">
+	<Halves>
 		<Achievements
 			player={id}
 			achievements={reply.achievements}
 		/>
 		<Hours hours={reply.hours} />
-	</div>
+	</Halves>
 {:else}
 	<Achievements
 		player={id}
