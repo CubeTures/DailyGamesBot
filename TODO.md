@@ -7,9 +7,6 @@
 
 ## P1
 
-- Prettier background
-	- New style for each month!
-		- Slight variation for day of the week?
 - Speed (loading, computations) and efficiency (queries made, MBs transferred)
     - Remove auto-refreshing to just refresh on demand
     - Cached results instead of getting full result each time

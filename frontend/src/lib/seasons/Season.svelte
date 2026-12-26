@@ -33,11 +33,11 @@
 </script>
 
 <!-- Isolated, so what's behind the page's content is still above its color. The
-     padding is room for the scene, beyond what Page.svelte leaves. -->
+     padding is room for the strip and the scene, beyond what Page.svelte leaves. -->
 <div
 	class={[
 		"relative isolate min-h-dvh",
-		scenery && "pb-[86px] max-sm:pb-[102px]",
+		scenery && "pt-6 pb-[86px] max-sm:pt-7 max-sm:pb-[102px]",
 	]}
 	bind:clientWidth={width}
 >

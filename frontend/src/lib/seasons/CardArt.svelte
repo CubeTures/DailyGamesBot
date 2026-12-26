@@ -7,9 +7,8 @@
 	let { place }: { place: number } = $props();
 
 	const season = getSeason();
-	const art = $derived(place === season.crowded ? null : season.art);
-	const ornament = $derived(art?.cards[place]);
-	const caps = $derived(art?.caps);
+	const ornament = $derived(season.art?.cards[place]);
+	const caps = $derived(season.art?.caps);
 	let width = $state(0);
 </script>
 

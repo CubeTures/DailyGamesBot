@@ -1,21 +1,21 @@
-<!-- @component The month's symbol, left of what follows it in a row and taking no
-     room there. It goes in two places, and shows in the one there's room at. -->
+<!-- @component The month's symbol, among a title's controls and taking no room
+     there: left of what follows it, or on a phone at the right edge, up beside
+     the tagline. -->
 <script lang="ts">
 	import Art from "./Art.svelte";
 	import { getSeason } from "./season.svelte.ts";
 
-	let { place }: { place: "title" | "games" } = $props();
-
 	const season = getSeason();
 </script>
 
-<!-- Not just hidden in the other: a drawing has to show to be measured. -->
-{#if season.art && season.symbolAt === place}
-	<div class="relative size-0">
-		<div class="absolute inset-y-0 right-4 flex items-center">
+{#if season.art}
+	<div class="relative size-0 max-sm:order-last max-sm:ml-auto">
+		<div
+			class="absolute inset-y-0 right-4 flex items-center max-sm:right-0 max-sm:-translate-y-5"
+		>
 			<Art
 				part="symbol"
-				class={["season-symbol", place === "games" && "[zoom:0.62]"]}
+				class="season-symbol"
 				drawing={season.art.symbol()}
 			/>
 		</div>

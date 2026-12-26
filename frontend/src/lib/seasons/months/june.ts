@@ -171,22 +171,40 @@ const melon = () =>
 
 export default {
 	stripHeight: 380,
-	strip: () => {
+	strip: (width) => {
 		const roll = dice(33);
+		// The two sides mirror each other, so neither goes past the middle, by
+		// a leaf's reach. On a phone the leaves also keep off one another.
+		const end = width / 2 - 28;
+		const apart = width < 840 ? 42 : 0;
+		const placed: [number, number][] = [];
 		const clump = () =>
 			svg(
 				460,
 				380,
 				`<g opacity=".17">${range(16, () => {
 					const x = roll() * 420,
-						y = roll() * roll() * 260;
+						y = roll() * roll() * 260,
+						turn = roll() * 180;
+					// Its middle, as it's turned around a point below it.
+					const angle = (turn * Math.PI) / 180,
+						mx = x + 20 * Math.sin(angle),
+						my = y - 20 * Math.cos(angle);
+					if (
+						mx > end ||
+						placed.some(
+							([px, py]) => Math.hypot(mx - px, my - py) < apart
+						)
+					)
+						return "";
+					placed.push([mx, my]);
 					return oval(
 						x,
 						y - 20,
 						17,
 						8,
 						"var(--shade-leaf)",
-						`transform="rotate(${roll() * 180} ${x} ${y})"`
+						`transform="rotate(${turn} ${x} ${y})"`
 					);
 				})}</g>`
 			);

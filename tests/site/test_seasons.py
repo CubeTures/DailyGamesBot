@@ -10,7 +10,7 @@ from axe_playwright_python.sync_playwright import (  # pyright: ignore[reportMis
 from playwright.sync_api import Page, expect
 
 from tests.site import seed
-from tests.site.conftest import DESKTOP, PHONE, Site
+from tests.site.conftest import PHONE, Site
 from tests.site.pages import Launcher, Season, Stats
 
 MONTHS = [
@@ -72,14 +72,16 @@ OVER = """([them, it]) => {
 
 
 def _expect_room_for_the_symbol(page: Page, season: Season, width: int) -> None:
-    """It isn't on the tagline or the edit button, nor a card's decoration on
-    either of them."""
+    """It isn't on the tagline or a button, nor a card's decoration on it or the
+    edit button."""
     tagline = page.get_by_text("Play today's puzzles").element_handle()
+    stats = page.get_by_role("link", name="Stats", exact=True).element_handle()
     edit = Launcher(page).edit.element_handle()
     symbol = season.symbol.element_handle()
     cards = season.cards.element_handles()
     for them, it in (
         ([symbol], tagline),
+        ([symbol], stats),
         ([symbol], edit),
         (cards, edit),
         (cards, symbol),
@@ -156,20 +158,6 @@ def test_the_page_works_without_its_art(site: Site) -> None:
     expect(season.root).to_have_attribute("data-month", "april")
     expect(season.strip).to_have_count(0)
     expect(Launcher(page).card_link("Wordle")).to_be_visible()
-
-
-def test_the_symbol_makes_room_for_the_edit_mode_help(site: Site) -> None:
-    page = site.visit(size=PHONE)
-    season = _drawn(page, "march")
-    launcher = Launcher(page)
-    launcher.edit.click()
-    expect(season.symbol).to_have_count(0)
-    launcher.edit.click()
-    expect(season.symbol).to_be_visible()
-    # By the title it's in nothing's way.
-    page.set_viewport_size({"width": DESKTOP[0], "height": DESKTOP[1]})
-    launcher.edit.click()
-    expect(season.symbol).to_be_visible()
 
 
 def test_what_only_shows_for_a_moment_is_hidden_without_motion(site: Site) -> None:

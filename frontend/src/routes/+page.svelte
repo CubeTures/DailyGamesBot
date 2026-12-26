@@ -28,13 +28,16 @@
 
 <Season scenery>
 	<Page>
-		<PageHead
-			tagline="Play today's puzzles. We'll tell the group how you did."
-			beside
-		>
+		<PageHead big>
 			{#snippet title()}Daily Games<TicTacToe />{/snippet}
+			{#snippet details()}
+				<!-- The margin is for the month's symbol, at its right where the page is narrow. -->
+				<p class="mt-1.5 text-balance text-muted max-md:mr-24">
+					Play today's puzzles. We'll tell the group how you did.
+				</p>
+			{/snippet}
 			{#snippet controls()}
-				<SeasonSymbol place="title" />
+				<SeasonSymbol />
 				<!-- A page load, so the server checks the token. -->
 				<Button
 					href="/stats"

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import PenLine from "@lucide/svelte/icons/pen-line";
 	import { placesOf } from "#lib/seasons/places.ts";
-	import SeasonSymbol from "#lib/seasons/SeasonSymbol.svelte";
 	import { boot } from "#lib/shared/boot.ts";
 	import IconButton from "#lib/shared/IconButton.svelte";
 	import GameCard from "./GameCard.svelte";
@@ -32,7 +31,6 @@
 			</span>
 		{/if}
 		<div class="ml-auto flex items-center">
-			{#if !launcher.editing}<SeasonSymbol place="games" />{/if}
 			{#if launcher.viewer}
 				<IconButton
 					aria-pressed={launcher.editing}

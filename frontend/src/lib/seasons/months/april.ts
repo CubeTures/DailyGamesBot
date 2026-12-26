@@ -288,7 +288,8 @@ export default {
 		);
 	},
 	cards: {
-		0: corner("right:12px;top:3px", rainbow()),
+		// Clear of the edit button, which is above the card on a phone.
+		0: corner("left:64%;top:3px", rainbow()),
 		4: perch(68, frog()),
 		8: perch(66, puddle(24) + at(-2, -1, anim("bob", paperBoat()), 0.92)),
 		10: corner("left:52%;bottom:0", drops(3)),

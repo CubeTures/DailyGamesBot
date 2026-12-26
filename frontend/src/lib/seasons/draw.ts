@@ -16,7 +16,7 @@ export interface Month {
 	strip: (width: number) => string;
 	/** In px, if it hangs lower than most. */
 	stripHeight?: number;
-	/** By the title, or the "Games" heading where there's no room there. */
+	/** By the title. */
 	symbol: () => string;
 	/** A flat scene along the bottom of the page. */
 	footer: (width: number) => string;

@@ -15,7 +15,7 @@
 </script>
 
 <svg
-	class="pointer-events-none ml-4 inline-block size-[1.05em] overflow-visible fill-none stroke-[color-mix(in_oklab,var(--color-muted)_62%,var(--color-page))] align-[-0.2em] max-sm:ml-[11px]"
+	class="pointer-events-none ml-4 inline-block size-[1.05em] overflow-visible fill-none stroke-[color-mix(in_oklab,var(--color-muted)_62%,var(--color-page))] align-[-0.2em] max-sm:ml-3 max-sm:size-[1.2em] max-sm:align-[-0.26em]"
 	viewBox="-2.5 -2.5 45 45"
 	stroke-width="1.8"
 	stroke-linecap="round"

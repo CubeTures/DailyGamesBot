@@ -209,11 +209,11 @@ needs full type annotations. Its config is `[tool.pyright]` in
   button inside it.
 - **Seasons.** The launcher is dressed for the month of the viewer's own date
   (`launcher.today`, never the day of the scoreboard): page colors and a wash
-  (`data-month` on `<html>`), a strip along the top, a symbol by the title (by
-  the "Games" heading where there's no room), and a scene along the bottom.
+  (`data-month` on `<html>`), a strip along the top, a symbol by the title (on
+  a phone, beside the tagline and the Stats button under it), and a scene
+  along the bottom.
   About half the cards get a decoration, by their place among the games the
-  viewer hasn't hidden (`places.ts`); stacks, and the card right under the
-  symbol on a narrow page, go without.
+  viewer hasn't hidden (`places.ts`); stacks go without.
   The stats page has only the colors and particles: the rest is `Season`'s
   `scenery`, which it leaves out.
   With `npm run dev`, fields in the corner try out other months and days.
