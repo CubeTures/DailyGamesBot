@@ -6,6 +6,7 @@ import type {
 	IPlugin,
 	ISourceOptions,
 } from "@tsparticles/engine";
+import { canvasTop } from "./scroll.ts";
 
 type Options = NonNullable<ISourceOptions["particles"]>;
 
@@ -83,13 +84,13 @@ class Clearings implements IContainerPlugin {
 			const { particles, retina } = this.container;
 			const position = {
 				x: at.x * retina.pixelRatio,
-				y: at.y * retina.pixelRatio,
+				y: (at.y + scrollY - canvasTop()) * retina.pixelRatio,
 			};
 			add((particle) => particles.addParticle(position, particle), i);
 		}
 	}
 
-	/** Somewhere in view, or null if there's no room to be found. */
+	/** Somewhere on the screen, or null if there's no room to be found. */
 	private spot(
 		room: number,
 		anywhere: boolean
@@ -97,7 +98,7 @@ class Clearings implements IContainerPlugin {
 		const { size } = this.container.canvas;
 		const { pixelRatio } = this.container.retina;
 		const width = size.width / pixelRatio,
-			height = size.height / pixelRatio;
+			height = innerHeight;
 		const busy = anywhere
 			? []
 			: [...document.querySelectorAll(BUSY)].map((el) =>

@@ -236,9 +236,10 @@ DRAWN = """(canvas) => {
     const all = count();
     pen.globalCompositeOperation = "destination-in";
     pen.beginPath();
+    const at = canvas.getBoundingClientRect();
     for (const card of document.querySelectorAll("main .paper")) {
         const box = card.getBoundingClientRect();
-        pen.rect(box.x, box.y, box.width, box.height);
+        pen.rect(box.x - at.x, box.y - at.y, box.width, box.height);
     }
     pen.fill();
     return [all, count()];
@@ -304,18 +305,25 @@ def test_particles_scroll_with_the_page(site: Site) -> None:
     page = site.visit(now=_noon("september"), motion=True)
     season = _drawn(page, "september")
     _particles(page, season)
+    # From the top of the screen.
     top = """(canvas) => {
         const { width, height } = canvas;
         const pen = new OffscreenCanvas(width, height).getContext("2d");
         pen.drawImage(canvas, 0, 0);
         const { data } = pen.getImageData(0, 0, width, height);
         const first = data.findIndex((alpha, i) => i % 4 === 3 && alpha);
-        return Math.floor(first / 4 / width);
+        return Math.floor(first / 4 / width) + canvas.getBoundingClientRect().y;
     }"""
     # Nothing more is sketched meanwhile.
     page.clock.pause_at(_noon("september") + timedelta(minutes=1))
     before = season.particles.evaluate(top)
-    by = min(100, before - 10)
-    page.evaluate("(by) => scrollTo(0, by)", by)
+    page.evaluate("scrollTo(0, 100)")
+    # At once, without waiting for a frame to be drawn.
+    assert abs(season.particles.evaluate(top) - (before - 100)) <= 3
+    # Far enough for the canvas to be moved.
+    box = season.particles.locator("..")
+    placed = box.get_attribute("style")
+    page.evaluate("scrollTo(0, 300)")
     page.clock.run_for(50)
-    assert abs(season.particles.evaluate(top) - (before - by)) <= 3
+    assert box.get_attribute("style") != placed
+    assert abs(season.particles.evaluate(top) - (before - 300)) <= 3

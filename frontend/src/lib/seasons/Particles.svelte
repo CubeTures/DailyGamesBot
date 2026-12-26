@@ -1,4 +1,4 @@
-<!-- @component The month's particles, on a canvas fixed behind the page. There are
+<!-- @component The month's particles, on a canvas behind the page. There are
      none for whoever asked for less motion. -->
 <script lang="ts">
 	import { prefersReducedMotion } from "svelte/motion";
@@ -38,10 +38,15 @@
 	}
 </script>
 
-<!-- As high as a phone's screen ever is, so its toolbar doesn't resize it. -->
+<!-- The canvas is moved about in this, and is cut off where the page ends. -->
 <div
-	class="pointer-events-none fixed inset-x-0 top-0 -z-1 h-lvh dark:opacity-80"
+	class="pointer-events-none absolute inset-0 -z-1 overflow-clip dark:opacity-80"
 	data-season="particles"
 	aria-hidden="true"
-	{@attach run(particles)}
-></div>
+>
+	<!-- As high as a phone's screen ever is, so its toolbar doesn't resize it. -->
+	<div
+		class="h-lvh"
+		{@attach run(particles)}
+	></div>
+</div>

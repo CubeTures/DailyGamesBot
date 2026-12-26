@@ -16,7 +16,7 @@ import { loadSizeUpdater } from "@tsparticles/updater-size";
 import { loadWobbleUpdater } from "@tsparticles/updater-wobble";
 import { type AppearingOptions, clearings } from "./clearings.ts";
 import { kindOf } from "./kinds.ts";
-import { scrolling } from "./scroll.ts";
+import { canvasInStep, MARGIN, scrolling } from "./scroll.ts";
 import { shapes } from "./shapes.ts";
 import type { Particles } from "./spec.ts";
 
@@ -41,14 +41,21 @@ const ready = (async () => {
 	});
 })();
 
-/** Fills `el` with them, until the container it gives is destroyed. */
+/** Fills `el` with them, and MARGIN beyond its top and bottom, until the container
+    it gives is destroyed. */
 export async function start(
 	el: HTMLElement,
 	spec: Particles
 ): Promise<Container | undefined> {
 	await ready;
 	const { particles, appearing } = kindOf(spec);
-	const n = Math.ceil(spec.n * (el.clientWidth > 600 ? 1 : 0.5));
+	const { clientWidth, clientHeight } = el;
+	const n = spec.n * (clientWidth > 600 ? 1 : 0.5);
+	const height = clientHeight + 2 * MARGIN;
+	const canvas = canvasInStep();
+	canvas.className = "block size-full";
+	el.style.height = `calc(100% + ${2 * MARGIN}px)`;
+	el.append(canvas);
 	const options: ISourceOptions & AppearingOptions = {
 		fullScreen: { enable: false },
 		detectRetina: true,
@@ -59,9 +66,12 @@ export async function start(
 			paint: { fill: { enable: true, color: { value: "#7fa9b4" } } },
 			reduceDuplicates: true,
 			...particles,
-			number: { value: appearing ? 0 : n },
+			// As many on the screen, whatever there is beyond it.
+			number: {
+				value: appearing ? 0 : Math.ceil((n * height) / clientHeight),
+			},
 		},
-		...(appearing && { appearing: { ...appearing, n } }),
+		...(appearing && { appearing: { ...appearing, n: Math.ceil(n) } }),
 	};
-	return tsParticles.load({ element: el, options });
+	return tsParticles.load({ element: canvas, options });
 }

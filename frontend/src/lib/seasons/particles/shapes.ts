@@ -5,6 +5,7 @@ import type {
 	IShapeDrawer,
 	Particle,
 } from "@tsparticles/engine";
+import { canvasTop } from "./scroll.ts";
 
 const TAU = Math.PI * 2;
 const between = (min: number, max: number) => min + Math.random() * (max - min);
@@ -188,17 +189,20 @@ const bubble = drawer(
 		/** At what age. */
 		pops: between(3, 28),
 		popped: 0,
+		/** At what age it was blown. */
+		blown: -1,
 	}),
 	(pen, bubble, { particle, radius, pixelRatio, seconds }) => {
 		const { phase, pace, age } = bubble;
-		const { height } = pen.canvas;
-		const r = radius / pixelRatio;
+		const r =
+			(radius / pixelRatio) * Math.min(1, (age - bubble.blown) / 0.8);
 		const hue = phase * 50 + age * 14;
 		if (age > bubble.pops) bubble.popped += seconds * 4;
 		if (bubble.popped >= 1) {
-			// Another, from below.
+			// Another, anywhere: from below, few would get to the top.
 			particle.position.x = Math.random() * pen.canvas.width;
-			particle.position.y = height + radius;
+			particle.position.y = Math.random() * pen.canvas.height;
+			bubble.blown = age;
 			bubble.popped = 0;
 			bubble.pops = age + between(10, 28);
 			return;
@@ -248,8 +252,8 @@ const bubble = drawer(
 	}
 );
 
-/** For a trail, which stays put as the page scrolls (scroll.ts moves the rest). */
-const onPage = (y: number, pixelRatio: number) => y + scrollY * pixelRatio;
+/** For a trail, which stays put as the canvas is moved (scroll.ts moves the rest). */
+const onPage = (y: number, pixelRatio: number) => y + canvasTop() * pixelRatio;
 
 /** How long ago, in seconds, the end of a gust's ribbon was its head. */
 const RIBBON = 1.4;

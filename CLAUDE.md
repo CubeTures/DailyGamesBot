@@ -239,10 +239,12 @@ needs full type annotations. Its config is `[tool.pyright]` in
   0.03°: browsers snap upright things to whole pixels, so slow movement
   stutters without that. Movement stays small and slow, and what shows only
   for a moment has to be hidden by default, for reduced motion.
-  The particles are on a canvas fixed behind the page, but scroll with it
-  (`scroll.ts` moves them), and tsParticles is loaded only
-  for whoever hasn't asked for less motion. Its packages have to be of one exact
-  version, and its image shape isn't used, as it draws the SVG anew every frame.
+  The particles' canvas scrolls as part of the page, never `fixed`: browsers scroll
+  without waiting for scripts, so moving things to follow it stutters. It reaches
+  beyond the screen and is put elsewhere before that runs out (`scroll.ts`).
+  tsParticles is loaded only for whoever hasn't asked for less motion. Its packages
+  have to be of one exact version, and its image shape isn't used, as it draws the
+  SVG anew every frame.
 - **Weeks.** Two things on the launcher mark the day of the week, also by the
   viewer's own date and starting on Monday. Beside the title is a game of
   tic-tac-toe with a move a day. It's made from the week's number, so everyone
