@@ -26,6 +26,52 @@ def test_localize_cookies() -> None:
     ]
 
 
+def _edit(response: http.Response, old: bytes, accept: str = "gzip, br") -> None:
+    request = tutils.treq(headers=http.Headers(accept_encoding=accept))
+    with rewrite.editing_body(request, response):
+        # Uncompressed meanwhile, so that edits don't each compress it again.
+        assert "content-encoding" not in response.headers
+        rewrite.replace_in_body(response, [(old, b"new")])
+
+
+def _brotli(content: bytes) -> http.Response:
+    response = _response(content, "text/javascript")
+    response.encode("br")
+    return response
+
+
+def test_editing_body_sends_an_edited_one_as_gzip() -> None:
+    response = _brotli(b"old text")
+    _edit(response, b"old")
+    assert response.headers["content-encoding"] == "gzip"
+    assert response.content == b"new text"
+    assert response.headers["content-length"] == str(len(response.raw_content or b""))
+
+
+def test_editing_body_keeps_to_what_the_browser_accepts() -> None:
+    response = _brotli(b"old text")
+    _edit(response, b"old", accept="br")
+    assert "content-encoding" not in response.headers
+    assert response.raw_content == b"new text"
+
+
+def test_editing_body_leaves_an_unchanged_one_as_the_site_sent_it() -> None:
+    response = _brotli(b"text")
+    sent, headers = response.raw_content, response.headers.copy()
+    _edit(response, b"old")
+    assert response.raw_content == sent
+    assert response.headers == headers
+
+
+def test_editing_body_leaves_a_wrongly_labelled_one_alone() -> None:
+    response = _brotli(b"text")
+    response.raw_content = b"not brotli"
+    with rewrite.editing_body(tutils.treq(), response):
+        pass
+    assert response.headers["content-encoding"] == "br"
+    assert response.raw_content == b"not brotli"
+
+
 def test_origin_rewriter_rewrites_text_and_redirects() -> None:
     rewriter = rewrite.OriginRewriter("https://example.com", "http://localhost:8099")
     response = _response(

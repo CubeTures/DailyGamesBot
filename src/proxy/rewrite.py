@@ -1,6 +1,8 @@
 """Response rewrites that let a game work from a plain-HTTP localhost origin."""
 
 import re
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import cast
 
 from mitmproxy import http
@@ -16,6 +18,41 @@ _SECURE_PREFIXES = (b"__Secure-", b"__Host-")
 _TEXT_CONTENT_TYPES = ("html", "javascript", "json", "css", "text/")
 
 
+@contextmanager
+def editing_body(request: http.Request, response: http.Response) -> Generator[None]:
+    """Keeps a text response's body uncompressed while it's edited, and
+    compresses it with gzip afterwards if anything changed.
+
+    Otherwise mitmproxy compresses it again at every edit, as the site did.
+    For Brotli that takes over a second per megabyte, during which the proxy
+    does nothing else, for any player.
+    """
+    encoding = cast(str | None, response.headers.get("content-encoding"))
+    compressed = response.raw_content
+    if not encoding or not compressed or not _is_type(response, _TEXT_CONTENT_TYPES):
+        yield
+        return
+    try:
+        response.decode()
+    except ValueError:  # not what its header says
+        yield
+        return
+    content = response.raw_content
+    yield
+    if response.raw_content == content:
+        response.headers["content-encoding"] = encoding
+        response.raw_content = compressed
+        if "content-length" in response.headers:
+            response.headers["content-length"] = str(len(compressed))
+    elif "gzip" in request.headers.get("accept-encoding", ""):
+        response.encode("gzip")
+
+
+def _is_type(response: http.Response, content_types: tuple[str, ...]) -> bool:
+    content_type = cast(str, response.headers.get("content-type", ""))
+    return any(t in content_type for t in content_types)
+
+
 def replace_in_body(
     response: http.Response,
     replacements: list[tuple[bytes, bytes]],
@@ -23,8 +60,7 @@ def replace_in_body(
 ) -> None:
     """Apply byte replacements to a response whose Content-Type contains one
     of `content_types`."""
-    content_type = cast(str, response.headers.get("content-type", ""))
-    if not any(t in content_type for t in content_types):
+    if not _is_type(response, content_types):
         return
     original = content = response.content
     if not content:

@@ -2,9 +2,10 @@
 answer list to learn. A nonsense answer is just rejected ("no echo"); a round
 is only missed when its 25s clock runs out. So each round tries answers from
 a small bank, picked by keywords in the prompt, until one is accepted, and a
-round where none is just times out. Which ones land varies by day (most days
-some do and some don't), so the expected fields come from the server's own
-/api/submit responses.
+round where none is just times out. As it does, the game submits what's left
+in the box, or the correction it offered for that, which may be accepted after
+all. Which ones land varies by day (most days some do and some don't), so the
+expected fields come from the server's own /api/submit responses.
 """
 
 import re
@@ -138,9 +139,8 @@ def _today(player: Player) -> dict[str, Any]:
     return res.json()
 
 
-def _answer(player: Player, prompt: str) -> dict[str, Any] | None:
-    """Try candidates until one is accepted or the clock runs out; the
-    accepted /api/submit response, if any."""
+def _try_answers(player: Player, prompt: str) -> None:
+    """Try candidates until one is accepted or the clock runs out."""
     page = player.page
     box = page.get_by_role("textbox", name="Your answer")
     # Stop well before the 25s clock: an answer the server accepts just as
@@ -148,17 +148,21 @@ def _answer(player: Player, prompt: str) -> dict[str, Any] | None:
     deadline = time.monotonic() + ANSWER_SECS
     for candidate in _candidates(prompt):
         if time.monotonic() > deadline or not box.is_visible():
-            return None
+            return
         try:
             with page.expect_response(_is_submit, timeout=8000) as info:
                 box.fill(candidate)
                 page.keyboard.press("Enter")
-            body = info.value.json()
+            if info.value.json().get("accepted"):
+                return
         except Exception:
-            return None  # the round ended mid-answer
-        if body.get("accepted"):
-            return body
-    return None
+            return  # the round ended mid-answer
+
+
+def _accepted(submits: list[Response]) -> dict[str, Any] | None:
+    """The accepted one of a round's /api/submit responses, if any."""
+    bodies: list[dict[str, Any]] = [response.json() for response in submits]
+    return next((body for body in bodies if body.get("accepted")), None)
 
 
 def _is_submit(response: Response) -> bool:
@@ -169,6 +173,8 @@ def _dive(player: Player, answer_rounds: set[int]) -> list[dict[str, Any] | None
     """Play every round, answering those in `answer_rounds` and letting the
     others time out; each round's accepted submit response (None for a miss)."""
     page = player.page
+    submits: list[Response] = []
+    page.on("response", lambda r: submits.append(r) if _is_submit(r) else None)
     prompts = [p["text"] for p in _today(player)["prompts"]]
     page.get_by_role("button", name="▼ BEGIN DESCENT ▼").click(
         force=True
@@ -177,16 +183,18 @@ def _dive(player: Player, answer_rounds: set[int]) -> list[dict[str, Any] | None
     accepted: list[dict[str, Any] | None] = []
     for n, prompt in enumerate(prompts):
         box.wait_for(timeout=20000)
-        result = _answer(player, prompt) if n in answer_rounds else None
-        accepted.append(result)
-        if result is None:
-            box.wait_for(state="hidden", timeout=40000)  # let the clock run out
+        submits.clear()
+        if n in answer_rounds:
+            _try_answers(player, prompt)
+        # Once one is accepted, or the clock has run out.
+        box.wait_for(state="hidden", timeout=40000)
         # The last round's button surfaces to the results, which is when the
         # day is recorded.
         last = n == len(prompts) - 1
-        page.get_by_role("button", name="SURFACE ▲" if last else "DESCEND ▼").click(
-            force=True, timeout=20000
-        )
+        onward = page.get_by_role("button", name="SURFACE ▲" if last else "DESCEND ▼")
+        onward.wait_for(timeout=20000)
+        accepted.append(_accepted(submits))
+        onward.click(force=True)
     return accepted
 
 

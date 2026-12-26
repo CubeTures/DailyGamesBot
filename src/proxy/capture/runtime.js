@@ -21,6 +21,7 @@
   var MAX_LOG_ENTRIES = 50;
   // Captured before wrapping, so reporting a result doesn't trip triggers.
   var originalFetch = window.fetch ? window.fetch.bind(window) : null;
+  var originalSetItem = Storage.prototype.setItem;
 
   function parseJson(value) {
     if (value == null) return value;
@@ -92,8 +93,8 @@
   var TIMER_KEY = "__dgb_timer";
 
   function saveTimer(timer) {
-    // Through the prototype, so the setItem wrapper below doesn't schedule a check.
-    try { Storage.prototype.setItem.call(localStorage, TIMER_KEY, JSON.stringify(timer)); } catch (e) { /* storage unavailable */ }
+    // Not through the setItem wrapper below, so it doesn't schedule a check.
+    try { originalSetItem.call(localStorage, TIMER_KEY, JSON.stringify(timer)); } catch (e) { /* storage unavailable */ }
   }
 
   // {day, start (epoch ms), played (input seen since)} for today's game day,
@@ -220,13 +221,12 @@
     } else {
       observeDom();
     }
-    ["localStorage", "sessionStorage"].forEach(function (name) {
-      try {
-        var store = window[name];
-        var setItem = store.setItem.bind(store);
-        store.setItem = function (key, value) { setItem(key, value); scheduleCheck(); };
-      } catch (e) { /* storage unavailable */ }
-    });
+    // On the prototype: assigning to localStorage.setItem replaces it only in
+    // Chrome, and there and in Safari also saves an item of that name.
+    Storage.prototype.setItem = function (key, value) {
+      originalSetItem.call(this, key, value);
+      scheduleCheck();
+    };
   }
 
   if (pageTriggers.length) watchPage();

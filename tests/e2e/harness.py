@@ -70,7 +70,9 @@ class Player:
         game through its card's link, which sets the dgb_token cookie on the
         game's subdomain."""
         self.page.goto(f"{LAUNCHER_URL}/?token={self.token}")
-        card_link = self.page.locator(f'a.card-link[href^="{self.game.local_origin}/"]')
+        card_link = self.page.locator(
+            f'[data-game="{self.game.name}"] a[href^="{self.game.local_origin}/"]'
+        )
         enter_url = card_link.get_attribute("href") or ""
         assert f"token={self.token}" in enter_url, enter_url
         self.page.goto(enter_url, wait_until="domcontentloaded")

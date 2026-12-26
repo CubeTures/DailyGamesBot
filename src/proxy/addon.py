@@ -77,9 +77,10 @@ def response(flow: http.HTTPFlow) -> None:
         return
     rewrite.strip_blocking_headers(flow.response)
     rewrite.localize_cookies(flow.response)
-    _origin_rewriters[game.name].apply(flow.response)
-    inject_script_tag(flow.response, game)
-    _hooks[game.name].response(flow)
+    with rewrite.editing_body(flow.request, flow.response):
+        _origin_rewriters[game.name].apply(flow.response)
+        inject_script_tag(flow.response, game)
+        _hooks[game.name].response(flow)
 
 
 def websocket_message(flow: http.HTTPFlow) -> None:
