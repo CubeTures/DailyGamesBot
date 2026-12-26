@@ -1,6 +1,9 @@
+import re
+from pathlib import Path
+
 import pytest
 
-from src.games.loader import ConfigError, check_modes, modes_of
+from src.games.loader import ConfigError, check_modes, load_game, modes_of
 from src.games.models import Game
 
 
@@ -54,3 +57,62 @@ def test_modes_stack_under_the_game_they_are_modes_of() -> None:
 def test_check_modes_rejects(games: list[Game]) -> None:
     with pytest.raises(ConfigError):
         check_modes(_games(*games))
+
+
+_CONFIG = 'name = "g"\norigin = "https://example.com"\n'
+_TRIGGER = '[[triggers]]\nname = "t"\ntype = "page"\n'
+_FIELDS = "export default { puzzle_id: 1 };\n"
+
+
+def _write(tmp_path: Path, files: dict[str, str]) -> Path:
+    game_dir = tmp_path / "g"
+    game_dir.mkdir()
+    for name, text in files.items():
+        (game_dir / name).write_text(text)
+    return game_dir
+
+
+def test_loads_a_game(tmp_path: Path) -> None:
+    files = {
+        "config.toml": _CONFIG + 'icon = "icon.png"\n' + _TRIGGER,
+        "vars.js": "const x = 1;",
+        "fields.js": _FIELDS,
+        "announcement.j2": "{{ player }}",
+        "icon.png": "",
+    }
+    game_dir = _write(tmp_path, files)
+    game = load_game(game_dir)
+    assert (game.vars_js, game.fields_js) == ("const x = 1;", _FIELDS)
+    assert game.announcement_template == "{{ player }}"
+    assert game.icon_path == game_dir / "icon.png"
+
+
+@pytest.mark.parametrize(
+    ("files", "error"),
+    [
+        ({}, "missing config.toml"),
+        ({"config.toml": "name ="}, "g/config.toml: "),
+        ({"config.toml": _CONFIG + "typo = 1"}, "typo: "),
+        ({"config.toml": _CONFIG.replace('"g"', '"h"')}, "match the directory"),
+        ({"config.toml": _CONFIG, "field.js": ""}, "unexpected field.js"),
+        ({"config.toml": _CONFIG + 'icon = "i.png"'}, "i.png doesn't exist"),
+        ({"config.toml": _CONFIG + _TRIGGER}, "triggers but no fields.js"),
+        ({"config.toml": _CONFIG, "fields.js": _FIELDS}, "but no triggers"),
+        (
+            {"config.toml": _CONFIG + _TRIGGER, "fields.js": "({ puzzle_id: 1 })"},
+            "export default",
+        ),
+        (
+            {"config.toml": _CONFIG + _TRIGGER, "fields.js": "export default {};"},
+            "must include puzzle_id",
+        ),
+        (
+            {"config.toml": _CONFIG, "announcement.j2": "{% if %}"},
+            "g/announcement.j2: ",
+        ),
+        ({"config.toml": _CONFIG, "started.j2": "hi"}, "isn't coop"),
+    ],
+)
+def test_load_game_rejects(tmp_path: Path, files: dict[str, str], error: str) -> None:
+    with pytest.raises(ConfigError, match=re.escape(error)):
+        load_game(_write(tmp_path, files))

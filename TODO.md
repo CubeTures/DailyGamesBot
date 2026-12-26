@@ -7,10 +7,6 @@
 
 ## P1
 
-- Tailwind
-- More unit tests
-- More e2e tests, but for the site not for games
-	- Convert the playwright python to javascript
 - Prettier background
 	- New style for each month!
 		- Slight variation for day of the week?
@@ -28,6 +24,8 @@
 
 ## P3
 
+- Favorites
+	- Turns out people don't like to hide things completely
 - Does the bell (roles) even still work properly with multiple servers?
 - Help button in top right to explain features
 - Send notifications when running out on time as a reminder to play

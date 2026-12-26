@@ -46,9 +46,8 @@ async def sync_subscriptions(servers: list[discord.Guild]) -> None:
         registered = await asyncio.to_thread(guilds.of_player, sub.discord_id)
         ids = {guild.id for guild in registered}
         applied = [await _apply(g, sub) for g in servers if str(g.id) in ids]
-        if not all(applied):
-            return  # Try again next loop.
-        await asyncio.to_thread(subscriptions.mark_synced, sub)
+        if all(applied):  # Or else try again next loop.
+            await asyncio.to_thread(subscriptions.mark_synced, sub)
 
 
 async def _apply(guild: discord.Guild, sub: subscriptions.Subscription) -> bool:

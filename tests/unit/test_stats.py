@@ -185,6 +185,53 @@ def test_the_biggest_upset_is_found_without_comparing_every_pair() -> None:
     )
 
 
+def _award(kind: str, m: Measure, start: int = 0) -> dict[str, Any] | None:
+    span = view.Span(start=start, end=m.last, days=m.days - start)
+    return next((a for a in awards(m, span, elo.rate(m)) if a["kind"] == kind), None)
+
+
+def test_most_improved_is_against_ones_own_earlier_results() -> None:
+    # Player a gets better in the second half, b was always the best.
+    results = [_result("a", 9 if d < 10 else 2, day=d) for d in range(20)]
+    results += [_result("b", 1, day=d) for d in range(20)]
+    improved = _award("improved", _measure(results, days=20), start=10)
+    assert improved is not None and improved["player"] == "a"
+    # Too few results before to say.
+    assert _award("improved", _measure(results, days=20), start=5) is None
+
+
+def test_photo_finish_is_the_closest_tie_in_a_game_that_times_itself() -> None:
+    def times(game: str, day: int, first: float, second: float) -> list[Result]:
+        return [
+            _result("a", 5, game=game, day=day, time=first),
+            _result("b", 5, game=game, day=day, time=second),
+        ]
+
+    close = times("high", 0, 60, 70) + times("high", 1, 63, 60)
+    photo = _award("photo", _measure(close + times("low", 2, 60, 61), days=3))
+    assert photo is not None
+    assert (photo["day"], photo["player"], photo["other"]) == (1, "b", "a")
+    assert photo["seconds"] == 3
+    # Not when it's won on score, or by too long.
+    apart = [_result("a", 6, game="high", time=60), _result("b", 5, "high", time=61)]
+    assert _award("photo", _measure(apart)) is None
+    assert _award("photo", _measure(times("high", 0, 60, 76))) is None
+
+
+def test_all_rounder_and_fullest_puzzle_need_three() -> None:
+    results = [_result("a", 1, game=g) for g in ("low", "high")]
+    results += [_result("b", 2, day=d) for d in range(2)]
+    assert _award("allrounder", _measure(results, days=2)) is None
+    results = [_result(r.player, r.score, r.game, r.day) for r in results]
+    results += [_result("a", 1, game="third"), _result("c", 3)]
+    m = _measure(results, days=2)
+    assert _award("allrounder", m) == {"kind": "allrounder", "player": "a", "games": 3}
+    fullest = _award("fullest", m)
+    assert fullest is not None
+    assert (fullest["game"], fullest["day"]) == ("low", 0)
+    assert (fullest["players"], fullest["winner"]) == (3, "a")
+
+
 def _labels(name: str, data: dict[str, Any]) -> list[str]:
     game = GAMES_BY_NAME[name]
     assert game.stats.split

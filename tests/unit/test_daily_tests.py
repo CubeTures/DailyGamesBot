@@ -1,10 +1,21 @@
+import asyncio
+import zipfile
+from pathlib import Path
+from typing import Any
+from unittest.mock import AsyncMock
+
+import pytest
+
+from src.discord_bot import daily_tests
 from src.discord_bot.daily_tests import (
     CAPTURE_DEGRADED,
     DRIVERS_DEGRADED,
     Degraded,
     SuiteRun,
+    attachments,
     parse_junit,
     report,
+    run_and_report,
 )
 
 JUNIT = """<?xml version="1.0" encoding="utf-8"?>
@@ -105,3 +116,37 @@ def test_report_fits_a_message() -> None:
     many = [Degraded(f"t.py::test_{i}", "failed", "x" * 300) for i in range(50)]
     text = report([SuiteRun("live", 1, "", 50, many)])
     assert text is not None and len(text) <= 2000 and "more; see the logs" in text
+
+
+def test_attaches_artifacts_but_not_traces(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(daily_tests, "ARTIFACTS_DIR", tmp_path / "artifacts")
+    game_dir = tmp_path / "artifacts" / "wordle"
+    game_dir.mkdir(parents=True)
+    for name in ("page.png", "trace.zip"):
+        (game_dir / name).write_text("x")
+    failed = [Degraded("t", "failed", "", capture=False)]
+    run = SuiteRun("live", 1, "output", 1, failed)
+
+    log, artifacts = attachments([run])
+    assert (log.filename, log.fp.read()) == ("live-tests.log", b"output")
+    with zipfile.ZipFile(artifacts.fp) as archive:
+        assert archive.namelist() == ["wordle/page.png"]
+
+    # Left out when they'd make the message too big to send.
+    monkeypatch.setattr(daily_tests, "MAX_ATTACHMENTS_BYTES", 10)
+    assert [f.filename for f in attachments([run])] == ["live-tests.log"]
+
+
+@pytest.mark.parametrize(("returncode", "posts"), [(0, 0), (None, 1)])
+def test_posts_only_when_something_is_wrong(
+    returncode: int | None, posts: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run_suite(name: str, _marker: str) -> SuiteRun:
+        return SuiteRun(name, returncode, "output", 1)
+
+    monkeypatch.setattr(daily_tests, "run_suite", run_suite)
+    channel: Any = AsyncMock()
+    asyncio.run(run_and_report(channel))
+    assert channel.send.await_count == posts

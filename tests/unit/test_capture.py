@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+from datetime import UTC, datetime
 from typing import cast
 
 import pytest
@@ -57,6 +58,34 @@ def test_rejects_reset_tokens() -> None:
     flow = _post(WORDLE, {"puzzle_id": "1", "fields": {}}, old)
     assert flow.response and flow.response.status_code == 400
     assert results.unannounced() == []
+
+
+def test_details_it_cannot_read_do_not_lose_a_result() -> None:
+    body: dict[str, object] = {
+        "puzzle_id": "1",
+        "fields": {},
+        "game_day": "soon",
+        "trigger": 5,
+    }
+    before = WORDLE.reset.day_at(datetime.now(UTC))
+    _post(WORDLE, body)
+    after = WORDLE.reset.day_at(datetime.now(UTC))
+    [saved] = results.unannounced()
+    assert saved.game_day in (before, after)
+
+
+def test_saves_text_cut_off_inside_an_emoji() -> None:
+    # json.dumps() escapes the half as the browser does.
+    flow = _post(WORDLE, {"puzzle_id": "1", "fields": {"text": "hi \ud83d"}})
+    assert flow.response and flow.response.status_code == 200
+
+
+@pytest.mark.parametrize("path", ["/__dgb/result", "/__dgb/start"])
+def test_reports_must_be_posted(path: str) -> None:
+    flow = tflow.tflow()
+    flow.request.path = path
+    assert handle_capture_request(flow, WORDLE)
+    assert flow.response and flow.response.status_code == 405
 
 
 @pytest.mark.parametrize(
@@ -117,6 +146,14 @@ def test_enter_sets_cookie_and_redirects_within_game(to: str, location: str) -> 
     assert set_cookie.startswith(f"dgb_token={token}; Path=/; HttpOnly;")
 
 
+@pytest.mark.parametrize("to", ["/%09/evil.com", "/%0a/evil.com", "/x%0d%0aX-Evil:1"])
+def test_enter_keeps_control_characters_out_of_the_redirect(to: str) -> None:
+    """Browsers drop tabs and line breaks from a URL, leaving `//evil.com`; a
+    line break also ends the header."""
+    response = _enter(f"?token={players.token_for('42')}&to={to}")
+    assert response.headers["location"] == WORDLE.landing_path
+
+
 def test_enter_404s_without_a_working_token() -> None:
     old = players.token_for("7")
     players.reset_token("7")
@@ -134,6 +171,22 @@ def test_injects_script_tag_into_head() -> None:
         b'<html><head lang=en><script src="/__dgb/capture.js"></script>'
         b"<title>x</title></head>"
     )
+
+
+@pytest.mark.parametrize(
+    ("status", "content_type", "body"),
+    [
+        (404, "text/html", b"<head>"),
+        (200, "application/json", b'"<head>"'),
+        (200, "text/html", b"<p>a fragment</p>"),
+    ],
+)
+def test_leaves_other_responses_without_the_script(
+    status: int, content_type: str, body: bytes
+) -> None:
+    response = http.Response.make(status, body, {"Content-Type": content_type})
+    inject_script_tag(response, WORDLE)
+    assert response.content == body
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")

@@ -1,9 +1,11 @@
-from datetime import date
+from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
+from sqlalchemy.dialects import sqlite
 from sqlalchemy.exc import IntegrityError
 
 from src.store import guilds, hidden_games, players, results, subscriptions
+from src.store.types import UtcDateTime
 
 
 def _result(puzzle_id: str = "p1", discord_id: str = "1") -> results.NewResult:
@@ -180,3 +182,16 @@ def test_rows_must_refer_to_ones_that_exist() -> None:
     [result] = results.unannounced()
     with pytest.raises(IntegrityError):
         results.mark_announced_in(result.id, "no such server")
+
+
+def test_times_need_a_timezone_and_come_back_in_utc() -> None:
+    column, dialect = UtcDateTime(), sqlite.dialect()
+    noon = datetime(2026, 1, 1, 12)
+    with pytest.raises(ValueError, match="without a timezone"):
+        column.process_bind_param(noon, dialect)
+    eastern = noon.replace(tzinfo=timezone(timedelta(hours=-5)))
+    stored = column.process_bind_param(eastern, dialect)
+    assert stored is not None and stored.hour == 17
+    # SQLite gives it back without its timezone.
+    read = column.process_result_value(stored.replace(tzinfo=None), dialect)
+    assert read is not None and read == eastern and read.tzinfo is UTC

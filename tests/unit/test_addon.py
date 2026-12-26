@@ -81,3 +81,40 @@ def test_websocket_history_is_dropped_but_the_latest_message_kept() -> None:
     latest = flow.websocket.messages[-1]
     addon.websocket_message(flow)
     assert flow.websocket.messages == [latest]
+
+
+def test_makes_a_games_page_work_from_its_subdomain() -> None:
+    flow = _request_to("wordle.localhost:8080", "/games/wordle/index.html")
+    flow.response = http.Response.make(
+        200,
+        b'<head><a href="https://www.nytimes.com/x">',
+        {
+            "Content-Type": "text/html",
+            "X-Frame-Options": "DENY",
+            "Content-Security-Policy": "default-src 'self'",
+            "Strict-Transport-Security": "max-age=1",
+            "Set-Cookie": "a=1; Domain=.nytimes.com; Secure",
+        },
+    )
+    addon.response(flow)
+    assert flow.response.content == (
+        b'<head><script src="/__dgb/capture.js"></script>'
+        b'<a href="http://wordle.localhost:8080/x">'
+    )
+    assert flow.response.headers["set-cookie"] == "a=1"
+    for header in (
+        "x-frame-options",
+        "content-security-policy",
+        "strict-transport-security",
+    ):
+        assert header not in flow.response.headers
+
+
+def test_leaves_the_launchers_responses_alone() -> None:
+    flow = _request_to("localhost:8080")
+    page = b'<head><a href="https://www.nytimes.com/x">'
+    headers = {"Content-Type": "text/html", "X-Frame-Options": "DENY"}
+    flow.response = http.Response.make(200, page, headers)
+    addon.response(flow)
+    assert flow.response.content == page
+    assert flow.response.headers["x-frame-options"] == "DENY"

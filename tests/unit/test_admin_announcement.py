@@ -1,7 +1,7 @@
 import asyncio
 from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock
 
 import discord
 from discord import app_commands
@@ -12,6 +12,7 @@ from src.discord_bot.admin_announcement import (
     post_everywhere,
 )
 from src.discord_bot.channels import ResultsChannels
+from tests.unit import fake_discord
 
 ADMIN_CHANNEL_ID = 42
 
@@ -22,12 +23,12 @@ def _channel(guild_id: int, name: str, error: Exception | None = None) -> Any:
     )
 
 
-def _forbidden() -> discord.Forbidden:
-    return discord.Forbidden(cast(Any, Mock(status=403, reason="")), "Missing Access")
-
-
 def test_posts_in_every_channel_despite_a_failure() -> None:
-    a, b, c = _channel(1, "A"), _channel(2, "B", _forbidden()), _channel(3, "C")
+    a, b, c = (
+        _channel(1, "A"),
+        _channel(2, "B", fake_discord.forbidden()),
+        _channel(3, "C"),
+    )
     channels = cast(ResultsChannels, {1: a, 2: b, 3: c})
 
     summary = asyncio.run(post_everywhere(channels, "Down\nat noon"))

@@ -8,6 +8,7 @@ import pytest
 
 from src.games.loader import ConfigError, load_game
 from src.games.registry import GAMES_BY_NAME
+from src.games.schema import SCHEMA_PATH, json_schema
 from src.settings import REPO_ROOT
 
 SHORTCODES: set[str] = set(
@@ -38,3 +39,9 @@ def test_a_stats_panel_must_read_a_reported_field(tmp_path: Path) -> None:
     )
     with pytest.raises(ConfigError, match="typo"):
         load_game(game_dir)
+
+
+def test_the_schema_is_up_to_date() -> None:
+    assert json.loads(SCHEMA_PATH.read_text()) == json_schema(), (
+        "run `uv run python3 -m src.games`"
+    )

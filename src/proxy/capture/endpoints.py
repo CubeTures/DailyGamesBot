@@ -137,8 +137,15 @@ def _enter(request: http.Request, game: Game) -> http.Response:
     if not _COOKIE_VALUE_RE.fullmatch(token) or not _is_working_token(token):
         return not_found()
     to = params.get("to", "")
-    # Only a path on this game, not another site.
-    if not to.startswith("/") or to.startswith("//") or "\\" in to:
+    # Only a path on this game, not another site. Browsers drop tabs and line
+    # breaks from a URL, so "/\t/evil.com" is one too, and a line break would
+    # end the header.
+    if (
+        not to.startswith("/")
+        or to.startswith("//")
+        or "\\" in to
+        or not to.isprintable()
+    ):
         to = game.landing_path
     headers = {"Location": to, "Set-Cookie": token_cookie(token), **_NO_STORE}
     return http.Response.make(302, b"", headers)
