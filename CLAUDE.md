@@ -22,8 +22,10 @@ npm run check                    # in frontend/: types and Svelte's checks
 npm run format                   # in frontend/: format with Prettier (format:check only checks)
 npm run lint                     # in frontend/: ESLint
 npm test                         # in frontend/: unit tests of the pages' logic
-uv run pytest                    # offline unit and site tests + every game has a driver
-uv run pytest tests/site         # the launcher and stats pages, in Chrome
+uv run pytest tests/unit tests/e2e  # offline unit tests + every game has a driver (10s)
+uv run pytest tests/site         # the launcher and stats pages, in Chrome (3 min)
+uv run pytest -m seasons         # their looks in every month, in Chrome (3.5 min)
+uv run pytest -m 'not live'      # all of the above (7 min; rarely needed)
 uv run pytest -m live            # play every game live and check its capture
 uv run pytest -m live -k wordle --headed   # one game, watching the browser
 ```
@@ -44,7 +46,14 @@ Run all of these and fix anything they report:
 uv run ruff format --check --diff
 uv run ruff check
 uv run pyright --level error
+uv run pytest tests/unit tests/e2e
 ```
+
+The tests in Chrome are slow, so run only those the change can affect. While
+working, run single files or tests (`uv run pytest tests/site/test_stats.py`,
+`-k <name>`); run the wider set below once, when the change is done, and after
+fixing a failure rerun only what failed. Don't run everything offline
+(`-m 'not live'`) unless asked: the bot's daily run does.
 
 If `games/` or `src/games/` changed, also run
 `uv run python3 -m src.games`. It regenerates `games/schema.json`;
@@ -54,7 +63,11 @@ or the capture runtime changed, run that game's live tests
 
 If the launcher or stats pages (`frontend/`) or their server (`src/launcher/`)
 changed, run `npm run format`, `npm run lint`, `npm run check`, `npm test` and
-`npm run build` in `frontend/`, then `uv run pytest tests/site`.
+`npm run build` in `frontend/`, then `uv run pytest tests/site`. A new entry in
+`shortcodes.json` needs only the unit tests. If the months' or week's looks
+(`frontend/src/lib/seasons/`, `frontend/src/lib/week/`), the theme
+(`layout.css`) or the pages' headers or layout changed, also run
+`uv run pytest -m seasons` (not part of `tests/site` by default).
 
 Pyright runs in strict mode against `src/` and `tests/`, so every function
 needs full type annotations. Its config is `[tool.pyright]` in
@@ -127,7 +140,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
   (`admin_announcement.py`), username lookups (`player_names.py`), game roles
   (`roles.py`), results channel lookups (`channels.py`), the daily test run
   (`daily_tests.py`)
-- `src/announce.py`: renders a result's `announcement.j2`
+- `src/announce.py`: renders a result's `announcement.j2`, and has the emoji
+  each month's announcements open with (`MONTH_EMOJI`)
 - `tests/unit/`: offline tests of the store, rewrites, capture endpoints,
   announcements and launcher API, each on a scratch database
 - `tests/site/`: offline tests of the launcher and stats pages in Chrome: what

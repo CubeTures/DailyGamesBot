@@ -53,7 +53,7 @@ def test_results_api(launcher: str) -> None:
     [row] = body
     assert row["game"] == "wordle"
     assert row["discord_id"] == "7"
-    assert row["announcement"].startswith(":sun_with_face:")
+    assert row["announcement"].startswith(":jack_o_lantern:")
     assert _get(f"{launcher}/api/results?day=2026-10-09&token={token}&guild=g") == (
         200,
         [],

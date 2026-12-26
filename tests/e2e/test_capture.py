@@ -10,11 +10,12 @@ and __dgb.status() under tests/e2e/.artifacts/ (see conftest.py).
 
 import json
 import urllib.request
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
 
+from src import announce
 from src.games.models import Game
 from src.games.registry import GAMES_BY_NAME
 from src.settings import LAUNCHER_URL
@@ -69,17 +70,18 @@ def _check_row(player: Player, row: Row, expected: dict[str, Any]) -> None:
         problems.append(f"  {len(player.rows())} rows saved, expected 1")
 
     # The launcher serves the same announcement the bot posts. Every game's
-    # template opens with :sun_with_face:; the generic fallback (used when the template
-    # throws) doesn't.
+    # template opens with the month's emoji; the generic fallback (used when
+    # the template throws) doesn't.
     shown = [
         r
         for r in _launcher_results(row.game_day, player.token)
         if r["discord_id"] == player.discord_id and r["game"] == game.name
     ]
+    season = announce.season(date.fromisoformat(row.game_day))
     announcement = shown[0]["announcement"] if shown else None
     if not shown:
         problems.append("  not in the launcher's /api/results for its game day")
-    elif not announcement or not announcement.startswith(":sun_with_face:"):
+    elif not announcement or not announcement.startswith(season):
         problems.append(
             f"  announcement fell back to the generic one (template error?):\n"
             f"    {announcement!r}"

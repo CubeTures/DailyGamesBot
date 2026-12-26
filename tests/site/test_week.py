@@ -113,6 +113,7 @@ header p { color: transparent !important; width: fit-content; }
 """
 
 
+@pytest.mark.seasons
 @pytest.mark.parametrize("month", range(1, 13))
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_tagline_can_be_read_in_any_light(

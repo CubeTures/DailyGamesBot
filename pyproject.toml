@@ -60,6 +60,11 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-# The live tests play every game on the real sites; run them with -m live.
-addopts = "-m 'not live'"
-markers = ["live: plays a game on its real site through the proxy (slow, needs network)"]
+# The live tests play every game on the real sites; run them with -m live. The
+# seasons ones are over half the site tests' time; run them with -m seasons. A -m
+# given replaces this one: -m 'not live' is everything offline.
+addopts = "-m 'not live and not seasons'"
+markers = [
+	"live: plays a game on its real site through the proxy (slow, needs network)",
+	"seasons: checks a page's looks in every month (slow)",
+]

@@ -2,8 +2,10 @@
 
 ```sh
 uv run pytest                              # offline: unit and site tests, every captured game has a driver
-uv run pytest tests/unit                   # just the quick ones
-uv run pytest tests/site                   # the launcher and stats pages, in Chrome
+uv run pytest tests/unit                   # just the quick ones (10s)
+uv run pytest tests/site                   # the launcher and stats pages, in Chrome (3 min)
+uv run pytest -m seasons                   # their looks in every month, left out of the above (3.5 min)
+uv run pytest -m 'not live'                # everything offline, as the bot's daily run does
 uv run pytest -m live                      # every game once, live
 uv run pytest -m live -k wordle --headed   # one game, watching the browser
 uv run pytest -m live --keep-artifacts     # keep traces for passing tests too

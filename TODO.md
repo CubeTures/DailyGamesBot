@@ -7,6 +7,7 @@
 
 ## P1
 
+- Choppy particles on mobile scroll
 - Speed (loading, computations) and efficiency (queries made, MBs transferred)
     - Remove auto-refreshing to just refresh on demand
     - Cached results instead of getting full result each time

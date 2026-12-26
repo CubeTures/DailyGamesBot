@@ -11,6 +11,7 @@ import logging
 import re
 from collections import Counter
 from collections.abc import Collection
+from datetime import date
 from typing import Any, cast
 
 from jinja2 import TemplateError
@@ -28,6 +29,24 @@ log = logging.getLogger(__name__)
 # test `score is not none` without first checking it's defined.
 STANDARD_FIELDS = ("won", "score", "max_score", "attempts", "time_secs", "share_text")
 
+# What an announcement opens with (`season` in templates), January first: the
+# symbol beside the launcher's title that month (frontend/src/lib/seasons/months/),
+# or the nearest emoji to it.
+MONTH_EMOJI = (
+    ":snowman:",
+    ":love_letter:",
+    ":kite:",
+    ":umbrella2:",
+    ":bee:",
+    ":lemon:",
+    ":beach_umbrella:",
+    ":sunflower:",
+    ":pencil2:",
+    ":jack_o_lantern:",
+    ":fallen_leaf:",
+    ":gift:",
+)
+
 DEFAULT_TEMPLATE = """\
 {{ player }} {{ "didn't solve" if won is false else "finished" }} **{{ game }}**
 {{- " :fire: %d" % streak if streak > 1 }}
@@ -39,7 +58,7 @@ DEFAULT_TEMPLATE = """\
 
 # A co-op game's shared game, for one without an announcement.j2.
 DEFAULT_COOP_TEMPLATE = """\
-:sun_with_face: {{ players | length | plural("player") }} played **{{ game }}**
+{{ season }} {{ players | length | plural("player") }} played **{{ game }}**
 {{- " " + (title | md) if title }}
 {% for p in players %}
 {{ p.rank }}) {{ p.player }} {{ p.score }}
@@ -48,9 +67,14 @@ DEFAULT_COOP_TEMPLATE = """\
 
 # A co-op game someone started, for one without a started.j2.
 DEFAULT_STARTED_TEMPLATE = """\
-:sun_with_face: {{ player }} started **{{ game }}**{{ " " + (title | md) if title }}
+{{ season }} {{ player }} started **{{ game }}**{{ " " + (title | md) if title }}
 Join them at {{ join_url }}
 """
+
+
+def season(day: date) -> str:
+    """The emoji of the month `day` is in."""
+    return MONTH_EMOJI[day.month - 1]
 
 
 def duration(secs: float | None) -> str:
@@ -143,12 +167,14 @@ def render(
     player: str,
     puzzle_id: str,
     fields: dict[str, Any],
+    game_day: date,
     streak: int,
     game_mention: str | None = None,
 ) -> str:
     """The announcement text, falling back to DEFAULT_TEMPLATE if the game's
     template fails. `game_mention` (the game's role mention) stands in for
-    the title as `game` when given. `streak` is the game days in a row the
+    the title as `game` when given. `game_day` picks the month's emoji, so a
+    result keeps its own whenever it's shown. `streak` is the game days in a row the
     player has played it, this one included; templates show it from 2."""
     game_name = game_mention or game.title
     context = {
@@ -158,6 +184,7 @@ def render(
         "game": game_name,
         "player": player,
         "puzzle_id": puzzle_id,
+        "season": season(game_day),
         "streak": streak,
         "fields": fields,
     }
@@ -240,6 +267,7 @@ def render_coop(
         **first.data,
         "game": game_name,
         "puzzle_id": first.puzzle_id,
+        "season": season(first.game_day),
         "players": coop_players(game, shared, members),
         "fields": first.data,
     }
@@ -262,6 +290,8 @@ def render_started(
         "game": game_name,
         "player": mention(start.discord_id),
         "puzzle_id": start.puzzle_id,
+        # A start has no game day.
+        "season": season(start.captured_at),
         "join_url": join_url,
         "fields": start.data,
     }
@@ -280,6 +310,7 @@ def render_result(
         player=mention(result.discord_id),
         puzzle_id=result.puzzle_id,
         fields=result.data,
+        game_day=result.game_day,
         game_mention=game_mention,
         streak=result.streak,
     )
@@ -298,6 +329,7 @@ def main() -> None:
             player="@player",
             puzzle_id=str(fields.get("puzzle_id", "")),
             fields=fields,
+            game_day=date.today(),
             streak=fields.get("streak", 1),
         )
     )

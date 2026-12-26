@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from src.announce import MONTH_EMOJI
 from src.games.loader import ConfigError, load_game
 from src.games.registry import GAMES_BY_NAME
 from src.games.schema import SCHEMA_PATH, json_schema
@@ -24,6 +25,11 @@ def test_the_launcher_knows_every_shortcode_in_a_template(name: str) -> None:
     text = (game.announcement_template or "") + (game.started_template or "")
     used = set(re.findall(r":([a-z][a-z0-9_]*):", text))
     assert used <= SHORTCODES, "add them to frontend/src/lib/shared/shortcodes.json"
+
+
+def test_the_launcher_knows_every_months_emoji() -> None:
+    assert len(MONTH_EMOJI) == 12
+    assert {emoji.strip(":") for emoji in MONTH_EMOJI} <= SHORTCODES
 
 
 def test_a_stats_panel_must_read_a_reported_field(tmp_path: Path) -> None:

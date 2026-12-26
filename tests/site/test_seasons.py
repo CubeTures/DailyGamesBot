@@ -42,6 +42,7 @@ def _drawn(page: Page, month: str) -> Season:
     return season
 
 
+@pytest.mark.seasons
 @every_month
 def test_a_month_fits_any_screen(site: Site, month: str) -> None:
     seed.crowd()
@@ -89,6 +90,7 @@ def _expect_room_for_the_symbol(page: Page, season: Season, width: int) -> None:
         assert not page.evaluate(OVER, [them, it]), f"in the way at {width}px"
 
 
+@pytest.mark.seasons
 @every_month
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_a_month_can_be_read(
@@ -100,6 +102,7 @@ def test_a_month_can_be_read(
     _expect_readable(page)
 
 
+@pytest.mark.seasons
 @every_month
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_stats_can_be_read_in_any_month(

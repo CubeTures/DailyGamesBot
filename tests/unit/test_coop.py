@@ -5,7 +5,7 @@ import asyncio
 import json
 import urllib.error
 import urllib.request
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from http.client import HTTPMessage
 from pathlib import Path
 from typing import IO, Any, cast
@@ -159,7 +159,7 @@ def test_coop_announcement_ranks_everyone_in_the_shared_game() -> None:
     shared = results.of_puzzle(CWF.name, "g1")
     text = announce.render_coop(CWF, shared, members=None)
     assert text.splitlines() == [
-        ":sun_with_face: 3 players played **Cross with Friends** NY Times Mini",
+        ":fallen_leaf: 3 players played **Cross with Friends** NY Times Mini",
         "32 squares in 0:33",
         "1) <@1> 18 squares :fire: 2",
         # Not captured through the proxy: their name from the site, escaped.
@@ -169,7 +169,7 @@ def test_coop_announcement_ranks_everyone_in_the_shared_game() -> None:
     # Only who the reader knows: no sign of anyone else, ranks included.
     text = announce.render_coop(CWF, shared, members={"2"})
     assert text.splitlines() == [
-        ":sun_with_face: 1 player played **Cross with Friends** NY Times Mini",
+        ":fallen_leaf: 1 player played **Cross with Friends** NY Times Mini",
         "5 squares in 0:33",
         "1) <@2> 5 squares",
     ]
@@ -183,7 +183,7 @@ def test_scoreboard_sums_a_players_coop_day(launcher: str) -> None:
     assert status == 200
     [row] = body
     assert row["data"] == {"score": 22, "time_secs": 93, "puzzles": 2}
-    assert row["announcement"].count(":sun_with_face:") == 2
+    assert row["announcement"].count(":fallen_leaf:") == 2
 
 
 def test_scoreboard_ranks_only_players_the_viewer_knows(launcher: str) -> None:
@@ -281,7 +281,7 @@ def test_bot_posts_starts_with_a_join_link(monkeypatch: pytest.MonkeyPatch) -> N
     channels = {10: _Channel(10)}
     asyncio.run(announcer.announce_pending_results(cast(ResultsChannels, channels)))
     assert channels[10].sent == [
-        ":sun_with_face: <@1> started **Cross with Friends** NY Times Mini\n"
+        f"{announce.season(datetime.now(UTC))} <@1> started **Cross with Friends** NY Times Mini\n"
         "[Help them complete the puzzle](http://localhost:8080/join/crosswithfriends"
         "?to=%2Fbeta%2Fgame%2Fg1)!"
     ]
@@ -344,7 +344,7 @@ def test_bot_ranks_only_each_servers_players(
     assert ranks(10) == ["1) <@1> 18 squares", "2) <@2> 5 squares"]
     assert ranks(20) == ["1) <@1> 18 squares"]
     assert ranks(30) == ["1) <@2> 5 squares"]
-    assert channels[30].sent[0].startswith(":sun_with_face: 1 player played")
+    assert channels[30].sent[0].startswith(":fallen_leaf: 1 player played")
 
 
 def test_invites_api(launcher: str) -> None:

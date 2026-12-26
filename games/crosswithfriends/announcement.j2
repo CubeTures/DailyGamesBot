@@ -1,4 +1,4 @@
-:sun_with_face: {{ players | length | plural("player") }} played **{{ game }}**{{ " " + (title | md) if title }}
+{{ season }} {{ players | length | plural("player") }} played **{{ game }}**{{ " " + (title | md) if title }}
 {{ players | sum(attribute="score") | plural("square") }}{{ " in %s" % (time_secs | duration) if time_secs }}
 {% if revealed %}
 :eyes: {{ revealed | plural("square") }} revealed
