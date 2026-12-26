@@ -48,8 +48,8 @@ reportUnknownMemberType = "information"
 
 [dependency-groups]
 dev = [
+	"axe-playwright-python>=0.1.10",
 	"chess>=1.11.2",
-	"pillow>=13.0.0",
 	"playwright>=1.63.0",
 	"pre-commit>=4.6.2",
 	"pyright>=1.1.414",

@@ -215,8 +215,7 @@ def test_a_players_page(site: Site) -> None:
     page = site.visit(path=f"/stats#player-{ME}")
     stats = Stats(page)
     reply = site.api("stats/player", tz=ZONE, id=ME)
-    finished = page.get_by_role("definition").nth(1)
-    expect(finished).to_have_text(f"{reply['finished']:,}")
+    expect(stats.tile("Puzzles finished")).to_have_text(f"{reply['finished']:,}")
     expect(stats.panel("When you play")).to_be_visible()
 
     games = stats.panel("Games").get_by_role("row")

@@ -50,7 +50,7 @@
 	>
 		Want to add more games? Make a pull request at
 		<a
-			class="font-semibold wrap-anywhere text-accent hover:underline"
+			class="py-1 font-semibold wrap-anywhere text-accent hover:underline"
 			href="https://github.com/CubeTures/DailyGamesBot"
 			target="_blank"
 			rel="noopener"

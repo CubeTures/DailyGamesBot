@@ -106,7 +106,7 @@
 			/>{/if}{/snippet}
 	{#snippet link()}
 		<a
-			class="text-[0.85rem] font-semibold whitespace-nowrap text-accent"
+			class="py-1 text-[0.85rem] font-semibold whitespace-nowrap text-accent"
 			href="#player-{chosen.player}"
 		>
 			See {stats.isMe(chosen.player) ? "your" : "their"} page

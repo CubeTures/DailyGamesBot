@@ -4,7 +4,6 @@
 uv run pytest                              # offline: unit and site tests, every captured game has a driver
 uv run pytest tests/unit                   # just the quick ones
 uv run pytest tests/site                   # the launcher and stats pages, in Chrome
-uv run pytest tests/site --update-screenshots  # record how they look now
 uv run pytest -m live                      # every game once, live
 uv run pytest -m live -k wordle --headed   # one game, watching the browser
 uv run pytest -m live --keep-artifacts     # keep traces for passing tests too
@@ -46,18 +45,17 @@ are there to be kept green through a rewrite of the pages:
   the pages do. They find things as a player or screen reader would, by
   role, label and text. Whatever else they need to know about the markup is in
   `pages.py`: if a rewrite changes it, change that file, not the tests.
-- `test_looks.py` compares screenshots of each page, on a desktop and a phone,
-  light and dark, with ones recorded earlier. Fonts differ between computers,
-  so those are kept in `tests/site/.screenshots/`, uncommitted, and a view
-  without one is skipped. Before changing how the pages are built, record
-  them with `--update-screenshots`, on the commit to compare with; record them
-  again only after a change in looks that's meant.
+- `test_usability.py` checks that they're easy to use: axe's accessibility rules
+  in both themes, targets a thumb can hit, every screen width, whole journeys
+  by keyboard and by touch, and getting over a server that's away. A new view
+  (a dialog, a menu, a page) goes in its `VIEWS`.
+
+Nothing checks how the pages look: open them for that.
 
 It's always noon in New York on 18 March 2026 (`seed.py`), for the browser and
 the stats API both. `page.clock.fast_forward()` skips to the launcher's next
 refresh. A test also fails if a page's script throws. What the pages of a
-failed test showed is in `tests/site/.artifacts/<test>/`, and screenshots that
-differ, with their difference, in `tests/site/.artifacts/looks/`.
+failed test showed is in `tests/site/.artifacts/<test>/`.
 
 ## What a live test does
 

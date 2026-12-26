@@ -22,16 +22,18 @@
 	--color-line-strong: #cdd2da;
 	--color-ink: #16181d;
 	--color-muted: #646b79;
-	--color-accent: #3f5bd8;
-	--color-accent-soft: rgba(63, 91, 216, 0.1);
+	--color-accent: #3a54cc;
+	--color-accent-soft: rgba(58, 84, 204, 0.1);
 	/* The viewer's primary server's players, among people from elsewhere. */
-	--color-primary: #c0392b;
+	--color-primary: #b03226;
 	--color-primary-soft: rgba(192, 57, 43, 0.1);
 	--color-done: #1f8a4c;
 	--color-done-soft: rgba(31, 138, 76, 0.12);
 	--color-on-done: #ffffff;
 	--color-mode-ring: #ffffff;
 	--color-fire: #e8590c;
+	/* As text, which needs more contrast. */
+	--color-fire-ink: #b8420a;
 	/* A wash over whatever is pointed at. */
 	--color-hover: color-mix(in oklab, var(--color-ink) 7%, transparent);
 	/* Bars and lines that aren't the player's. */
@@ -228,6 +230,7 @@
 			--color-on-done: #0e1014;
 			--color-mode-ring: #b4bac6;
 			--color-fire: #ff8a3d;
+			--color-fire-ink: #ff8a3d;
 			--card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 			--raised-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 			--tint-pill-amount: 7%;

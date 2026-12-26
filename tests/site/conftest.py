@@ -17,7 +17,7 @@ from typing import Any, Literal, Self, cast
 from urllib.parse import urlencode
 
 import pytest
-from playwright.sync_api import Browser, BrowserContext, Page, Request, Route
+from playwright.sync_api import Browser, BrowserContext, Page, Request, Response, Route
 
 from src.launcher.api import stats
 from src.settings import FRONTEND_BUILD_DIR, REPO_ROOT
@@ -68,6 +68,8 @@ class Site:
         self.errors: list[str] = []
         self._browser = browser
         self._asking: dict[Page, set[Request]] = {}
+        # Pages whose script has yet to run: it asks for something first thing.
+        self._loading: set[Page] = set()
 
     def visit(
         self,
@@ -78,14 +80,18 @@ class Site:
         size: tuple[int, int] = DESKTOP,
         theme: Literal["light", "dark"] = "light",
         motion: bool = False,
+        touch: bool = False,
     ) -> Page:
-        """Opens `path` in a new browser, from the player's /play link."""
+        """Opens `path` in a new browser, from the player's /play link. With
+        `touch` it's a phone's, pressed with a finger."""
         context = self._browser.new_context(
             viewport={"width": size[0], "height": size[1]},
             locale="en-US",
             timezone_id="America/New_York",
             color_scheme=theme,
             reduced_motion="no-preference" if motion else "reduce",
+            has_touch=touch,
+            is_mobile=touch,
         )
         context.set_default_timeout(5000)
         context.tracing.start(screenshots=True, snapshots=True)
@@ -95,11 +101,24 @@ class Site:
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         asking = self._asking[page] = set()
 
+        def asked(request: Request) -> None:
+            if request.is_navigation_request():
+                self._loading.add(page)
+            elif "/api/" in request.url:
+                self._loading.discard(page)
+                asking.add(request)
+
         def done(request: Request) -> None:
             asking.discard(request)
 
-        page.on("request", lambda r: asking.add(r) if "/api/" in r.url else None)
-        page.on("response", lambda response: done(response.request))
+        def answered(response: Response) -> None:
+            done(response.request)
+            # The page without a working token has nothing to ask.
+            if response.status == 401:
+                self._loading.discard(page)
+
+        page.on("request", asked)
+        page.on("response", answered)
         page.on("requestfailed", done)
         # Runs on from there, and page.clock.fast_forward() skips ahead.
         page.clock.install(time=now)
@@ -118,7 +137,8 @@ class Site:
         quiet, waited = 0, 0
         while quiet < QUIET_MS:
             page.wait_for_timeout(50)
-            quiet = 0 if self._asking[page] else quiet + 50
+            busy = page in self._loading or self._asking[page]
+            quiet = 0 if busy else quiet + 50
             waited += 50
             assert waited < 10_000, "the page is still waiting for the server"
 

@@ -4,7 +4,7 @@ markup is here, so a rewrite of the pages changes this file and not the tests.
 It goes by what a player sees or a screen reader says: roles, labels, text.
 Past that it relies on three things a rewrite should keep, or change here:
 `data-game` on cards and scoreboards, `data-group` on stacks of modes, and
-the streak pill's class.
+`data-streak` on the streak pill.
 """
 
 import re
@@ -100,9 +100,19 @@ class Stats:
 
     def panel(self, title: str) -> Locator:
         heading = self.page.get_by_role(
-            "heading", name=re.compile("^" + re.escape(title)), level=3
+            "heading", name=re.compile("^" + re.escape(title)), level=2
         )
         return self.page.locator("section").filter(has=heading)
+
+    def tile(self, label: str) -> Locator:
+        """A headline number."""
+        term = self.page.get_by_role("term").filter(has_text=words(label))
+        return (
+            self.page.locator("dl > div")
+            .filter(has=term)
+            .get_by_role("definition")
+            .first
+        )
 
     def standings(self) -> Locator:
         """The standings' rows, which link to the players."""

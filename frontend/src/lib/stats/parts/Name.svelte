@@ -22,7 +22,11 @@ A player's name in their color, as a link to their page if it's a `link`.
 </script>
 
 {#if link}<a
-		class={[LOOK, "hover:underline"]}
+		class={[
+			LOOK,
+			// Easier to hit than the letters are.
+			"relative after:absolute after:-inset-1 hover:underline",
+		]}
 		data-who={who}
 		href="#player-{player}"
 	>

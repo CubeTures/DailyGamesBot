@@ -152,7 +152,10 @@ export class Launcher {
 	/** Refreshes until the function returned is called. */
 	keepFresh(): () => void {
 		const timer = setInterval(() => {
-			if (this.ready) this.refresh();
+			if (!this.ready) return;
+			// The server couldn't be reached when the page opened.
+			if (this.viewer === null) this.start();
+			else this.refresh();
 		}, REFRESH_MS);
 		return () => clearInterval(timer);
 	}
@@ -330,6 +333,7 @@ export class Launcher {
 		if (server !== this.server) return;
 		const results = byDay[this.shownDay];
 		if (results) this.showResults(results, this.shownDay);
+		else if (this.failedDay === this.viewDay) this.loadDay(this.shownDay);
 	}
 
 	private setMine(
@@ -356,9 +360,12 @@ export class Launcher {
 	}
 
 	private dayRequests = 0;
+	/** The day that couldn't be loaded, for refresh() to try again. */
+	private failedDay: Day | null = null;
 
 	private async loadDay(day: Day): Promise<void> {
 		const request = ++this.dayRequests;
+		this.failedDay = null;
 		this.boards = null;
 		try {
 			const results = await this.fetchResults(day);
@@ -367,6 +374,7 @@ export class Launcher {
 			this.showResults(groupByGame(results), day);
 		} catch {
 			// Keep saying it's loading.
+			if (request === this.dayRequests) this.failedDay = day;
 		}
 	}
 
@@ -386,6 +394,8 @@ export class Launcher {
 	}
 
 	private emptyText(day: Day): string {
+		if (this.viewer === null)
+			return "Couldn't load the scores. Trying again soon.";
 		// Without a server, there are only the viewer's own results.
 		if (!this.server)
 			return "Run /play in a Discord server to see its players' scores here.";

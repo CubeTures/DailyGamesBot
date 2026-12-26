@@ -10,6 +10,7 @@
 - Tailwind
 - More unit tests
 - More e2e tests, but for the site not for games
+	- Convert the playwright python to javascript
 - Prettier background
 	- New style for each month!
 		- Slight variation for day of the week?

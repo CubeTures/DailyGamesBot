@@ -77,14 +77,20 @@
 						"border-line hover:border-line-strong hover:bg-surface-2 aria-pressed:border-accent aria-pressed:bg-accent-soft",
 					]}
 					aria-pressed={day === picked}
-					aria-label="{stats.formatDay(day)}, {games}"
 					data-tip={games +
 						(firsts ? ", " + plural(firsts, "first place") : "")}
 					onclick={() => (stats.look = { ...stats.look, day })}
 				>
-					<small class={DATE}>{i + 1}</small>
+					<small
+						class={DATE}
+						aria-hidden="true"
+					>
+						{i + 1}
+					</small>
+					<span class="sr-only">{stats.formatDay(day)}, {games}</span>
 					<!-- Stamped by hand, so never quite straight. -->
 					<b
+						aria-hidden="true"
 						class={[
 							"grid size-9 place-items-center rounded-full border-done mask-(--ink-mask) text-[0.95rem] font-extrabold text-done",
 							firsts ? "border-5 border-double" : "border-2",

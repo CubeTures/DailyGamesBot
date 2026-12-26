@@ -13,7 +13,7 @@
 
 	const TONES = {
 		quiet: "bg-tint-pill text-muted",
-		fire: "bg-[color-mix(in_oklab,var(--color-fire)_var(--tint-pill-amount),var(--tint-pill-base))] text-fire",
+		fire: "bg-[color-mix(in_oklab,var(--color-fire)_var(--tint-pill-amount),var(--tint-pill-base))] text-fire-ink",
 		primary: "bg-primary-soft text-primary",
 	};
 </script>

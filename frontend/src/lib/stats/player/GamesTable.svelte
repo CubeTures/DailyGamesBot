@@ -154,7 +154,7 @@
 							{count(row.played)}
 						</td>
 						<td class={[CELL, LOOKS.streak]}>
-							{#if row.streak > 1}<b class="text-fire">
+							{#if row.streak > 1}<b class="text-fire-ink">
 									{row.streak}
 								</b>{:else}–{/if}
 						</td>

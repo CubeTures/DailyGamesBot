@@ -51,7 +51,7 @@
 	}}
 >
 	<div
-		class="overflow-x-auto"
+		class="relative overflow-x-auto"
 		{@attach scrollToEnd}
 	>
 		<table
@@ -59,17 +59,21 @@
 		>
 			<thead>
 				<tr>
-					<th class="max-sm:w-[7.2em]"></th>
+					<td class="max-sm:w-[7.2em]"></td>
 					{#each days as day (day)}
 						<th
 							class="h-5 px-[1.5px] text-left text-[0.76rem] font-normal whitespace-nowrap text-muted"
 						>
 							{#if isMonday(day)}<span class="block w-0">
 									{stats.formatDay(day)}
+								</span>{:else}<span class="sr-only">
+									{stats.formatDay(day)}
 								</span>{/if}
 						</th>
 					{/each}
-					<th class="max-sm:w-[2.8em]"></th>
+					<th class="max-sm:w-[2.8em]">
+						<span class="sr-only">Total</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -90,6 +94,7 @@
 									class="block h-5 rounded-sm bg-[color-mix(in_oklab,var(--color-accent)_var(--v),var(--color-surface-2))] max-sm:h-6"
 									style:--v="{n ? 22 + (n / most) * 78 : 0}%"
 								></i>
+								<span class="sr-only">{n}</span>
 							</td>
 						{/each}
 						<td

@@ -125,13 +125,14 @@
 							type="button"
 							class={[TEXT_BUTTON, "text-muted max-sm:min-h-11"]}
 							aria-expanded={unfolded}
-							aria-label="People in {name}"
+							aria-label="{n}/{others.length} people in {name}"
 							onclick={() => (folded[server.id] = unfolded)}
 						>
 							<small class="text-[0.83em]">
 								{n}/{others.length}
 							</small>
 							<i
+								aria-hidden="true"
 								class={[
 									"inline-block not-italic transition-[rotate] duration-150",
 									!unfolded && "-rotate-90",

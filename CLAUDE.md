@@ -54,8 +54,7 @@ or the capture runtime changed, run that game's live tests
 
 If the launcher or stats pages (`frontend/`) or their server (`src/launcher/`)
 changed, run `npm run format`, `npm run lint`, `npm run check`, `npm test` and
-`npm run build` in `frontend/`, then `uv run pytest tests/site`, with screenshots recorded on the commit before the
-change (`--update-screenshots`) so it also compares how they look.
+`npm run build` in `frontend/`, then `uv run pytest tests/site`.
 
 Pyright runs in strict mode against `src/` and `tests/`, so every function
 needs full type annotations. Its config is `[tool.pyright]` in
@@ -117,8 +116,8 @@ needs full type annotations. Its config is `[tool.pyright]` in
 - `src/announce.py`: renders a result's `announcement.j2`
 - `tests/unit/`: offline tests of the store, rewrites, capture endpoints,
   announcements and launcher API, each on a scratch database
-- `tests/site/`: offline tests of the launcher and stats pages in Chrome,
-  screenshots included; what they know of the markup is in `pages.py`
+- `tests/site/`: offline tests of the launcher and stats pages in Chrome: what
+  they do, and how usable they are (`test_usability.py`); what they know of the markup is in `pages.py`
 - `tests/e2e/`: live end-to-end tests of every game's capture; one driver per
   game in `tests/e2e/games/` (see `tests/README.md`)
 - `games/<name>/`: one directory per game (`config.toml`, `fields.js`,

@@ -5,13 +5,22 @@
 	interface Props {
 		title: string | Snippet;
 		titleId?: string;
+		/** One below the heading it's under. */
+		level?: 2 | 3;
 		/** Left of the title. */
 		before?: Snippet;
 		/** Right of it. */
 		children?: Snippet;
 		class?: string;
 	}
-	let { title, titleId, before, children, class: cls }: Props = $props();
+	let {
+		title,
+		titleId,
+		level = 3,
+		before,
+		children,
+		class: cls,
+	}: Props = $props();
 </script>
 
 <div
@@ -21,11 +30,12 @@
 	]}
 >
 	{@render before?.()}
-	<h3
+	<svelte:element
+		this={`h${level}`}
 		class="flex-1 text-[1rem] font-bold"
 		id={titleId}
 	>
 		{#if typeof title === "string"}{title}{:else}{@render title()}{/if}
-	</h3>
+	</svelte:element>
 	{@render children?.()}
 </div>

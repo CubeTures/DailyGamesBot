@@ -90,7 +90,7 @@
 			>
 				<thead>
 					<tr>
-						<th class="max-sm:w-[7em]"></th>
+						<td class="max-sm:w-[7em]"></td>
 						{#each shown as id (id)}
 							<th
 								class="max-w-[70px] truncate rounded-md px-1 py-1.5 text-[0.8rem] font-semibold data-who:bg-[color-mix(in_oklab,var(--who)_11%,var(--color-surface))] data-who:text-who max-sm:h-[104px] max-sm:max-w-none max-sm:px-0 max-sm:py-1 max-sm:align-bottom"

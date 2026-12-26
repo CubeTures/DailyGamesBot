@@ -20,11 +20,6 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         action="store_true",
         help="save traces and screenshots for passing tests too",
     )
-    group.addoption(
-        "--update-screenshots",
-        action="store_true",
-        help="record how the site's pages look now, for later runs to compare with",
-    )
 
 
 def pytest_configure() -> None:

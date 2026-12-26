@@ -18,7 +18,7 @@
 		<div>
 			<dt class="text-[0.85rem] text-muted">{label}</dt>
 			<dd class="text-[1.7rem] leading-tight font-bold">{value}</dd>
-			<small class="text-[0.82rem] text-muted">{detail}</small>
+			<dd class="text-[0.82rem] text-muted empty:hidden">{detail}</dd>
 		</div>
 	{/each}
 </dl>
