@@ -41,6 +41,7 @@
 					<Name
 						player={record.player}
 						link
+						reach="over"
 					/>{when(record)}
 				</Fact>
 			{/each}

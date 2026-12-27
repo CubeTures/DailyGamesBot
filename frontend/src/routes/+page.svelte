@@ -31,8 +31,11 @@
 		<PageHead big>
 			{#snippet title()}Daily Games<TicTacToe />{/snippet}
 			{#snippet details()}
-				<!-- The margin is for the month's symbol, at its right where the page is narrow. -->
-				<p class="mt-1.5 text-balance text-muted max-md:mr-24">
+				<!-- The margin is for the month's symbol, at its right where the page is
+				     narrow. On a phone the symbol is lower, so the widest fit with less. -->
+				<p
+					class="mt-1.5 text-balance text-muted max-sm:mr-24 sm:max-md:mr-34"
+				>
 					Play today's puzzles. We'll tell the group how you did.
 				</p>
 			{/snippet}

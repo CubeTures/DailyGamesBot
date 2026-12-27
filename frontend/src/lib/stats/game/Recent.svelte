@@ -60,9 +60,10 @@
 							<Name
 								player={top.player}
 								link
+								reach="pad"
 							/>
 						</span>
-						<b class="ml-1.5 tabular-nums">
+						<b class="tabular-nums">
 							{stats.resultScore(top)}
 						</b>
 					</span>
