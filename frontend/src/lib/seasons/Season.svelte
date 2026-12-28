@@ -42,7 +42,7 @@
 	bind:clientWidth={width}
 >
 	<div
-		class="season-wash absolute inset-x-0 top-0 -z-2 h-[460px]"
+		class="season-wash absolute inset-x-0 top-0 -z-2"
 		aria-hidden="true"
 	></div>
 	{#if scenery}<WeekLight />{/if}

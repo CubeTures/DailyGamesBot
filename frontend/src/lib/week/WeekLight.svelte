@@ -13,7 +13,7 @@
 <div
 	class="season-light pointer-events-none absolute inset-x-0 top-0 -z-2"
 	style:--x="{8 + 84 * share}%"
-	style:--y="{62 - 58 * height}%"
+	style:--y="{45 - 42 * height}%"
 	style:--deep="{25 + 75 * share}%"
 	data-season="light"
 	aria-hidden="true"

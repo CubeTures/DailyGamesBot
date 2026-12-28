@@ -1,6 +1,7 @@
 """What the launcher has for the day of the week."""
 
 import base64
+import calendar
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
@@ -138,3 +139,46 @@ def test_the_tagline_can_be_read_in_any_light(
             contrast = page.evaluate(CONTRAST, [png, color])
             assert contrast >= 4.5, f"{contrast:.2f} on day {weekday} at {width}px"
             page.clock.fast_forward(DAY_MS)
+
+
+# The biggest change of a color from one row of a picture to the next, by the
+# rows' averages.
+STEP = """async (png) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + png;
+    await image.decode();
+    const { width, height } = image;
+    const pen = new OffscreenCanvas(width, height).getContext("2d");
+    pen.drawImage(image, 0, 0);
+    const { data } = pen.getImageData(0, 0, width, height);
+    const rows = Array.from({ length: height }, () => [0, 0, 0]);
+    for (let i = 0; i < data.length; i++)
+        if (i % 4 < 3) rows[Math.floor(i / 4 / width)][i % 4] += data[i] / width;
+    return Math.max(...rows.slice(1).flatMap((row, y) =>
+        row.map((v, c) => Math.abs(v - rows[y][c]))));
+}"""
+
+# Leaves just the page's color, the wash and the light.
+BACKDROP = """
+body * { visibility: hidden !important; }
+.season-wash, .season-light { visibility: visible !important; }
+"""
+
+
+@pytest.mark.seasons
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_colors_fade_out_without_an_edge(
+    site: Site, theme: Literal["light", "dark"]
+) -> None:
+    page = site.visit(now=MONDAY, theme=theme)
+    page.add_style_tag(content=BACKDROP)
+    # But September, which is ruled all the way down.
+    for month in (*calendar.month_name[1:9], *calendar.month_name[10:]):
+        page.evaluate(
+            "(month) => { document.documentElement.dataset.month = month; }",
+            month.lower(),
+        )
+        picture = page.screenshot(clip={"x": 200, "y": 0, "width": 200, "height": 900})
+        png = base64.b64encode(picture).decode()
+        step = page.evaluate(STEP, png)
+        assert step < 2, f"a step of {step:.1f} in {month}"

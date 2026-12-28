@@ -75,18 +75,40 @@
 	--cloud: light-dark(#fff, #3d5165);
 	--cloud-far: light-dark(#b9cad8, #2a3a4a);
 	--cloud-edge: light-dark(#b4cadb, #64809a);
-	--awning: light-dark(#a5d8e0, #2c5a66);
+	--awning: light-dark(#4fc3d9, #17809a);
 	--awning-pale: light-dark(#f8f6ee, #7f9094);
 	--ant: light-dark(#75594c, #b99c8c);
 	--bug: light-dark(#3a332e, #6a5f58);
 	--shade-leaf: light-dark(#6d8a3a, #a9c65c);
 }
 
+/* The wash and the light each ease off (as the square of what's left), as an even
+   fade shows where it stops. The wash has to end in just the page's color, so it's
+   dimmed in the dark by its first color, not by a filter over all of it. */
 .season-wash {
+	--top: color-mix(in oklab, var(--wash) 62%, var(--color-page));
+	height: 640px;
+	max-height: 100%;
 	background: linear-gradient(
-		color-mix(in oklab, var(--wash) 62%, var(--color-page)),
+		var(--top),
+		color-mix(in oklab, var(--top) 76.6%, var(--color-page)) 12.5%,
+		color-mix(in oklab, var(--top) 56.3%, var(--color-page)) 25%,
+		color-mix(in oklab, var(--top) 39.1%, var(--color-page)) 37.5%,
+		color-mix(in oklab, var(--top) 25%, var(--color-page)) 50%,
+		color-mix(in oklab, var(--top) 14.1%, var(--color-page)) 62.5%,
+		color-mix(in oklab, var(--top) 6.3%, var(--color-page)) 75%,
+		color-mix(in oklab, var(--top) 1.6%, var(--color-page)) 87.5%,
 		var(--color-page)
 	);
+}
+@media (prefers-color-scheme: dark) {
+	.season-wash {
+		--top: color-mix(
+			in srgb,
+			color-mix(in oklab, var(--wash) 62%, var(--color-page)) 84%,
+			#000
+		);
+	}
 }
 /* Ruled paper, all the way down. */
 [data-month="september"] .season-wash {
@@ -105,15 +127,36 @@
 /* WeekLight.svelte says where it is, and how much of the month's color it has
    (--deep). Any stronger, and the text on it falls under 4.5:1. */
 .season-light {
-	--size: 44% 85%;
-	height: 460px;
+	--size: 56% 500px;
+	height: 640px;
+	max-height: 100%;
 	opacity: 0.75;
-	background: radial-gradient(
-		ellipse var(--size) at var(--x) var(--y),
-		color-mix(in oklab, var(--glow) var(--deep), light-dark(#fff, #5f6878)),
-		transparent
+	background: color-mix(
+		in oklab,
+		var(--glow) var(--deep),
+		light-dark(#fff, #5f6878)
 	);
-	mask-image: linear-gradient(#000 35%, transparent);
+	mask-image:
+		radial-gradient(
+			ellipse var(--size) at var(--x) var(--y),
+			#000,
+			rgb(0 0 0 / 0.766) 12.5%,
+			rgb(0 0 0 / 0.563) 25%,
+			rgb(0 0 0 / 0.391) 37.5%,
+			rgb(0 0 0 / 0.25) 50%,
+			rgb(0 0 0 / 0.141) 62.5%,
+			rgb(0 0 0 / 0.063) 75%,
+			rgb(0 0 0 / 0.016) 87.5%,
+			transparent
+		),
+		linear-gradient(
+			#000 25%,
+			rgb(0 0 0 / 0.844) 43.75%,
+			rgb(0 0 0 / 0.5) 62.5%,
+			rgb(0 0 0 / 0.156) 81.25%,
+			transparent
+		);
+	mask-composite: intersect;
 }
 @media (prefers-color-scheme: dark) {
 	.season-light {
@@ -123,8 +166,8 @@
 /* A phone has less room for it. */
 @media (max-width: 600px) {
 	.season-light {
-		--size: 130px 120px;
-		height: 240px;
+		--size: 165px 155px;
+		height: 300px;
 		opacity: 0.36;
 	}
 }
@@ -149,7 +192,7 @@
 }
 @media (prefers-color-scheme: dark) {
 	.season-art,
-	.season-wash {
+	[data-month="september"] .season-wash {
 		filter: brightness(0.84);
 	}
 }

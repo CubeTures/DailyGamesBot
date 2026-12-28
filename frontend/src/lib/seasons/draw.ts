@@ -103,14 +103,15 @@ export const swags = (
 	return svg(w, STRIP_HEIGHT, line(cord, color, 1.3) + things);
 };
 
-/** A footer of hills `h` high, with things standing on them. */
+/** A footer of hills `h` high, with things standing on them. They go on past the
+    page's edge: when that's between two pixels, what's behind them would show. */
 export const ground = (w: number, h: number, color: string, things: string) =>
 	svg(
 		w,
 		FOOTER_HEIGHT,
 		things +
 			p(
-				`M0 110V${110 - h}Q${w * 0.2} ${98 - h} ${w * 0.45} ${108 - h}T${w} ${104 - h}V110Z`,
+				`M0 130V${110 - h}Q${w * 0.2} ${98 - h} ${w * 0.45} ${108 - h}T${w} ${104 - h}V130Z`,
 				color
 			)
 	);

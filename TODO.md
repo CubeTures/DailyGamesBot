@@ -7,6 +7,8 @@
 
 ## P1
 
+- Game specific statistics for orbs
+- Game specific statistics for minute cryptics (letter or hint first?)
 - Speed (loading, computations) and efficiency (queries made, MBs transferred)
     - Remove auto-refreshing to just refresh on demand
     - Cached results instead of getting full result each time
